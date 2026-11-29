@@ -1,29 +1,176 @@
 # Changelog
 
-- v39 auto-fire on target, decluttered phone layout
-- v38 controls list in pause
-- v37 run options scale boss health, two more tapes
-- v36 code tidy-up
-- v35 climbing poses, old-TV look option, copyable run summary
-- v34 Drop zone and Hymn combos, wrapping messages
-- v33 layered weapon sounds, boss themes, how-to-play panel, touch HUD layout
-- v32 touch aim assist, double-tap placing, vibration, chasm edge details
-- v31 daily seed, small-screen layout
-- v30 touch controls
-- v29 second boss (The Anchor), boss reward cards, rare parts
-- v28 accessibility options
-- v27 batched floors
-- v26 run modifiers, codex, richer placement view
-- v25 Coil Lance, cell drop-in, corruption veins, damage numbers
-- v24 waves with calm breaks, wardens, floor materials
-- v23 Wrecked Van and Signal Organ landmarks, burrowers, game-over cut and graph, settings
-- v22 ambient sound, culling, channel readout, pause info, hints
-- v21 tile combos, weapon racks, spike beds, jump pads, tape archive
-- v20 attract scene, hazard edges, boss entrance
-- v19 prop-aware pathing
-- v18 set dressing
-- v17 creature models
-- v16 pixel rendering and point lights
-- v15 3×3 cells, chasms, breaches, placement check
+All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
-v1–v14 were built in chat before cells: the base FPS, tile placement, walls, rails, melee start, climbers, shop, characters and bosses.
+## v39
+- Auto-fire on target: guns fire when the crosshair is on an enemy (crosshair turns red), the Breaker swings when an enemy is in reach, the Coil Lance charges and fires. Toggle in pause.
+- Phone layout decluttered: placement view hides health, level, timer, minimap and status labels; one-line hint; BACK button between ROTATE and PLACE; channel number and weapon list hidden on touch; SWAP button shows the current weapon; status labels stacked on the left.
+
+## v38
+- Controls list in the pause screen (keyboard, mouse and touch).
+
+## v37
+- Run options scale boss health: Heavy static +25%, Clear night −25%.
+- Two more archive tapes (300 and 450 reels).
+
+## v36
+- Removed leftover code from the cut catwalk tiles; version labels aligned.
+
+## v35
+- Climbers drawn flat against the wall, legs gripping.
+- Old-TV look option (contrast, saturation, dense scanlines).
+- Copyable one-line run summary on the game-over screen.
+
+## v34
+- New combos: Drop zone (jump pad beside spike bed: landing slams static), Hymn (organ beside warm tone heals 3×).
+- Long messages wrap on narrow screens.
+
+## v33
+- Layered weapon sounds, a drone per boss, four-note level-up chime.
+- Collapsible how-to-play panel on the title screen.
+- Touch HUD moved so buttons don't cover the bars.
+
+## v32
+- Touch aim assist, double-tap a slot to place, vibration on hits, bigger tap targets, coarser default pixel size on phones.
+- Chasm edges: hanging cables, broken rail stubs, ledges.
+
+## v31
+- Daily seed run option with its own best time.
+- Tighter layout for small screens.
+
+## v30
+- Touch controls: virtual joystick, drag to look, FIRE/JUMP/DASH/SWAP/USE/pause buttons, ROTATE and PLACE in the overhead view.
+
+## v29
+- Second boss, the Anchor: climbs an edge, tears down nearby guard rails for 8 s.
+- Boss reward: choose one of three rare parts (Dead Air, Repeater, Pilot Light, Harvest).
+
+## v28
+- Accessibility: hold to fire, reduced screen shake, colour-blind threat colour, a switch to turn off batched floors.
+
+## v27
+- Settled floors, walls and rails drawn as one batched buffer for speed; shader errors shown on the title screen.
+
+## v26
+- Run modifiers on the title screen (Standard, Heavy static, Clear night).
+- Codex in pause (tiles and enemies seen this run).
+- Placement view names the tile and rank and marks climber-risk edges.
+- Changelog on the title screen.
+
+## v25
+- Coil Lance: hold to charge, release a beam that pierces everything in line.
+- Cells drop in one by one with dust; corrupted tiles grow red veins.
+- Gun knockback; optional damage numbers.
+
+## v24
+- Waves with 10 s calm breaks; gentler spawn ramp.
+- Warden elite (shielded front, turns slowly; shield breaks).
+- Distinct floor materials per tile type.
+- Fixes: breach groups respect the enemy cap; stale breaches cancelled.
+
+## v23
+- Rare landmarks: Wrecked Van (no climbers on its edges), Signal Organ (chord every 6 s damages static, heals you).
+- Burrowers erupt from cracks in the floor.
+- Muzzle smoke, ejected casings, Breaker swing arc.
+- Game-over screen: TV switch-off animation and a run graph.
+- Settings: mouse sensitivity, volume, pixel size.
+- Fix: breach timers only advanced on spawn frames.
+
+## v22
+- Ambient drone that intensifies with enemy count; tiles hum nearby.
+- Distance culling, particle cap, enemy cap 85.
+- Channel-number readout; pause screen lists stats, skills and combos.
+- Tutorial hints for new players.
+
+## v21
+- Tile combos (seven pairs).
+- Weapon Rack (new weapon, but its edges draw bigger breaches), Spike Bed, Jump Pad.
+- Tape archive: reels earned per run buy permanent upgrades and unlock lore.
+
+## v20
+- Orbiting demo arena behind the title screen.
+- Hazard stripes on chasm edges; ribbed walls.
+- Boss entrance with letterbox bars.
+
+## v19
+- Pathfinding steers around props.
+
+## v18
+- Floor set dressing (monitors, cabinets, rubble, lamps), visible forearms, CRT bezel.
+
+## v17
+- New creature models for every enemy; enemies dissolve into static on death.
+
+## v16
+- Low-resolution pixel rendering (V cycles pixel size), coloured point lights, concrete floors with grates and paint, floating lab debris.
+
+## v15
+- Tiles are 3×3 grids of cells with chasms and low walls, generated randomly.
+- Placement blocked if it would cut off part of the floor.
+- Floor-effect tiles fill the whole tile.
+- Cell-level pathfinding; railings around chasms.
+- Breaches: climbers come out of chasms in groups after a red warning.
+- Version number on the title screen.
+
+## v14
+- Enemies slowed by half again.
+- Props are solid (masts, lamps, booths, crates, canisters).
+
+## v13
+- Tile ranks +0 to +2.
+- Barricade Yard, Dead Drop crate, Relay Spire landmark.
+- Open edges raise the spawn rate; climbing edges glow red.
+- Explosive canisters, Arc Lamp beam turret, Gantry catwalk.
+- Scrap currency and Swap Booth shop; Feedback Loop perk.
+- Three characters with skill tracks: Lineman, Tinker, Bruiser.
+- The boss corrupts tiles; stand on one to reclaim it.
+
+## v12
+- Enemies at half speed; they wind up an attack instead of damaging on touch.
+- Animated climb over the railing.
+
+## v11
+- Fix: enemies fell off while vaulting. No climbing on walled edges.
+
+## v10
+- Walls lowered to waist height.
+
+## v9
+- Climbers pause on the railing before vaulting in.
+
+## v8
+- Enemies path around walls; nothing shoots through walls.
+- Climbers only use open edges.
+- Tiles twice as big.
+
+## v7
+- Guard rails on tile edges.
+- Shorter walls.
+- Start with the Breaker (melee); pistol offered at the first level-up.
+- Basic enemies crawl and climb the tile sides instead of flying.
+
+## v6
+- Back out of placement to the card choice.
+
+## v5
+- Short delay before level-up cards and placement accept clicks.
+
+## v4
+- Shards over the void fly to you.
+- Enemies no longer overlap you or each other.
+
+## v3
+- Overhead placement view.
+- Wall patterns on tiles, rotated before placing.
+
+## v2
+- Boss every 2.5 minutes.
+- Splitter enemy, dash, collectible shards with Long Antenna.
+- Shock Plate tile.
+
+## v1
+- First-person arena on one floating tile; level up to place more.
+- Tiles: plain, Relay Mast, Warm Tone, Gain Plate, Hum Field.
+- Weapons: Tuner, Scatterband, Carrier.
+- Enemies: crawlers, hulks, floaters.
+- Minimap, synthesized audio, best time saved.
