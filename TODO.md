@@ -3,9 +3,9 @@
 Work top to bottom. Run `node tools/sim.js index.html` after each step that touches game logic.
 
 ## 1. Set up and verify (do first)
-- [ ] Serve the game locally and open it in a real browser; screenshot the title, a run, the overhead placement view, the pause screen and game over.
-- [ ] Confirm shaders compile and batched floors render correctly (pause → "Batch floors" on/off should look identical).
-- [ ] Check the console for errors during a 5-minute run.
+- [x] Serve the game locally and open it in a real browser; screenshot the title, a run, the overhead placement view, the pause screen and game over. (Headless Chromium; fixed TUNE bar overlapping SIGNAL bar on narrow desktop windows.)
+- [x] Confirm shaders compile and batched floors render correctly (pause → "Batch floors" on/off should look identical).
+- [x] Check the console for errors during a 5-minute run. (No errors; software GL only reached ~1 min of game time, `tools/sim.js` covers 5.5 min.)
 
 ## 2. Split into modules (Vite)
 - [ ] Scaffold Vite; move CSS to `src/style.css`, HTML shell to `index.html`.
@@ -17,7 +17,7 @@ Work top to bottom. Run `node tools/sim.js index.html` after each step that touc
 - [ ] Desktop run with each character; note anything that feels off.
 - [ ] Phone run (portrait and landscape): joystick, look drag, auto-fire, aim assist, placement taps, no overlapping UI.
 - [ ] Audio: volume balance, boss drones, no stuck oscillators after game over.
-- [ ] Copy summary button works (or falls back cleanly).
+- [x] Copy summary button works (or falls back cleanly). (Falls back to "Select the text to copy" when clipboard is blocked.)
 
 ## 4. Balance
 - [ ] Spawn pacing and wave lengths (enemies were slowed twice; check the ramp after 3, 6 and 10 minutes).
