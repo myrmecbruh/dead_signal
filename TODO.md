@@ -29,6 +29,6 @@ Work top to bottom. Run `node tools/sim.js index.html` after each step that touc
 - [ ] Review the feature list in `CHANGELOG.md` and cut or simplify anything that doesn't earn its place.
 
 ## 6. Nice to have
-- [ ] Deploy to GitHub Pages.
+- [x] Deploy to GitHub Pages. (https://myrmecbruh.github.io/dead_signal/)
 - [ ] Gamepad support.
 - [ ] Save settings and archive to an export string.
