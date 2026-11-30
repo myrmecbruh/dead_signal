@@ -8,6 +8,7 @@ function update(dt){
   if(S.ov&&S.mouse){const k=Math.tan(.625),a=W/H,nx=S.mouse[0]/innerWidth*2-1,ny=1-S.mouse[1]/innerHeight*2;pt=[S.ov.cx+nx*k*a*S.ov.h,S.ov.cz-ny*k*S.ov.h]}
   let best=null,bd=1e9;for(const c of cs){const d=Math.hypot(c.x*T-pt[0],c.z*T-pt[1]);if(d<bd){bd=d;best=c}}S.sel=best;S.cands=cs;S.selOk=best&&S.L?validPlace(best,S.L):false;return}
  if(S.mode!=='play')return;
+ if(S.hs>0){S.hs-=dt;return}
  S.time+=dt;
  const sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);let mx=0,mz=0;
  if(K.KeyW||K.ArrowUp)mz++;if(K.KeyS||K.ArrowDown)mz--;if(K.KeyD)mx++;if(K.KeyA)mx--;if(Math.hypot(JOY[0],JOY[1])>.25){mx+=JOY[0];mz-=JOY[1]}

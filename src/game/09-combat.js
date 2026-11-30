@@ -19,13 +19,18 @@ function spawnBoss(){const a=Math.random()*Math.PI*2,p=S.pl;let e;
  if(S.bossN%2===1&&S.segs.length){const O=S.segs.filter(q=>!q.ch),pl=O.length?O:S.segs;spawnAt('anchor',pl[Math.random()*pl.length|0],0);e=S.en.pop();e.ript=4}else e=mk('boss',p.x+Math.cos(a)*46,-14,p.z+Math.sin(a)*46);
  e.hp=e.max=(e.k==='anchor'?3000:2200)*(.6+S.bossN*.8)*(S.modN==='Heavy static'?1.25:S.modN==='Clear night'?.75:1);$('bossn').textContent=e.k==='anchor'?'THE ANCHOR':'TEST SIGNAL';e.cd=4;S.bossN++;S.boss=e;S.en.push(e);bossIntro(e.k);S.warnT=3.5;S.intro=3;$('lbox').classList.add('on');setTimeout(()=>$('lbox').classList.remove('on'),3000);tone(60,2,'sawtooth',.1,1.5);hiss(1.5,.15,700)}
 function aimDir(){const f=fwd();if(!TOUCH||!S)return f;const eye=eyePos();let best=null,bc=.965;for(const e of S.en){if(e.dead||e.y<-1)continue;const v=sub([e.x,e.y,e.z],eye),l=Math.hypot(...v);if(l>40)continue;const c=dot(norm(v),f);if(c>bc&&rayWalls(eye,norm(v),l)>=l-EN[e.k].r){bc=c;best=v}}return best?norm(add(scl(f,.35),scl(norm(best),.65))):f}
+/* Breaker swings. a/b: view-model yaw and elevation (start, end); wa/wy: world arc yaw offset and height (start, end); f: whoosh pitch.
+   Quick swings chain 0 slash -> 1 backhand -> 2 overhead chop (finisher); a fresh combo sometimes opens with 3 uppercut. */
+const SWING=[{a:[-1.15,1.0],b:[.35,-.15],wa:[-.8,.8],wy:[.25,-.15],f:140},{a:[.95,-1.1],b:[-.1,.3],wa:[.8,-.8],wy:[-.1,.25],f:160},
+ {a:[-.2,.15],b:[1.25,-.75],wa:[-.15,.15],wy:[1.1,-.6],f:110},{a:[.55,-.45],b:[-.85,.95],wa:[.35,-.35],wy:[-.5,1.0],f:190}];
 function fire(w){const eye=eyePos(),f=aimDir(),r=norm(cross(f,[0,1,0])),u=cross(r,f),mult=S.dmgMul*(S.amp?S.ampM:1)*(S.pilotOn?1.25:1);
- if(w.melee){S.swing=.25;hiss(.18,.12,700);tone(140,.15,'triangle',.05,.5);const p=S.pl,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let n=0;
-  for(let q=0;q<9;q++){const a=S.yaw+(q/8-.5)*1.6,rr=w.range*S.reach*.8;S.fx.push({x:p.x-Math.sin(a)*rr,y:p.y+1.2+(q/8-.5)*.4,z:p.z-Math.cos(a)*rr,vx:0,vy:0,vz:0,life:.12+q*.012,c:w.col,s:.18,g:0})}
+ if(w.melee){S.swK=S.time-(S.swT??-9)<.75?(S.swK===0||S.swK===3?1:S.swK===1?2:0):(Math.random()<.3?3:0);S.swT=S.time;S.swing=S.swD=S.swK===2?.3:.24;
+  const SW=SWING[S.swK];hiss(.16,.12,600+S.swK*150);tone(SW.f*(.95+Math.random()*.1),.15,'triangle',.05,.5);const p=S.pl,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let n=0;
+  for(let q=0;q<=14;q++){const u=q/14,a=S.yaw+SW.wa[0]+(SW.wa[1]-SW.wa[0])*u,rr=w.range*S.reach*.8;S.fx.push({x:p.x-Math.sin(a)*rr,y:p.y+1.2+SW.wy[0]+(SW.wy[1]-SW.wy[0])*u,z:p.z-Math.cos(a)*rr,vx:0,vy:0,vz:0,life:.08+u*.12,c:w.col,s:.16,g:0})}
   for(const e of S.en){if(e.dead)continue;const er=EN[e.k].r,dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||1;
    if(d-er<w.range*S.reach&&Math.abs(e.y-(p.y+1))<er+1.8&&(dx*fx+dz*fz)/d>.4){const ev=sub([e.x,e.y,e.z],eye),el=Math.hypot(...ev);if(rayWalls(eye,norm(ev),el)<el-er)continue;pdmg(e,w.dmg*mult*S.meleeMul);if(S.leech)p.hp=Math.min(p.max,p.hp+S.leech);n++;if(!isBoss(e)){e.x+=dx/d*1.6;e.z+=dz/d*1.6}burst(e.x,e.y,e.z,w.col,4,4)}}
   for(const c of S.cans){const dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz)||1;if(d<w.range*S.reach+.6&&(dx*fx+dz*fz)/d>.4&&c.fuse==null)c.fuse=.05}
-  if(n){S.shake=Math.max(S.shake,.1);tone(70,.15,'square',.07,.5)}return}
+  if(n){S.hs=.045;S.shake=Math.max(S.shake,S.swK===2?.22:.1);tone(S.swK===2?55:70,.15,'square',.07,.5)}return}
  S.recoil=w.pel>1?.16:.08;S.flash=.05;S.shake=Math.max(S.shake,w.pel>1?.08:.03);
  if(w.pel>1){hiss(.22,.2,900);tone(90,.2,'square',.07,.5);tone(45,.25,'sine',.08,.6)}else if(w.auto){tone(300,.05,'square',.03,.6);hiss(.05,.05,4000);tone(150,.04,'sine',.03,.5)}else{tone(70,.08,'sine',.07,.5);tone(520,.09,'square',.05,.35);hiss(.07,.07,3500)}
  const mz=add(add(add(eye,scl(f,.9)),scl(r,.27)),scl(u,-.22));

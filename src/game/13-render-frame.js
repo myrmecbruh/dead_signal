@@ -77,8 +77,13 @@ function render(now){
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.VP,false,new Float32Array(proj));gl.uniform3fv(U.eye,Z3);gl.uniform1f(U.fogD,0);gl.uniform1f(U.amb,.5);gl.uniform1f(U.NL,0);
  const wk=S.weapons[S.wi],wc=WEAP[wk].col,bx=.3+Math.cos(S.bob)*.012,by=-.3+Math.abs(Math.sin(S.bob))*.015-S.recoil*.3,bz=-.7+S.recoil;
  box(bx+.04,by-.16,bz+.42,.13,.13,.55,.12,[.27,.25,.24]);box(bx+.01,by-.13,bz+.17,.12,.14,.14,0,[.42,.34,.3]);
- if(wk==='blade'){const k=S.swing>0?1-S.swing/.25:0,a=S.swing>0?-1+2.1*k:-.3,px=bx-.02,py=by+.02,pz=bz+.3;
-  box(px-Math.sin(a)*.45,py,pz-Math.cos(a)*.45,.07,.07,.95,a,[.5,.48,.46]);box(px-Math.sin(a)*.9,py,pz-Math.cos(a)*.9,.2,.2,.2,a,[.2,.3,.35],scl(wc,.5+.4*Math.sin(t*9)));box(px,py-.05,pz,.1,.16,.12,0,[.3,.28,.3])}
+ if(wk==='blade'){const sw=S.swing>0,SW=SWING[S.swK||0],k=sw?1-S.swing/(S.swD||.25):0,E=u=>u<.12?-.12*Math.sin(u/.12*Math.PI/2):1-Math.pow(1-(u-.12)/.88,3),
+   ang=u=>{if(!sw)return[-.3,.2];const e=E(u);return[SW.a[0]+(SW.a[1]-SW.a[0])*e,SW.b[0]+(SW.b[1]-SW.b[0])*e]},px=bx-.02,py=by+.02,pz=bz+.3-(sw?.14*Math.sin(Math.PI*k):0),
+   tip=(a,b,L)=>[px-Math.sin(a)*Math.cos(b)*L,py+Math.sin(b)*L,pz-Math.cos(a)*Math.cos(b)*L];
+  const[a,b]=ang(k);for(let j=1;j<=12;j++){const q=tip(a,b,.95*j/12);box(q[0],q[1],q[2],.065,.065,.065,a,[.5,.48,.46])}
+  const h=tip(a,b,.98);box(h[0],h[1],h[2],.2,.2,.2,a,[.2,.3,.35],scl(wc,sw?1.1:.5+.4*Math.sin(t*9)));
+  if(sw)for(let q=1;q<=9;q++){const u=k-q*.035;if(u<=0)break;const[a2,b2]=ang(u),h2=tip(a2,b2,.98),f=1-q/10;box(h2[0],h2[1],h2[2],.16*f,.16*f,.16*f,a2,Z3,scl(wc,.9*f))}
+  box(px,py-.05,pz,.1,.16,.12,0,[.3,.28,.3])}
  else if(wk==='pistol'){box(bx,by,bz,.13,.15,.42,0,[.55,.52,.5]);box(bx,by-.13,bz+.13,.1,.2,.12,0,[.3,.28,.3]);box(bx+.04,by+.13,bz+.05,.02,.14,.02,0,Z3,scl(wc,.6))}
  else if(wk==='scatter'){box(bx,by,bz,.22,.16,.5,0,[.45,.38,.4]);box(bx,by+.02,bz-.3,.24,.1,.12,0,[.25,.2,.22],scl(wc,.3));box(bx,by-.14,bz+.12,.1,.2,.12,0,[.3,.28,.3])}
  else if(wk==='lance'){const cg=S.chg||0;box(bx,by,bz-.1,.14,.15,.85,0,[.32,.3,.38]);for(let i=0;i<4;i++)box(bx,by,bz-.15-i*.16,.2,.2,.05,t*(2+cg*20),Z3,scl(wc,.2+.8*cg));box(bx,by-.14,bz+.15,.1,.2,.12,0,[.3,.28,.3])}

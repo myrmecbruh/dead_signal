@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v48
+- Breaker swings: quick swings chain slash → backhand → overhead chop (finisher, heavier shake and thud); a fresh combo sometimes opens with a rising uppercut. Full 3D swing angles with wind-up, fast ease-out strike, small lunge, a glowing trail behind the head, a world-space spark arc that follows the swing, varied whoosh pitch, and a 1/25 s hit-pause on contact. Damage and reach unchanged.
+
 ## v47
 - The first time each boss appears (Test Signal, The Anchor), the game pauses on a card explaining what it does and how to beat it. Shown once per device.
 - Ground clutter (dead monitors, cabinets, rubble, lamp posts) now only sits against open edges, facing inward, and is solid for you, static and shots. Rubble is low enough to jump. The middle of every plate stays clear.
