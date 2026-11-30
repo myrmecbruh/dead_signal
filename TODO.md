@@ -22,7 +22,7 @@ Work top to bottom. Run `node tools/sim.js index.html` after each step that touc
 - [ ] Spawn pacing and wave lengths (enemies were slowed twice; check the ramp after 3, 6 and 10 minutes).
 - [ ] Breach group sizes and frequency; burrower timing.
 - [ ] Boss health and reward value; tile rank odds; shop prices.
-- [ ] Add a debug overlay (F3): enemy count, spawn rate, FPS, draw calls.
+- [x] Add a debug overlay (F3): enemy count, spawn rate, FPS, draw calls.
 
 ## 5. Decide what to keep
 - [ ] Review the feature list in `CHANGELOG.md` and cut or simplify anything that doesn't earn its place.

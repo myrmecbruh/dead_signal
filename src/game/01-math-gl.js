@@ -35,11 +35,11 @@ if(gl){
 function bindCube(){gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aP);
  gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aN);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib)}
 const MM=new Float32Array(16);
-let CULL=0,CX=0,CZ=0;
+let CULL=0,CX=0,CZ=0,DC=0;
 function sb(x,y,z,sx,sy,sz,ry,c,e,a){if(BM===2)return;box(x,y,z,sx,sy,sz,ry,c,e,a)}
 function db(x,y,z,sx,sy,sz,ry,c,e,a){if(BM===1)return;box(x,y,z,sx,sy,sz,ry,c,e,a)}
 function box(x,y,z,sx,sy,sz,ry,c,e,a){if(REC){const co=Math.cos(ry),si=Math.sin(ry),ee=e||Z3;for(let v=0;v<36;v++){const px=CP[v*3]*sx,py=CP[v*3+1]*sy,pz=CP[v*3+2]*sz,nx=CN[v*3],ny=CN[v*3+1],nz=CN[v*3+2];
   REC.p.push(co*px+si*pz+x,py+y,-si*px+co*pz+z);REC.n.push(co*nx+si*nz,ny,-si*nx+co*nz);REC.c.push(c[0],c[1],c[2]);REC.e.push(ee[0],ee[1],ee[2])}return}if(CULL&&(x-CX)*(x-CX)+(z-CZ)*(z-CZ)>CULL)return;const co=Math.cos(ry),si=Math.sin(ry);
  MM[0]=co*sx;MM[1]=0;MM[2]=-si*sx;MM[3]=0;MM[4]=0;MM[5]=sy;MM[6]=0;MM[7]=0;MM[8]=si*sz;MM[9]=0;MM[10]=co*sz;MM[11]=0;MM[12]=x;MM[13]=y;MM[14]=z;MM[15]=1;
- gl.uniformMatrix4fv(U.M,false,MM);gl.uniform3fv(U.C,c);gl.uniform3fv(U.E,e||Z3);gl.uniform1f(U.A,a==null?1:a);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}
+ gl.uniformMatrix4fv(U.M,false,MM);gl.uniform3fv(U.C,c);gl.uniform3fv(U.E,e||Z3);DC++;gl.uniform1f(U.A,a==null?1:a);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}
 

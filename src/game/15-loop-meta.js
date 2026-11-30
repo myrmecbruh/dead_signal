@@ -1,5 +1,5 @@
 let last=performance.now(),fr=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){debugHUD((now-last)/1000);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(S&&gl){if(S.mode==='demo'){S.time+=dt;for(const e of S.en)e.ph+=dt;render(now)}else{update(dt);render(now);if(S.mode!=='over')hud()}}
  if(fr%6===0)ambUpdate();if((fr++&1)===0)noise();$('noise').style.opacity=S?(.06+S.hurtT*.4+S.static*1.6):.12;requestAnimationFrame(loop)}
 let META={tapes:0,total:0,unl:{}};try{META=Object.assign(META,JSON.parse(localStorage.getItem('dc_meta')||'{}'))}catch(e){}

@@ -2,6 +2,12 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v40
+- Phone controls: twin sticks. Left stick moves, right stick aims (dragging elsewhere on the right still looks). FIRE button removed: weapons fire on their own when the crosshair is on a target; with auto-fire off, holding the aim stick fires. Small JUMP above the aim stick, small weapon swap and DASH to its left. Smaller sticks and a smaller minimap on small or landscape screens.
+- F3 (or the pause setting) toggles a debug overlay: FPS, draw calls, static count, spawn interval and rate, wave and breach timers, next burrower and boss.
+- Fixed the TUNE bar overlapping the SIGNAL bar on narrow desktop windows.
+- Code split into `src/` files, stitched by `tools/build.js` (no gameplay change).
+
 ## v39
 - Auto-fire on target: guns fire when the crosshair is on an enemy (crosshair turns red), the Breaker swings when an enemy is in reach, the Coil Lance charges and fires. Toggle in pause.
 - Phone layout decluttered: placement view hides health, level, timer, minimap and status labels; one-line hint; BACK button between ROTATE and PLACE; channel number and weapon list hidden on touch; SWAP button shows the current weapon; status labels stacked on the left.

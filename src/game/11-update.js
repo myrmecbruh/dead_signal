@@ -11,7 +11,7 @@ function update(dt){
  S.time+=dt;
  const sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);let mx=0,mz=0;
  if(K.KeyW||K.ArrowUp)mz++;if(K.KeyS||K.ArrowDown)mz--;if(K.KeyD)mx++;if(K.KeyA)mx--;if(Math.hypot(JOY[0],JOY[1])>.25){mx+=JOY[0];mz-=JOY[1]}
- if(K.ArrowLeft)S.yaw+=2.4*dt;if(K.ArrowRight)S.yaw-=2.4*dt;
+ if(K.ArrowLeft)S.yaw+=2.4*dt;if(K.ArrowRight)S.yaw-=2.4*dt;if(AJ[0]||AJ[1]){S.yaw-=AJ[0]*Math.abs(AJ[0])*3.2*SENS*dt;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch-AJ[1]*Math.abs(AJ[1])*2.2*SENS*dt))}
  let vx=-sy*mz+cy*mx,vz=-cy*mz-sy*mx;const l=Math.hypot(vx,vz);if(l){vx/=l;vz/=l}
  for(const fl of S.fields)fl.t-=dt;S.fields=S.fields.filter(fl=>fl.t>0);S.still=l||!p.ground?0:S.still+dt;S.pilotOn=S.pilot&&S.still>1;
  S.dashCd-=dt;S.inv-=dt;S.warnT-=dt;if(S.intro>0){S.intro-=dt;S.shake=Math.max(S.shake,.08)}

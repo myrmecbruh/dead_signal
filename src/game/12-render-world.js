@@ -58,5 +58,5 @@ function buildBatch(t,stat){REC={p:[],n:[],c:[],e:[]};BM=1;const oc=CULL;CULL=0;
  for(const[k,tl]of S.tiles)if(stat(tl))drawTile(k,tl,t);for(const q of S.segs)if(stat(q.tl))drawSeg(q);for(const w of S.walls)if(w.tl.born!=null&&stat(w.tl))drawWall(w);for(const w of S.rails)if(stat(w.tl)&&!(w.off>0))drawRail(w);
  BM=0;CULL=oc;S.bN=REC.p.length/3;if(gl&&bb){for(const k of['p','n','c','e']){gl.bindBuffer(gl.ARRAY_BUFFER,bb[k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(REC[k]),gl.STATIC_DRAW)}}REC=null}
 function drawBatch(){const L=[[aP,'p'],[aN,'n'],[aC,'c'],[aE,'e']];for(const[loc,k]of L){gl.bindBuffer(gl.ARRAY_BUFFER,bb[k]);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(loc)}
- MM.fill(0);MM[0]=MM[5]=MM[10]=MM[15]=1;gl.uniformMatrix4fv(U.M,false,MM);gl.uniform1f(U.uA,1);gl.uniform1f(U.A,1);gl.drawArrays(gl.TRIANGLES,0,S.bN);
+ MM.fill(0);MM[0]=MM[5]=MM[10]=MM[15]=1;gl.uniformMatrix4fv(U.M,false,MM);gl.uniform1f(U.uA,1);gl.uniform1f(U.A,1);gl.drawArrays(gl.TRIANGLES,0,S.bN);DC++;
  gl.uniform1f(U.uA,0);gl.disableVertexAttribArray(aC);gl.disableVertexAttribArray(aE);gl.vertexAttrib3f(aC,0,0,0);gl.vertexAttrib3f(aE,0,0,0);bindCube()}

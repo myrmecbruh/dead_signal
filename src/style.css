@@ -57,9 +57,11 @@ button:hover,button:focus-visible{background:#fff;outline:2px solid var(--teal);
 .stats b{display:block;font-size:52px;font-weight:400;line-height:1}
 #tc,#pc{position:fixed;inset:0;z-index:5;touch-action:none}#pc{pointer-events:none}#pc .tb{pointer-events:auto}
 .tb{position:absolute;width:76px;height:64px;border-radius:14px;background:rgba(232,226,214,.14);color:#e8e2d6;border:1px solid rgba(232,226,214,.4);box-shadow:none;font:16px VT323,monospace;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
-.tb:active,.tb.on{background:rgba(255,61,110,.35)}#bFire{border-radius:50%;font-size:20px}
+.tb:active,.tb.on{background:rgba(255,61,110,.35)}.tb.sm{width:56px;height:44px;border-radius:12px;font-size:14px}
 #joy{position:absolute;left:26px;bottom:26px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(232,226,214,.35);background:rgba(232,226,214,.06)}
-#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:rgba(232,226,214,.3)}
+#knob,#aknob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:rgba(232,226,214,.3)}
+#ajoy{position:absolute;right:26px;bottom:26px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(255,61,110,.45);background:rgba(255,61,110,.06)}#aknob{background:rgba(255,61,110,.3)}
+#dbg{position:absolute;left:20px;top:120px;font-size:18px;line-height:1.15;color:#5ce1e6;background:rgba(0,0,0,.55);padding:4px 8px;white-space:pre}body.touch #dbg{top:auto;bottom:236px;font-size:15px}
 body.placing .bl,body.placing .bc,body.placing .br,body.placing #chips,body.placing #chn,body.placing #mini,body.placing .tl,body.placing #toast{display:none}
 body.touch #chn,body.touch .br{display:none}body.touch #chips{top:150px;left:16px;transform:none;flex-direction:column;gap:4px;font-size:16px}
 body.touch #hint{top:24px;font-size:18px;white-space:normal;width:88vw;line-height:1.15}body.touch #hint button{display:none}body.touch #toast{top:30%;font-size:19px}
@@ -80,3 +82,5 @@ body.crt canvas#gl{filter:contrast(1.18) saturate(1.25) brightness(1.05)}body.cr
 @media (pointer:coarse){.pick{min-height:150px;padding:22px}button{min-height:52px}.ab{min-height:40px}}
 @media (max-width:600px){#hint,#warn{white-space:normal;width:92vw;font-size:20px}#toast{font-size:21px}.keys{grid-template-columns:1fr 1fr;font-size:18px}.chars .pick{min-height:0;padding:14px}#cards,#wares,.chars{grid-template-columns:1fr}.sets label{grid-template-columns:1fr}.stats{gap:18px}.stats b{font-size:38px}#mini{width:110px;height:110px}#chn{top:132px;width:110px;font-size:26px}.tl b{font-size:30px}}
 @media (prefers-reduced-motion:reduce){.pick{transition:none}}
+@media (max-width:500px),(max-height:500px){body.touch #joy{left:16px;bottom:16px;width:120px;height:120px}body.touch #ajoy{right:16px;bottom:16px;width:120px;height:120px}body.touch #bJump{right:48px!important;bottom:148px!important}body.touch #bSwap{right:146px!important;bottom:20px!important}body.touch #bDash{right:146px!important;bottom:74px!important}body.touch #bUse{right:146px!important;bottom:128px!important}}
+@media (max-height:500px){body.touch #mini{width:100px;height:100px}body.touch .bl{bottom:auto;top:104px;width:min(220px,30vw)}body.touch .bc{width:min(420px,40vw)}body.touch #dbg{bottom:auto;top:150px}body.touch #chips{top:44%;left:auto;right:16px}}
