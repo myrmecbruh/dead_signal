@@ -1,0 +1,14 @@
+const TOUCH=typeof window!=='undefined'&&('ontouchstart' in window||(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0));let JOY=[0,0];
+function touchUI(){if(!TOUCH||!S)return;{const nm=WEAP[S.weapons[S.wi]].name.split(' ').pop().slice(0,7).toUpperCase();if($('bSwap').textContent!==nm)$('bSwap').textContent=nm}$('tc').classList.toggle('hidden',S.mode!=='play');$('pc').classList.toggle('hidden',S.mode!=='place');$('bUse').style.display=S.near?'':'none'}
+if(TOUCH&&document.body){document.body.classList.add('touch');const tc=$('tc');let jid=null,lid=null,lx=0,ly=0,jc=[0,0];
+ const hold=(id,on,off)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();audio();b.classList.add('on');on()},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();b.classList.remove('on');off&&off()},{passive:false})};
+ hold('bFire',()=>{mdown=true;S.fired=false},()=>{mdown=false;S.fired=false});hold('bJump',()=>K.Space=true,()=>K.Space=false);hold('bDash',()=>K.KeyE=true,()=>K.KeyE=false);
+ hold('bSwap',()=>{S.wi=(S.wi+1)%S.weapons.length;S.cool=Math.max(S.cool,.15)});hold('bUse',()=>{if(S.near)openShop(S.near)});hold('bPause',()=>{if(S.mode==='play')pause()});
+ hold('bRot',()=>rot());hold('bBack',()=>back());hold('bPlace',()=>{if(S.mode==='place'&&S.sel&&performance.now()>(S.placeAt||0))place()});
+ tc.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.clientX<innerWidth*.45&&jid===null){jid=t.identifier;const r=$('joy').getBoundingClientRect();jc=[r.left+r.width/2,r.top+r.height/2]}else if(lid===null){lid=t.identifier;lx=t.clientX;ly=t.clientY}}},{passive:false});
+ tc.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===jid){let dx=(t.clientX-jc[0])/60,dy=(t.clientY-jc[1])/60;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}JOY=[dx,dy];$('knob').style.transform=`translate(${dx*44}px,${dy*44}px)`}
+  else if(t.identifier===lid&&S&&S.mode==='play'){S.yaw-=(t.clientX-lx)*.007*SENS;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch-(t.clientY-ly)*.007*SENS));lx=t.clientX;ly=t.clientY}}},{passive:false});
+ const end=e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;JOY=[0,0];$('knob').style.transform=''}if(t.identifier===lid)lid=null}};tc.addEventListener('touchend',end);tc.addEventListener('touchcancel',end);
+ let lastTap=null;cv.addEventListener('touchstart',e=>{if(S&&S.mode==='place'){e.preventDefault();const t=e.changedTouches[0];S.mouse=[t.clientX,t.clientY];update(0);const now=performance.now();
+  if(lastTap&&S.sel&&lastTap.k===S.sel.k&&now-lastTap.t<650&&now>(S.placeAt||0)){lastTap=null;place()}else lastTap=S.sel?{k:S.sel.k,t:now}:null}},{passive:false});
+ cv.addEventListener('touchmove',e=>{if(S&&S.mode==='place'){e.preventDefault();const t=e.changedTouches[0];S.mouse=[t.clientX,t.clientY]}},{passive:false})}

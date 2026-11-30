@@ -1,0 +1,40 @@
+function burst(x,y,z,c,n,sp){for(let i=0;i<n;i++)S.fx.push({x,y,z,vx:rnd(-sp,sp),vy:rnd(0,sp*1.2),vz:rnd(-sp,sp),life:rnd(.4,.9),c,s:rnd(.08,.22)})}
+function raySphere(o,d,c,r){const oc=sub(o,c),b=dot(oc,d),h=b*b-(dot(oc,oc)-r*r);return h<0?-1:-b-Math.sqrt(h)}
+const isBoss=e=>e.k==='boss'||e.k==='anchor';
+const ENAME={anchor:['The Anchor','A huge crawler that tears down guard rails. Mind the gaps.'],mite:['Crawler','Fast six-legged static. Climbs the edges.'],husk:['Hulk','Slow, tough, raises its arms before a heavy hit.'],spit:['Floater','Flies and spits from range.'],split:['Splitter','Bursts into three crawlers.'],mole:['Burrower','Tunnels under the floor. Watch for cracks.'],warden:['Warden','Shielded front. Flank it or break the shield.'],boss:['Test Signal','Corrupts plates. Kill it to clean them all.']};
+function mk(k,x,y,z){if(S&&S.seen)S.seen.add('e:'+k);return{k,x,y,z,hp:EN[k].hp*(1+S.time/95),hit:0,cd:rnd(1,2),bite:0,ph:rnd(0,9),dead:false}}
+function damage(e,n){e.hp-=n;e.hit=.09;if(e.hp<=0&&!e.dead){e.dead=true;const d=EN[e.k];S.kills++;if(S.harvest)S.pl.hp=Math.min(S.pl.max,S.pl.hp+1);
+ for(let i=0;i<d.xp;i++)S.orbs.push({x:e.x+rnd(-.6,.6),y:e.y+rnd(-.4,.4),z:e.z+rnd(-.6,.6),life:30});
+ const cn=e.k==='mite'?(Math.random()<.4?1:0):e.k==='husk'?2:e.k==='boss'?25:1;for(let i=0;i<cn;i++)S.orbs.push({x:e.x+rnd(-.6,.6),y:e.y+rnd(-.4,.4),z:e.z+rnd(-.6,.6),life:30,c:1});
+ burst(e.x,e.y,e.z,d.col,e.k==='boss'?90:e.k==='husk'?22:12,e.k==='boss'?12:6);for(let i=0;i<(e.k==='boss'?60:16);i++){const g=rnd(.3,1);S.fx.push({x:e.x+rnd(-1,1)*EN[e.k].r,y:e.y+rnd(-1,1)*EN[e.k].r,z:e.z+rnd(-1,1)*EN[e.k].r,vx:rnd(-.6,.6),vy:rnd(0,1.5),vz:rnd(-.6,.6),life:rnd(.5,1.2),c:[g,g,g*1.05],s:rnd(.1,.25),g:0})}hiss(.25,.12,3000);tone(420,.12,'triangle',.05,.3);
+ if(e.k==='split')for(let i=0;i<3;i++)S.en.push(mk('mite',e.x+rnd(-1,1),e.y,e.z+rnd(-1,1)));
+ if(e.k==='anchor')for(let i=0;i<25;i++)S.orbs.push({x:e.x+rnd(-1,1),y:e.y+rnd(-.4,.4),z:e.z+rnd(-1,1),life:30,c:1});
+ if(isBoss(e)){S.boss=null;S.shake=.6;for(const t of S.tiles.values()){t.cor=0;t.cl=0}for(const w of S.rails)w.off=0;S.bsig=null;toast(e.k==='boss'?'The test signal broke. Every plate is clean.':'The Anchor sank. Rails restored.');S.reward=1;S.pl.hp=Math.min(S.pl.max,S.pl.hp+40);tone(80,1.2,'sawtooth',.1,.25);hiss(1,.25,500)}}}
+function spawnBoss(){const a=Math.random()*Math.PI*2,p=S.pl;let e;
+ if(S.bossN%2===1&&S.segs.length){const O=S.segs.filter(q=>!q.ch),pl=O.length?O:S.segs;spawnAt('anchor',pl[Math.random()*pl.length|0],0);e=S.en.pop();e.ript=4}else e=mk('boss',p.x+Math.cos(a)*46,-14,p.z+Math.sin(a)*46);
+ e.hp=e.max=(e.k==='anchor'?3000:2200)*(1+S.bossN*.7)*(S.modN==='Heavy static'?1.25:S.modN==='Clear night'?.75:1);$('bossn').textContent=e.k==='anchor'?'THE ANCHOR':'TEST SIGNAL';e.cd=4;S.bossN++;S.boss=e;S.en.push(e);S.warnT=3.5;S.intro=3;$('lbox').classList.add('on');setTimeout(()=>$('lbox').classList.remove('on'),3000);tone(60,2,'sawtooth',.1,1.5);hiss(1.5,.15,700)}
+function aimDir(){const f=fwd();if(!TOUCH||!S)return f;const eye=eyePos();let best=null,bc=.965;for(const e of S.en){if(e.dead||e.y<-1)continue;const v=sub([e.x,e.y,e.z],eye),l=Math.hypot(...v);if(l>40)continue;const c=dot(norm(v),f);if(c>bc&&rayWalls(eye,norm(v),l)>=l-EN[e.k].r){bc=c;best=v}}return best?norm(add(scl(f,.35),scl(norm(best),.65))):f}
+function fire(w){const eye=eyePos(),f=aimDir(),r=norm(cross(f,[0,1,0])),u=cross(r,f),mult=S.dmgMul*(S.amp?S.ampM:1)*(S.pilotOn?1.25:1);
+ if(w.melee){S.swing=.25;hiss(.18,.12,700);tone(140,.15,'triangle',.05,.5);const p=S.pl,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let n=0;
+  for(let q=0;q<9;q++){const a=S.yaw+(q/8-.5)*1.6,rr=w.range*S.reach*.8;S.fx.push({x:p.x-Math.sin(a)*rr,y:p.y+1.2+(q/8-.5)*.4,z:p.z-Math.cos(a)*rr,vx:0,vy:0,vz:0,life:.12+q*.012,c:w.col,s:.18,g:0})}
+  for(const e of S.en){if(e.dead)continue;const er=EN[e.k].r,dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||1;
+   if(d-er<w.range*S.reach&&Math.abs(e.y-(p.y+1))<er+1.8&&(dx*fx+dz*fz)/d>.4){const ev=sub([e.x,e.y,e.z],eye),el=Math.hypot(...ev);if(rayWalls(eye,norm(ev),el)<el-er)continue;pdmg(e,w.dmg*mult*S.meleeMul);if(S.leech)p.hp=Math.min(p.max,p.hp+S.leech);n++;if(!isBoss(e)){e.x+=dx/d*1.6;e.z+=dz/d*1.6}burst(e.x,e.y,e.z,w.col,4,4)}}
+  for(const c of S.cans){const dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz)||1;if(d<w.range*S.reach+.6&&(dx*fx+dz*fz)/d>.4&&c.fuse==null)c.fuse=.05}
+  if(n){S.shake=Math.max(S.shake,.1);tone(70,.15,'square',.07,.5)}return}
+ S.recoil=w.pel>1?.16:.08;S.flash=.05;S.shake=Math.max(S.shake,w.pel>1?.08:.03);
+ if(w.pel>1){hiss(.22,.2,900);tone(90,.2,'square',.07,.5);tone(45,.25,'sine',.08,.6)}else if(w.auto){tone(300,.05,'square',.03,.6);hiss(.05,.05,4000);tone(150,.04,'sine',.03,.5)}else{tone(70,.08,'sine',.07,.5);tone(520,.09,'square',.05,.35);hiss(.07,.07,3500)}
+ const mz=add(add(add(eye,scl(f,.9)),scl(r,.27)),scl(u,-.22));
+ for(let i=0;i<w.pel;i++){const dir=norm([f[0]+rnd(-1,1)*w.spr+r[0]*0,f[1]+rnd(-1,1)*w.spr,f[2]+rnd(-1,1)*w.spr]);
+  let best=null,hc=null,bt=rayWalls(eye,dir,90);for(const e of S.en){if(e.dead)continue;const t=raySphere(eye,dir,[e.x,e.y,e.z],EN[e.k].r);if(t>0&&t<bt){bt=t;best=e}}
+  for(const c of S.cans){const t=raySphere(eye,dir,[c.x,.6,c.z],.65);if(t>0&&t<bt){bt=t;best=null;hc=c}}if(hc&&hc.fuse==null)hc.fuse=.05;
+  S.lines.push({a:mz,b:add(eye,scl(dir,bt)),c:w.col,life:.06,max:.06});if(i===0){S.fx.push({x:mz[0],y:mz[1],z:mz[2],vx:rnd(-.3,.3)+f[0],vy:.8,vz:rnd(-.3,.3)+f[2],life:.4,c:[.35,.35,.35],s:.2,g:-1});if(!w.auto||Math.random()<.5){const sv=add(scl(r,2.5),[0,2.5,0]);S.fx.push({x:mz[0]-f[0]*.6,y:mz[1],z:mz[2]-f[2]*.6,vx:sv[0]+rnd(-.5,.5),vy:sv[1],vz:sv[2]+rnd(-.5,.5),life:.7,c:[.75,.6,.25],s:.07,g:14})}}if(best){pdmg(best,w.dmg*mult);if(!isBoss(best)&&!best.climb){best.x+=dir[0]*.35;best.z+=dir[2]*.35}burst(...add(eye,scl(dir,bt)),[1,1,1],2,3)}}}
+function lance(w,c){const eye=eyePos(),f=aimDir(),rt=norm(cross(f,[0,1,0])),mult=S.dmgMul*(S.amp?S.ampM:1)*(S.pilotOn?1.25:1),bt=rayWalls(eye,f,90),mz=add(add(eye,scl(f,.9)),scl(rt,.27)),end=add(eye,scl(f,bt));
+ for(const e of S.en){if(e.dead)continue;const tt=raySphere(eye,f,[e.x,e.y,e.z],EN[e.k].r+.2);if(tt>0&&tt<bt){pdmg(e,w.dmg*(.3+.7*c)*mult);burst(e.x,e.y,e.z,w.col,6,5)}}
+ for(const cn of S.cans){const tt=raySphere(eye,f,[cn.x,.6,cn.z],.65);if(tt>0&&tt<bt&&cn.fuse==null)cn.fuse=.05}
+ for(let q=0;q<3;q++){const o=scl(rt,(q-1)*.06);S.lines.push({a:add(mz,o),b:add(end,o),c:scl(w.col,1.2),life:.15,max:.15})}
+ for(let q=0;q<12;q++){const k=q/12*bt;S.fx.push({x:eye[0]+f[0]*k,y:eye[1]+f[1]*k,z:eye[2]+f[2]*k,vx:rnd(-.5,.5),vy:rnd(-.5,.5),vz:rnd(-.5,.5),life:.35,c:w.col,s:.15,g:0})}
+ S.lt.push({x:end[0],y:end[1],z:end[2],r:12,c:w.col,life:.3,max:.3});S.recoil=.25;S.flash=.08;S.shake=Math.max(S.shake,.12+.15*c);tone(120,.4,'sawtooth',.07,.4);hiss(.4,.15,2500)}
+function spawn(){const r=Math.random(),t=S.time;let k='mite';if(t>25&&r<.17)k='husk';else if(t>40&&r<.37)k='spit';
+ else if(t>60&&r<.5)k='split';if(t>180&&Math.random()<.12)k='warden';
+ if(EN[k].fly){const a=Math.random()*Math.PI*2,R=rnd(52,62),p=S.pl;S.en.push(mk(k,p.x+Math.cos(a)*R,rnd(-10,-4),p.z+Math.sin(a)*R));return}
+ const O=S.segs.filter(s=>!s.ch),E=O.length?O:S.segs;if(!E.length)return;spawnAt(k,E[Math.random()*E.length|0],rnd(-CS/2+.9,CS/2-.9))}

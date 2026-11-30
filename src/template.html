@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Channel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="noise" width="160" height="90"></canvas><div id="vig"></div><div id="lbox"></div><div id="hurt"></div>
+<div id="tc" class="hidden"><div id="joy"><i id="knob"></i></div>
+ <button class="tb" id="bFire" style="right:24px;bottom:110px;width:96px;height:96px">FIRE</button>
+ <button class="tb" id="bJump" style="right:132px;bottom:40px">JUMP</button><button class="tb" id="bDash" style="right:24px;bottom:24px">DASH</button>
+ <button class="tb" id="bSwap" style="right:132px;bottom:118px">SWAP</button><button class="tb" id="bUse" style="right:132px;bottom:196px">USE</button>
+ <button class="tb" id="bPause" style="left:50%;top:12px;transform:translateX(-50%);width:64px;height:40px">II</button></div>
+<div id="pc" class="hidden"><button class="tb" id="bRot" style="left:20px;bottom:24px;width:110px">ROTATE</button><button class="tb" id="bBack" style="left:50%;bottom:24px;transform:translateX(-50%);width:90px">BACK</button><button class="tb" id="bPlace" style="right:20px;bottom:24px;width:110px">PLACE</button></div>
+<div id="hud">
+ <div id="xh"></div>
+ <div class="tl"><b id="tm">0:00</b><br><span id="kl">0 cleared</span><br><span id="cn" style="color:#f2d24b">0 scrap</span></div>
+ <canvas id="mini" width="150" height="150"></canvas><div id="chn">CH 01</div>
+ <div class="bl">SIGNAL <span id="hpn">100</span><div class="bar"><i id="hp"></i></div></div>
+ <div class="bc">TUNE <span id="lv">1</span><div class="bar"><i id="xp"></i></div></div>
+ <div class="br" id="wl"></div>
+ <div id="chips"></div>
+ <div id="bossw" class="hidden"><div id="bossn">TEST SIGNAL</div><div class="bar"><i id="bb"></i></div></div>
+ <div id="warn" class="hidden">A TEST SIGNAL IS BREAKING THROUGH</div>
+ <div id="dnl"></div><div id="toast" class="hidden"></div><div id="prompt" class="hidden"></div>
+ <div id="hint" class="hidden">CLICK A GLOWING SLOT · R OR RIGHT-CLICK ROTATES WALLS<br><button id="back">← Back to choices (Esc)</button></div>
+</div>
+<div id="title" class="screen"><div class="card">
+ <h1>DEAD<br>CHANNEL</h1><div class="small" style="margin:-4px 0 12px">v39 · auto-fire, phone layout</div>
+ <p>Something is living in the static between stations. You are standing on the last clear frequency: one plate of floor over nothing. Each time you tune deeper, lay down another plate. Hold the channel as long as you can.</p>
+ <div class="keys"><div><b>WASD</b> move</div><div><b>Mouse</b> aim · <b>Click</b> fire</div><div><b>Space</b> jump</div><div><b>Shift</b> sprint · <b>E</b> dash</div><div><b>1 2 3</b> switch weapon</div><div><b>F</b> use booth</div><div><b>V</b> pixel size</div><div><b>Esc</b> pause</div></div>
+ <div id="arch" class="small" style="margin:0 0 14px"></div><div id="mods" class="small" style="margin:0 0 10px"></div><h2 style="font-size:26px;margin-top:6px">Choose who tunes in</h2><div id="chars" class="chars"></div>
+ <details class="small" style="margin:14px 0 0"><summary style="cursor:pointer">How to play</summary><div style="margin-top:6px;line-height:1.55;color:#cfc8bb">
+Survive on floating plates of floor. Every plate is a 3×3 grid of cells; dark cells are chasms. Kill static to drop cyan shards; enough shards tune you deeper, and you choose a new plate or a rig upgrade. Place plates from the overhead view (R rotates); a red preview would cut off part of your floor and can't be placed.<br>
+Static climbs up open edges and out of chasms. A red-glowing edge is a breach: a group is coming. Walls and props block movement and shots. Plates side by side can combo (see the pause screen).<br>
+Gold scrap buys gear at Swap Booths. Every 2½ minutes a boss arrives; beat it for a rare part. Each run earns tape reels for permanent upgrades in the archive above.</div></details>
+<details class="small" style="margin:8px 0 0"><summary style="cursor:pointer">Changelog</summary><div style="margin-top:6px;line-height:1.5">
+v39 auto-fire on target, decluttered phone layout · v38 controls list in pause · v37 run options scale boss health, two more tapes · v36 code tidy-up · v35 climbing poses, old-TV look option, copyable run summary · v34 Drop zone and Hymn combos, wrapping messages · v33 layered weapon sounds, boss themes, how-to-play panel, touch HUD layout · v32 touch aim assist, double-tap placing, vibration, chasm edge details · v31 daily seed, small-screen layout · v30 touch controls · v29 second boss (The Anchor), boss reward cards, rare parts · v28 accessibility options · v27 batched floors · v26 run modifiers, codex, richer placement view · v25 Coil Lance, cell drop-in, corruption veins, damage numbers · v24 waves with calm breaks, wardens, floor materials · v23 Wrecked Van and Signal Organ landmarks, burrowers, game-over cut and graph, settings · v22 ambient sound, culling, channel readout, pause info, hints · v21 tile combos, weapon racks, spike beds, jump pads, tape archive · v20 attract scene, hazard edges, boss entrance · v19 prop-aware pathing · v18 set dressing · v17 creature models · v16 pixel rendering and point lights · v15 3×3 cells, chasms, breaches, placement check</div></details>
+<div class="small">Mouse and keyboard, or touch: left thumb moves, right thumb looks. Guard rails keep you on the plates; the static climbs up the sides. <span id="best"></span></div>
+</div></div>
+<div id="lvl" class="screen hidden"><div class="card"><h2>Tuned deeper</h2><p>Choose a plate to lay down, or a change to your rig. Some plates come with walls that block static and shots.</p><div id="cards"></div></div></div>
+<div id="shop" class="screen hidden"><div class="card"><h2>Swap Booth</h2><p id="scrap"></p><div id="wares"></div><div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap"><button id="reroll">Reroll</button><button id="leave">Leave (Esc)</button></div></div></div>
+<div id="paused" class="screen hidden"><div class="card"><h2>Signal held</h2><p>The static waits.</p><div id="pinfo"></div><details style="margin:0 0 10px;color:#cfc8bb"><summary style="cursor:pointer;color:#e8e2d6">Controls</summary><div style="font-size:14px;line-height:1.6;margin-top:6px">Keyboard and mouse: WASD move · mouse aim · click fire (hold the Coil Lance to charge) · Space jump · Shift sprint · E dash · 1–4 weapons · F use booth · V pixel size · Esc pause · in placement R or right-click rotates.<br>Touch: left thumb moves · right thumb looks · guns fire on their own when the crosshair is on a target · FIRE, JUMP, DASH, weapon, USE buttons · in placement tap a slot, then PLACE (or tap it twice) · ROTATE turns it.</div></details>
+<details id="codex" style="margin:0 0 18px;color:#cfc8bb"><summary style="cursor:pointer;color:#e8e2d6">Codex · seen this run</summary><div id="cdx" style="display:grid;gap:4px;margin-top:8px;font-size:14px"></div></details><div class="sets"><label>Mouse sensitivity <input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label><label>Volume <input type="range" id="sVol" min="0" max="1" step="0.05"></label><label>Damage numbers <input type="checkbox" id="sDN" style="width:22px;height:22px"></label><label>Auto-fire on target <input type="checkbox" id="sAA" style="width:22px;height:22px"></label><label>Hold to fire (all guns) <input type="checkbox" id="sAuto" style="width:22px;height:22px"></label><label>Reduced screen shake <input type="checkbox" id="sShk" style="width:22px;height:22px"></label><label>Colour-blind threat colour <input type="checkbox" id="sCB" style="width:22px;height:22px"></label><label>Old-TV look <input type="checkbox" id="sCRT" style="width:22px;height:22px"></label><label>Batch floors (faster) <input type="checkbox" id="sBatch" style="width:22px;height:22px"></label><label>Pixel size <input type="range" id="sPix" min="1" max="4" step="1"></label></div><button id="resume">Resume</button></div></div>
+<div id="cut"></div><div id="over" class="screen hidden"><div class="card"><h2>Channel lost</h2><div class="stats" id="ost"></div><svg id="graph" viewBox="0 0 600 120" style="width:100%;max-width:600px;height:120px;margin:0 0 18px;display:block"></svg><p id="share" style="font-family:VT323,monospace;font-size:19px;color:#cfc8bb;user-select:all"></p><button id="copy" style="margin:0 12px 12px 0">Copy summary</button><button id="again">Tune in again</button> <button id="chg" style="margin-left:12px">Change character</button></div></div>
+<script>
+{
+@@SCRIPT@@
+}
+</script></body></html>

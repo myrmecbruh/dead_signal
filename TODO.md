@@ -7,11 +7,10 @@ Work top to bottom. Run `node tools/sim.js index.html` after each step that touc
 - [x] Confirm shaders compile and batched floors render correctly (pause → "Batch floors" on/off should look identical).
 - [x] Check the console for errors during a 5-minute run. (No errors; software GL only reached ~1 min of game time, `tools/sim.js` covers 5.5 min.)
 
-## 2. Split into modules (Vite)
-- [ ] Scaffold Vite; move CSS to `src/style.css`, HTML shell to `index.html`.
-- [ ] Split the script into modules: `render/` (gl, box, batch, lights, shaders), `world/` (tiles, cells, layouts, walls, rails, pathing), `entities/` (enemies, bosses, spawning, breaches), `player/` (movement, weapons, perks, characters), `ui/` (HUD, cards, shop, pause, title, archive), `audio/`, `input/` (mouse, keyboard, touch), `data/` (tile, enemy, weapon, perk, combo tables).
-- [ ] Port `tools/sim*.js` to work against the modules (or a test build).
-- [ ] Keep behaviour identical: compare screenshots and sim output before and after.
+## 2. Split into files (done, without Vite)
+- [x] Split into `src/style.css`, `src/template.html` and 17 script files in `src/game/`, stitched by `node tools/build.js` into a byte-identical `index.html`. Kept as ordered fragments of one scope instead of Vite ES modules: the code shares and reassigns many globals, so real modules would have meant a risky rewrite.
+- [x] `tools/sim*.js` still run against the built `index.html`, unchanged.
+- [ ] Optional later: move to real ES modules with Vite once the shared state is gathered into one object.
 
 ## 3. Playtest and fix
 - [ ] Desktop run with each character; note anything that feels off.

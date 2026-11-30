@@ -16,7 +16,12 @@ Desktop: WASD, mouse, click, Space, Shift, E, 1–4, F, V, Esc. Touch: left thum
 
 ## Layout
 
-Everything currently lives in `index.html` (WebGL renderer with no libraries, game logic, UI, WebAudio).
+Edit the files in `src/`, then run `node tools/build.js` to stitch them into the single playable `index.html` (no dependencies; `--check` reports if `index.html` is stale). Commit both.
+
+- `src/template.html` – page shell (HUD, menus); `@@STYLE@@` and `@@SCRIPT@@` mark where the parts go
+- `src/style.css` – all CSS
+- `src/game/NN-*.js` – the game script, joined in file-name order into one scope (they are fragments, not ES modules, so every file sees every other file's names):
+  01 math and WebGL · 02 data tables · 03 audio · 04 run state · 05 plates, walls, pathing · 06 mouse and keys · 07 player damage · 08 shop · 09 enemies, weapons, bosses · 10 level-up and placing · 11 per-frame update · 12 world drawing · 13 frame render · 14 HUD · 15 main loop, archive, daily seed, attract scene · 16 touch · 17 start and settings
 
 ## Headless simulation
 
@@ -39,6 +44,5 @@ They cannot check rendering, touch, audio or feel.
 
 ## Suggested next steps
 
-1. Split `index.html` into modules (renderer, cells and pathing, enemies, placement, HUD, audio, input) with Vite.
-2. Playtest in a real browser and tune spawn pacing and breach sizes.
-3. Decide which features to keep.
+1. Playtest in a real browser and tune spawn pacing and breach sizes.
+2. Decide which features to keep.

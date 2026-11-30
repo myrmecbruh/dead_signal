@@ -1,0 +1,45 @@
+const $=id=>document.getElementById(id);
+const cv=$('gl'),gl=cv.getContext('webgl',{antialias:false});
+if(!gl){$('title').querySelector('p').textContent='This game needs WebGL, which this browser has turned off.';}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],scl=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const rnd=(a,b)=>a+Math.random()*(b-a),Z3=[0,0,0];
+function persp(fov,a,n,f){const t=1/Math.tan(fov/2);return[t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]}
+function look(e,c,u){const z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
+function mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+
+const VS=`attribute vec3 p;attribute vec3 n;attribute vec3 ac,ae;uniform mat4 M,VP;uniform vec3 C,E;uniform float uA;varying vec3 vn,vw,vc,ve;void main(){vec4 w=M*vec4(p,1.);vw=w.xyz;vn=mat3(M)*n;vc=mix(C,ac,uA);ve=mix(E,ae,uA);gl_Position=VP*w;}`;
+const FS=`precision mediump float;varying vec3 vn,vw;varying vec3 vc,ve;uniform vec3 eye,fogC;uniform float fogD,A,t,amb,NL;uniform vec4 PL[8];uniform vec3 PC[8];
+void main(){vec3 N=normalize(vn);float d=max(dot(N,normalize(vec3(.4,1.,.25))),0.);float r=max(dot(N,normalize(vec3(-.6,.2,-.5))),0.);
+vec3 lit=vec3(amb)+vec3(.5,.56,.6)*d*.42+vec3(.16,.1,.28)*r*.4;
+for(int i=0;i<8;i++){if(float(i)>=NL)break;vec3 lv=PL[i].xyz-vw;float dd=length(lv);float a=clamp(1.-dd/PL[i].w,0.,1.);lit+=PC[i]*a*a*(.3+.7*max(dot(N,lv/max(dd,.001)),0.));}
+vec3 col=vc*lit+ve;float f=1.-exp(-pow(length(vw-eye)*fogD,1.6));col=mix(col,fogC,clamp(f,0.,1.));
+float g=fract(sin(dot(floor(gl_FragCoord.xy)+t,vec2(12.98,78.23)))*43758.5);col+=(g-.5)*.035;col=floor(col*24.+.5)/24.;gl_FragColor=vec4(col,A);}`;
+let pr,U={},aP,aN,aC,aE,pb,nb,ib,lb,bb;const CP=[],CN=[];let REC=null,BM=0;
+if(gl){
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+ pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){document.getElementById('title').querySelector('p').textContent='Shader error: '+gl.getProgramInfoLog(pr)}gl.useProgram(pr);
+ ['M','VP','C','E','eye','fogC','fogD','A','t','amb','NL','PL','PC','uA'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+ aP=gl.getAttribLocation(pr,'p');aN=gl.getAttribLocation(pr,'n');aC=gl.getAttribLocation(pr,'ac');aE=gl.getAttribLocation(pr,'ae');
+ bb={p:gl.createBuffer(),n:gl.createBuffer(),c:gl.createBuffer(),e:gl.createBuffer()};
+ const P=[],N=[],I=[];
+ [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]].forEach(n=>{const u=n[1]?[1,0,0]:[0,1,0],v=cross(n,u),b=P.length/3;
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,c])=>{for(let k=0;k<3;k++){P.push(.5*(n[k]+a*u[k]+c*v[k]));N.push(n[k])}});I.push(b,b+1,b+2,b,b+2,b+3)});
+ pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW);
+ nb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(N),gl.STATIC_DRAW);
+ ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
+ lb=gl.createBuffer();
+ {const I2=[0,1,2,0,2,3];for(let f=0;f<6;f++)for(const j of I2){const v=f*4+j;CP.push(P[v*3],P[v*3+1],P[v*3+2]);CN.push(N[v*3],N[v*3+1],N[v*3+2])}}
+}
+function bindCube(){gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aP);
+ gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aN);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib)}
+const MM=new Float32Array(16);
+let CULL=0,CX=0,CZ=0;
+function sb(x,y,z,sx,sy,sz,ry,c,e,a){if(BM===2)return;box(x,y,z,sx,sy,sz,ry,c,e,a)}
+function db(x,y,z,sx,sy,sz,ry,c,e,a){if(BM===1)return;box(x,y,z,sx,sy,sz,ry,c,e,a)}
+function box(x,y,z,sx,sy,sz,ry,c,e,a){if(REC){const co=Math.cos(ry),si=Math.sin(ry),ee=e||Z3;for(let v=0;v<36;v++){const px=CP[v*3]*sx,py=CP[v*3+1]*sy,pz=CP[v*3+2]*sz,nx=CN[v*3],ny=CN[v*3+1],nz=CN[v*3+2];
+  REC.p.push(co*px+si*pz+x,py+y,-si*px+co*pz+z);REC.n.push(co*nx+si*nz,ny,-si*nx+co*nz);REC.c.push(c[0],c[1],c[2]);REC.e.push(ee[0],ee[1],ee[2])}return}if(CULL&&(x-CX)*(x-CX)+(z-CZ)*(z-CZ)>CULL)return;const co=Math.cos(ry),si=Math.sin(ry);
+ MM[0]=co*sx;MM[1]=0;MM[2]=-si*sx;MM[3]=0;MM[4]=0;MM[5]=sy;MM[6]=0;MM[7]=0;MM[8]=si*sz;MM[9]=0;MM[10]=co*sz;MM[11]=0;MM[12]=x;MM[13]=y;MM[14]=z;MM[15]=1;
+ gl.uniformMatrix4fv(U.M,false,MM);gl.uniform3fv(U.C,c);gl.uniform3fv(U.E,e||Z3);gl.uniform1f(U.A,a==null?1:a);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}
+
