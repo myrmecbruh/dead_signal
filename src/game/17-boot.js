@@ -4,6 +4,7 @@ const FS_OK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),isF
 function fsLabel(){for(const id of['fsP','fsT'])$(id).textContent=isFS()?'Exit fullscreen':'Fullscreen';$('bFS').textContent=isFS()?'EXIT FS':'FULL'}
 function toggleFS(){const d=document,el=d.documentElement;try{const r=isFS()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 if(document.querySelectorAll)document.querySelectorAll('.fsb').forEach(b=>{if(!FS_OK)b.style.display='none'});$('fsP').onclick=toggleFS;$('fsT').onclick=toggleFS;
+if(!FS_OK&&typeof navigator!=='undefined'&&/iPhone|iPad|iPod/.test(navigator.userAgent||'')&&!navigator.standalone){const b=$('fsT');b.style.display='';b.disabled=true;b.textContent='Fullscreen on iPhone: Share → Add to Home Screen';b.onclick=null}
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 $('sDbg').checked=DBG;$('dbg').classList.toggle('hidden',!DBG);$('sDbg').onchange=e=>setDbg(e.target.checked);
 $('sDN').checked=DN;$('sDN').onchange=e=>{DN=e.target.checked;try{localStorage.setItem('dc_dn',DN?'1':'0')}catch(_){}};

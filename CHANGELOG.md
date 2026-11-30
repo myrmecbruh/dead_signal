@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v45
+- Installable as a home-screen app: web app manifest, static-and-eye icon, iPhone home-screen tags. On iPhone use Share → Add to Home Screen from the public link to play without browser bars; on Android use Install app. HUD and touch controls stay clear of the notch and home bar.
+
 ## v44
 - Enemies with 3 or more eyes (Hulk, Warden, bosses) show them evenly spaced on a circle, first eye at the top. 1 eye stays centred, 2 side by side.
 
