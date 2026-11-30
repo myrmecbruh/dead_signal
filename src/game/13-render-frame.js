@@ -1,3 +1,20 @@
+/* enemies are clouds of camera-facing static; eyes = tier */
+const TIER={mite:1,spit:2,split:2,mole:2,husk:3,warden:3,anchor:5,boss:5};let SDN=0;
+const SHAPE={mite:[1.15,.8,.55,0],split:[1,.95,.8,0],mole:[1.25,.75,.45,-.1],husk:[.85,1,1.4,.2],warden:[1,1.05,.9,0],spit:[.9,.9,.9,0],anchor:[1.35,1.1,.75,0],boss:[1,1,1,0]};// forward, side, up radii and centre lift, in units of r
+const NP={mite:20,split:26,mole:22,husk:36,warden:32,spit:24,anchor:70,boss:100},TVB=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
+const h1=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function drawStatic(e,t,eye){const d=EN[e.k],sh=SHAPE[e.k]||[1,1,1,0],R=d.r*(e.k==='boss'?1.6:1);if(e.sd==null)e.sd=++SDN;
+ const ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx,by=Math.atan2(eye[0]-e.x,eye[2]-e.z);
+ const wk=e.atk>0?1-e.atk/e.wind:0,hit=e.hit>0,cy=e.y+sh[3]*d.r,sq=1-wk*.25,thr=THR(),tint=[.72+.28*d.col[0],.72+.28*d.col[1],.72+.28*d.col[2]],n=NP[e.k]||20;
+ for(let i=0;i<n;i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06)continue;
+  const a=u*6.283+t*(.6+q*1.4)*(i%2?1:-1),z=v*2-1,rr=Math.cbrt(.25+.75*w),ring=Math.sqrt(1-z*z)*rr,shed=i%4===0?(t*(.5+q)+u)%1:0,out=(1+shed*.7)*R*sq,j=d.r*.08;
+  const lx=Math.cos(a)*ring*sh[0]*out+rnd(-j,j),lz=Math.sin(a)*ring*sh[1]*out+rnd(-j,j),ly=z*rr*sh[2]*out+rnd(-j,j);
+  const g=Math.random(),sz=R*(.24+.2*w)*(1-shed*.6);
+  const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.3+.6*g),em=hit?[1,1,1]:scl(tint,.06+.32*g*g);
+  box(e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,sz,sz*.15,by+(g-.5)*.3,c,em)}
+ const ne=TIER[e.k]||1,es=R*(.2+.03*(5-ne)),bl=((t*.37+e.sd*.61)%4)<.08?.15:1,ec=scl(thr,1+wk*.8),rows=ne<=3?[ne]:ne===4?[2,2]:[2,3],fr=sh[0]*R*.92*sq;
+ rows.forEach((cnt,ri)=>{for(let c2=0;c2<cnt;c2++){const o=(c2-(cnt-1)/2)*es*1.9,up=sh[2]*R*.25+(e.k==='warden'?R*.95:0)-(ri-(rows.length-1)/2)*es*1.8,ex=e.x+fx*fr+rx*o,ez=e.z+fz*fr+rz*o;
+  box(ex,cy+up,ez,es*1.5,es*1.5,.06,ry,[0,0,0]);box(ex+fx*.05,cy+up,ez+fz*.05,es,es*bl,.06,ry,Z3,ec)}})}
 function render(now){
  DC=0;gl.viewport(0,0,W,H);gl.clearColor(...FOG,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place',dm=S.mode==='demo';let eye;
@@ -23,41 +40,9 @@ function render(now){
  if(ovm){const p=S.pl;box(p.x,1,p.z,.9,2,.9,0,Z3,[.36,.88,.9]);box(p.x-Math.sin(S.yaw)*.9,1.8,p.z-Math.cos(S.yaw)*.9,.4,.4,.4,0,Z3,[.36,.88,.9])}
  const BARS=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
  for(const o of S.orbs)box(o.x,o.y+Math.sin(t*4+o.x)*.1,o.z,o.c?.18:.22,o.c?.28:.22,o.c?.06:.22,t*3+o.z,Z3,o.c?[1,.82,.25]:[.3,.9,.95]);
- for(const e of S.en){const d=EN[e.k],r=d.r,ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fl=.55+Math.random()*.5,c=scl(d.col,fl),em=e.hit>0?[1,1,1]:Z3;const fx0=Math.sin(ry),fz0=Math.cos(ry),wk0=e.atk>0?1-e.atk/e.wind:0,off=e.atk>0?-wk0*.4:(e.lunge||0)>0?.7*e.lunge/.18:0,_x=e.x,_y=e.y,_z=e.z;e.x+=fx0*off;e.z+=fz0*off;e.y+=wk0*.3;
-  if(e.k==='boss'){const s=r*1.6,px=Math.cos(ry),pz=-Math.sin(ry),fx=Math.sin(ry),fz=Math.cos(ry);box(e.x,e.y,e.z,s,s,s*.5,ry,scl([.22,.2,.28],fl),e.hit>0?[.5,.5,.5]:Z3);
-   BARS.forEach((bc,i)=>{const o=(i-3)*s/7;box(e.x+px*o+fx*s*.26,e.y+(Math.random()<.1?rnd(-.3,.3):0),e.z+pz*o+fz*s*.26,s/7*.92,s*.82,.08,ry,Z3,scl(bc,.45+.5*fl))});
-   for(let i=0;i<6;i++)box(e.x+rnd(-s,s),e.y+rnd(-s,s),e.z+rnd(-s,s),.5,.5,.5,rnd(0,6),c);
-   for(let i=0;i<8;i++){const a=i/8*Math.PI*2+t*.6;box(e.x+Math.cos(a)*s*.95,e.y+s*.55+Math.sin(t*3+i)*.2,e.z+Math.sin(a)*s*.95,.18,1.6,.18,a,[.35,.33,.4],i%2?Z3:scl([1,.2,.3],.5+.5*Math.sin(t*5+i)))}
-   box(e.x,e.y-s*.6,e.z,s*.6,s*.3,s*.6,t,[.25,.23,.3]);for(let q=1;q<=5;q++)box(e.x+Math.sin(t+q)*q*.2,e.y-s*.6-q*.6,e.z+Math.cos(t*1.3+q)*q*.2,.4-q*.05,.5,.4-q*.05,q,scl(c,.6));
-   box(e.x+fx*s*.32,e.y-s*.32,e.z+fz*s*.32,s*.8,s*.12,.06,ry,Z3,scl([1,1,1],.2+.3*Math.random()));e.x=_x;e.y=_y;e.z=_z;continue}
-  const fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx,ec=e.k==='spit'?[1,.25,.35]:[1,.22,.3],wk=e.atk>0?1-e.atk/e.wind:0,
-   P=(f,rr,y,sx,sy,sz,col,emi,ang)=>box(e.x+fx*f+rx*rr,e.y+y,e.z+fz*f+rz*rr,sx,sy,sz,ry+(ang||0),col,emi||em);
-  if(e.climb===true){const an=Math.atan2(e.nx,e.nz),wx=-e.nx*r*.35,wz=-e.nz*r*.35,sc=e.k==='anchor'?1.3:1;
-   for(let q=0;q<3;q++)box(e.x+wx,e.y+(q-1)*r*.7*sc,e.z+wz,r*1.1*sc,r*.65*sc,r*.55,an,scl(c,1-q*.1),em);
-   for(let sd=-1;sd<=1;sd+=2)for(let j=0;j<3;j++){const sw=Math.sin(e.ph*16+j*2+sd)*.25*r;box(e.x+wx+Math.cos(an)*sd*r*.75*sc,e.y+(j-1)*r*.7*sc+sw,e.z+wz-Math.sin(an)*sd*r*.75*sc,r*.4,r*.14,r*.4,an,scl(c,.65),em)}
-   box(e.x+wx*.2,e.y+r*1.05*sc,e.z+wz*.2,r*.4,r*.1,.06,an+Math.PI,Z3,ec)}
-  else if(e.k==='anchor'){P(0,0,r*.1,r*1.6,r*.8,r*1.9,c);P(r*.9,0,r*.3,r*1.1,r*.6,r*.9,scl(c,.9));P(-r*.9,0,r*.2,r*1.2,r*.55,r*.8,scl(c,.8));
-   for(let sd=-1;sd<=1;sd+=2)for(let j=0;j<4;j++){const sw=Math.sin(e.ph*5+j*1.4+sd)*.3*r,lf=(j-1.5)*r*.55+sw;P(lf,sd*r*.95,r*.1,r*.25,r*.25,r*.25,scl(c,.7));P(lf+sw*.4,sd*r*1.45,-r*.35,r*.2,r*.8,r*.2,scl(c,.6))}
-   for(let sd=-1;sd<=1;sd+=2){P(r*1.5,sd*r*.6,r*.2+wk*.6,r*.9,r*.3,r*.3,scl(c,.75));P(r*1.95,sd*r*.45,r*.1+wk*.8,r*.25,r*.5,r*.2,[.6,.58,.55])}
-   for(let q=0;q<3;q++)P(r*1.35,(q-1)*r*.3,r*.55,r*.22,r*.12,.05,Z3,ec)}
-  else if(e.k==='warden'){P(0,0,0,r*1.3,r*.9,r*1.3,c);P(-r*.5,0,r*.2,r*.9,r*.6,r*.9,scl(c,.85));for(let sd=-1;sd<=1;sd+=2)for(let j=0;j<2;j++)P((j-.5)*r*.9,sd*r*.8,-r*.35,r*.2,r*.6,r*.2,scl(c,.6));
-   if(e.sh==null||e.sh>0){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}P(r*.66,0,r*.3,r*.4,r*.1,.05,Z3,ec)}
-  else if(e.k==='mole'){P(0,0,0,r*1.2,r*.8,r*1.5,c);P(r*.9,0,r*.05,r*.55,r*.5,r*.6,scl(c,.8));for(let q=0;q<3;q++)P(r*(1.2+q*.18),0,r*.05,r*(.4-q*.1),r*(.4-q*.1),r*.15,[.55,.55,.58],Z3,t*12+q);
-   for(const sd of[-1,1]){P(r*.3,sd*r*.7,-r*.3,r*.5,r*.25,r*.3,scl(c,.7));P(-r*.4,sd*r*.7,-r*.3,r*.4,r*.25,r*.3,scl(c,.7))}P(r*.7,0,r*.42,r*.5,r*.06,.05,Z3,ec)}
-  else if(e.k==='mite'||e.k==='split'){P(r*.55,0,r*.05,r*.8,r*.6,r*.7,c);P(-r*.1,0,0,r*1.1,r*.75,r*.9,c);P(-r*.8,0,-.05*r,r*.8,r*.55,r*.7,scl(c,.85));
-   for(let sd=-1;sd<=1;sd+=2)for(let j=0;j<3;j++){const sw=Math.sin(e.ph*14+j*2+sd)*.25*r,lf=(j-1)*r*.6+sw;P(lf,sd*r*.62,-r*.05,r*.18,r*.2,r*.18,scl(c,.7));P(lf+sw*.3,sd*r*.95,-r*.35,r*.14,r*.55,r*.14,scl(c,.6))}
-   P(r*1.0,0,r*.12+wk*.2,r*.35,r*.08,.05,Z3,ec);
-   if(e.k==='split')for(let j=0;j<3;j++)P(-r*(.2+j*.35),(j-1)*.25*r,r*.55,r*.38*(1+.12*Math.sin(t*6+j)),r*.38,r*.38,[.55,.9,.3],[.15,.3,.05])}
-  else if(e.k==='husk'){const arm=wk*1.2;P(0,0,r*.1,r*1.3,r*1.5,r*1.0,c);P(r*.35,0,r*.95,r*.6,r*.5,r*.6,scl(c,.9));
-   for(const sd of[-1,1]){P(r*.3,sd*r*.85,r*.3+arm*.6,r*.4,r*1.2,r*.4,scl(c,.8));P(r*.55+arm*.3,sd*r*.85,-r*.3+arm*1.1,r*.45,r*.4,r*.5,scl(c,.7))}
-   for(const sd of[-1,1])P(-r*.2,sd*r*.4,-r*.75,r*.35,r*.6,r*.35,scl(c,.65));
-   P(r*.66,r*.15,r*1.0,.16,.16,.05,Z3,ec);P(r*.66,-r*.15,r*1.0,.16,.16,.05,Z3,ec)}
-  else{const sp=t*2+e.ph;box(e.x,e.y,e.z,r*1.1,r*1.1,r*1.1,sp,c,em);box(e.x,e.y,e.z,r*.95,r*1.3,r*.95,-sp*.7+.78,scl(c,.8),em);
-   P(r*.55,0,0,r*.35,r*.35,r*.35,Z3,scl(ec,.6+.4*Math.sin(t*8)));
-   for(let j=0;j<4;j++){const a=j*1.57+sp*.3;for(let q=1;q<=4;q++){const sw=Math.sin(t*3+j+q*.7)*.15*q;box(e.x+Math.cos(a)*r*.4+sw,e.y-r*.5-q*.32,e.z+Math.sin(a)*r*.4+sw*.5,.12,.22,.12,0,scl(c,.7-q*.1))}}}
-  if(e.climb===2&&e.mt/e.md<.8)for(const sd of[-1,1]){const px=-e.nz*sd*r*.6,pz=e.nx*sd*r*.6,gx=e.bx+px+e.nx*.15,gz=e.bz+pz+e.nz*.15,bx0=e.x+px,bz0=e.z+pz;
-   for(let i=1;i<=3;i++){const q=i/3;box(bx0+(gx-bx0)*q,e.y+(.85-e.y)*q,bz0+(gz-bz0)*q,r*.24,r*.24,r*.24,ry,scl(c,.75),em)}}
-  for(let i=0;i<(e.k==='husk'?5:3);i++)box(e.x+rnd(-r,r)*1.3,e.y+rnd(-r,r)*1.3,e.z+rnd(-r,r)*1.3,r*.35,r*.35,r*.35,rnd(0,6),scl(c,.8),e.hit>0?[1,1,1]:Z3);
+ for(const e of S.en){const r=EN[e.k].r,ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx0=Math.sin(ry),fz0=Math.cos(ry),wk0=e.atk>0?1-e.atk/e.wind:0,off=e.atk>0?-wk0*.4:(e.lunge||0)>0?.7*e.lunge/.18:0,_x=e.x,_y=e.y,_z=e.z;e.x+=fx0*off;e.z+=fz0*off;e.y+=wk0*.3;
+  drawStatic(e,t,eye);
+  if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
  for(const p of S.fx)box(p.x,p.y,p.z,p.s,p.s,p.s,p.life*9,Z3,scl(p.c,Math.min(1,p.life*2)));

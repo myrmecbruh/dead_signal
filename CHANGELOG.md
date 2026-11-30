@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v42
+- Enemies are now clouds of flickering, camera-facing static that swirl and shed at the edges, each with a rough body shape and faint tint. The number of red eyes shows the tier: Crawler 1; Floater, Splitter, Burrower 2; Hulk, Warden 3; bosses 5. Eyes flare before an attack and use the colour-blind threat colour. Codex entries list eye counts.
+
 ## v41
 - Fullscreen button on the title screen, the pause screen and next to the pause button on phones. Hidden where the browser does not allow fullscreen (for example iPhone Safari).
 
