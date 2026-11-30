@@ -2,6 +2,12 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v46
+- Balance pass aimed at runs of about 5 minutes for a new player (tuned with the new `tools/sim-bot.js`; the bot's median went from about 1:45 to about 5:00).
+- Difficulty ramps about 4× slower: enemy health, spawn rate, breach size and frequency, burrowers and enemy speed now follow `PACE` (0.24) × time. Wave lengths and boss timing still use real time.
+- First boss arrives at 3:00 (was 2:30), then every 2½ minutes. Boss health ×0.6 for the first, then +0.8 per boss (was ×1, +0.7). Test Signal rings fire 10 shots (+2 per later boss, was 14); boss shots deal 7 (was 10).
+- Floaters: at most 5 alive (+1 per minute of ramp), shots deal 6 (was 10), fire every 2.6–3.6 s (was 1.8–2.6 s) and travel slower so they can be dodged.
+
 ## v45
 - Installable as a home-screen app: web app manifest, static-and-eye icon, iPhone home-screen tags. On iPhone use Share → Add to Home Screen from the public link to play without browser bars; on Android use Install app. HUD and touch controls stay clear of the notch and home bar.
 

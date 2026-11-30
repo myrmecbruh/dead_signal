@@ -19,9 +19,10 @@ Work top to bottom. Run `node tools/sim.js index.html` after each step that touc
 - [x] Copy summary button works (or falls back cleanly). (Falls back to "Select the text to copy" when clipboard is blocked.)
 
 ## 4. Balance
-- [ ] Spawn pacing and wave lengths (enemies were slowed twice; check the ramp after 3, 6 and 10 minutes).
+- [x] Spawn pacing and wave lengths. v46: `PACE` dial, bot median about 5:00 (`tools/sim-bot.js`). Needs a human playtest.
 - [ ] Breach group sizes and frequency; burrower timing.
-- [ ] Boss health and reward value; tile rank odds; shop prices.
+- [x] Boss health (v46: first boss later and softer).
+- [ ] Boss reward value; tile rank odds; shop prices.
 - [x] Add a debug overlay (F3): enemy count, spawn rate, FPS, draw calls.
 
 ## 5. Decide what to keep

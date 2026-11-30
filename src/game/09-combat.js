@@ -2,7 +2,7 @@ function burst(x,y,z,c,n,sp){for(let i=0;i<n;i++)S.fx.push({x,y,z,vx:rnd(-sp,sp)
 function raySphere(o,d,c,r){const oc=sub(o,c),b=dot(oc,d),h=b*b-(dot(oc,oc)-r*r);return h<0?-1:-b-Math.sqrt(h)}
 const isBoss=e=>e.k==='boss'||e.k==='anchor';
 const ENAME={anchor:['The Anchor','Five eyes. A huge mass that tears down guard rails. Mind the gaps.'],mite:['Crawler','One eye. Fast static that climbs the edges.'],husk:['Hulk','Three eyes. Slow and tough; flares red before a heavy hit.'],spit:['Floater','Two eyes. Flies and spits from range.'],split:['Splitter','Two eyes. Bursts into three crawlers.'],mole:['Burrower','Two eyes. Tunnels under the floor. Watch for cracks.'],warden:['Warden','Three eyes. Shielded front. Flank it or break the shield.'],boss:['Test Signal','Five eyes. Corrupts plates. Kill it to clean them all.']};
-function mk(k,x,y,z){if(S&&S.seen)S.seen.add('e:'+k);return{k,x,y,z,hp:EN[k].hp*(1+S.time/95),hit:0,cd:rnd(1,2),bite:0,ph:rnd(0,9),dead:false}}
+function mk(k,x,y,z){if(S&&S.seen)S.seen.add('e:'+k);return{k,x,y,z,hp:EN[k].hp*(1+TT()/95),hit:0,cd:rnd(1,2),bite:0,ph:rnd(0,9),dead:false}}
 function damage(e,n){e.hp-=n;e.hit=.09;if(e.hp<=0&&!e.dead){e.dead=true;const d=EN[e.k];S.kills++;if(S.harvest)S.pl.hp=Math.min(S.pl.max,S.pl.hp+1);
  for(let i=0;i<d.xp;i++)S.orbs.push({x:e.x+rnd(-.6,.6),y:e.y+rnd(-.4,.4),z:e.z+rnd(-.6,.6),life:30});
  const cn=e.k==='mite'?(Math.random()<.4?1:0):e.k==='husk'?2:e.k==='boss'?25:1;for(let i=0;i<cn;i++)S.orbs.push({x:e.x+rnd(-.6,.6),y:e.y+rnd(-.4,.4),z:e.z+rnd(-.6,.6),life:30,c:1});
@@ -12,7 +12,7 @@ function damage(e,n){e.hp-=n;e.hit=.09;if(e.hp<=0&&!e.dead){e.dead=true;const d=
  if(isBoss(e)){S.boss=null;S.shake=.6;for(const t of S.tiles.values()){t.cor=0;t.cl=0}for(const w of S.rails)w.off=0;S.bsig=null;toast(e.k==='boss'?'The test signal broke. Every plate is clean.':'The Anchor sank. Rails restored.');S.reward=1;S.pl.hp=Math.min(S.pl.max,S.pl.hp+40);tone(80,1.2,'sawtooth',.1,.25);hiss(1,.25,500)}}}
 function spawnBoss(){const a=Math.random()*Math.PI*2,p=S.pl;let e;
  if(S.bossN%2===1&&S.segs.length){const O=S.segs.filter(q=>!q.ch),pl=O.length?O:S.segs;spawnAt('anchor',pl[Math.random()*pl.length|0],0);e=S.en.pop();e.ript=4}else e=mk('boss',p.x+Math.cos(a)*46,-14,p.z+Math.sin(a)*46);
- e.hp=e.max=(e.k==='anchor'?3000:2200)*(1+S.bossN*.7)*(S.modN==='Heavy static'?1.25:S.modN==='Clear night'?.75:1);$('bossn').textContent=e.k==='anchor'?'THE ANCHOR':'TEST SIGNAL';e.cd=4;S.bossN++;S.boss=e;S.en.push(e);S.warnT=3.5;S.intro=3;$('lbox').classList.add('on');setTimeout(()=>$('lbox').classList.remove('on'),3000);tone(60,2,'sawtooth',.1,1.5);hiss(1.5,.15,700)}
+ e.hp=e.max=(e.k==='anchor'?3000:2200)*(.6+S.bossN*.8)*(S.modN==='Heavy static'?1.25:S.modN==='Clear night'?.75:1);$('bossn').textContent=e.k==='anchor'?'THE ANCHOR':'TEST SIGNAL';e.cd=4;S.bossN++;S.boss=e;S.en.push(e);S.warnT=3.5;S.intro=3;$('lbox').classList.add('on');setTimeout(()=>$('lbox').classList.remove('on'),3000);tone(60,2,'sawtooth',.1,1.5);hiss(1.5,.15,700)}
 function aimDir(){const f=fwd();if(!TOUCH||!S)return f;const eye=eyePos();let best=null,bc=.965;for(const e of S.en){if(e.dead||e.y<-1)continue;const v=sub([e.x,e.y,e.z],eye),l=Math.hypot(...v);if(l>40)continue;const c=dot(norm(v),f);if(c>bc&&rayWalls(eye,norm(v),l)>=l-EN[e.k].r){bc=c;best=v}}return best?norm(add(scl(f,.35),scl(norm(best),.65))):f}
 function fire(w){const eye=eyePos(),f=aimDir(),r=norm(cross(f,[0,1,0])),u=cross(r,f),mult=S.dmgMul*(S.amp?S.ampM:1)*(S.pilotOn?1.25:1);
  if(w.melee){S.swing=.25;hiss(.18,.12,700);tone(140,.15,'triangle',.05,.5);const p=S.pl,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let n=0;
@@ -34,7 +34,7 @@ function lance(w,c){const eye=eyePos(),f=aimDir(),rt=norm(cross(f,[0,1,0])),mult
  for(let q=0;q<3;q++){const o=scl(rt,(q-1)*.06);S.lines.push({a:add(mz,o),b:add(end,o),c:scl(w.col,1.2),life:.15,max:.15})}
  for(let q=0;q<12;q++){const k=q/12*bt;S.fx.push({x:eye[0]+f[0]*k,y:eye[1]+f[1]*k,z:eye[2]+f[2]*k,vx:rnd(-.5,.5),vy:rnd(-.5,.5),vz:rnd(-.5,.5),life:.35,c:w.col,s:.15,g:0})}
  S.lt.push({x:end[0],y:end[1],z:end[2],r:12,c:w.col,life:.3,max:.3});S.recoil=.25;S.flash=.08;S.shake=Math.max(S.shake,.12+.15*c);tone(120,.4,'sawtooth',.07,.4);hiss(.4,.15,2500)}
-function spawn(){const r=Math.random(),t=S.time;let k='mite';if(t>25&&r<.17)k='husk';else if(t>40&&r<.37)k='spit';
+function spawn(){const r=Math.random(),t=TT();let k='mite';if(t>25&&r<.17)k='husk';else if(t>40&&r<.37&&S.en.filter(e=>e.k==='spit').length<5+t/60)k='spit';
  else if(t>60&&r<.5)k='split';if(t>180&&Math.random()<.12)k='warden';
  if(EN[k].fly){const a=Math.random()*Math.PI*2,R=rnd(52,62),p=S.pl;S.en.push(mk(k,p.x+Math.cos(a)*R,rnd(-10,-4),p.z+Math.sin(a)*R));return}
  const O=S.segs.filter(s=>!s.ch),E=O.length?O:S.segs;if(!E.length)return;spawnAt(k,E[Math.random()*E.length|0],rnd(-CS/2+.9,CS/2-.9))}

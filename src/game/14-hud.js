@@ -17,7 +17,7 @@ function hud(){if(document.createElement)drawDN();touchUI();const p=S.pl,ov=S.mo
 let DBG=false,FPS=60,DBT=0;try{DBG=localStorage.getItem('dc_dbg')==='1'}catch(e){}
 function setDbg(v){DBG=v;$('sDbg').checked=v;$('dbg').classList.toggle('hidden',!v);try{localStorage.setItem('dc_dbg',v?'1':'0')}catch(_){}}
 function debugHUD(dt){FPS+=(1/Math.max(.001,dt)-FPS)*.05;if(!DBG||!S||S.mode==='demo'||(DBT-=dt)>0)return;DBT=.25;
- const iv=(S.modS||1)*Math.max(.35,1.6-S.time*.006)*Math.max(.5,Math.min(1.3,8/(S.nEdges+4))),pm=S.calm?0:60/iv*(S.time>70?1.35:1),cl=S.en.filter(e=>e.climb).length,fl=S.en.filter(e=>EN[e.k].fly).length,bn=S.breaches.reduce((a,b)=>a+b.n,0);
+ const iv=(S.modS||1)*Math.max(.35,1.6-TT()*.006)*Math.max(.5,Math.min(1.3,8/(S.nEdges+4))),pm=S.calm?0:60/iv*(TT()>70?1.35:1),cl=S.en.filter(e=>e.climb).length,fl=S.en.filter(e=>EN[e.k].fly).length,bn=S.breaches.reduce((a,b)=>a+b.n,0);
  $('dbg').textContent=`FPS ${FPS.toFixed(0)}  draws ${DC}  batch ${S.bN||0} verts\nstatic ${S.en.length} (${cl} climbing, ${fl} flying)  cap 85\nspawn every ${iv.toFixed(2)}s · ~${pm.toFixed(0)}/min  ${S.calm?'CALM':'WAVE'} ${Math.max(0,S.wT||0).toFixed(0)}s\nbreaches ${S.breaches.length} (${bn} left) · next ${Math.max(0,S.brT).toFixed(1)}s\nburrow next ${Math.max(0,S.moleT==null?90:S.moleT).toFixed(0)}s · boss in ${Math.max(0,S.nextBoss-S.time).toFixed(0)}s\nedges ${S.nEdges.toFixed(1)} · plates ${S.tiles.size} · fx ${S.fx.length} · shots ${S.shots.length}`}
 function noise(){const d=nid.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}nctx.putImageData(nid,0,0)}
 
