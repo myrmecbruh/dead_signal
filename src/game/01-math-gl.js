@@ -16,6 +16,15 @@ vec3 lit=vec3(amb)+vec3(.5,.56,.6)*d*.42+vec3(.16,.1,.28)*r*.4;
 for(int i=0;i<8;i++){if(float(i)>=NL)break;vec3 lv=PL[i].xyz-vw;float dd=length(lv);float a=clamp(1.-dd/PL[i].w,0.,1.);lit+=PC[i]*a*a*(.3+.7*max(dot(N,lv/max(dd,.001)),0.));}
 vec3 col=vc*lit+ve;float f=1.-exp(-pow(length(vw-eye)*fogD,1.6));col=mix(col,fogC,clamp(f,0.,1.));
 float g=fract(sin(dot(floor(gl_FragCoord.xy)+t,vec2(12.98,78.23)))*43758.5);col+=(g-.5)*.035;col=floor(col*24.+.5)/24.;gl_FragColor=vec4(col,A);}`;
+/* camera-facing point sprites for static and eyes: K 0 fuzzy fleck, 1 glowing eye (additive), 2 dark smudge */
+const PVS=`attribute vec3 p;attribute vec3 c;attribute float s;uniform mat4 VP;uniform vec3 eye;uniform float fogD,uS,uMax;varying vec3 vc;varying float vf;void main(){vec4 w=VP*vec4(p,1.);gl_Position=w;gl_PointSize=clamp(s*uS/w.w,1.,uMax);vc=c;vf=clamp(1.-exp(-pow(length(p-eye)*fogD,1.6)),0.,1.);}`;
+const PFS=`precision mediump float;varying vec3 vc;varying float vf;uniform vec3 fogC;uniform float t,K;float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}
+void main(){vec2 u=gl_PointCoord*2.-1.;float sl=.7+.3*step(.5,fract(gl_FragCoord.y*.5)),n=h(floor(gl_FragCoord.xy)+t);
+if(K<.5){float a=smoothstep(1.,.3,max(abs(u.x),abs(u.y)))*(.4+.6*n);if(a<.03)discard;vec3 col=mix(vc*(.75+.5*n)*sl,fogC,vf);gl_FragColor=vec4(floor(col*24.+.5)/24.,a);}
+else if(K<1.5){vec2 e=vec2(.75,1.2);float g=smoothstep(.5,.12,length(u*e)),r=smoothstep(.5,.12,length((u+vec2(.14,0.))*e)),b=smoothstep(.5,.12,length((u-vec2(.14,0.))*e)),hl=smoothstep(1.,.2,length(u*e));
+ gl_FragColor=vec4((vc*vec3(r,g,b)*1.5+vc*hl*.45)*sl*(.8+.4*n)*(1.-vf),1.);}
+else{float a=smoothstep(1.,.25,length(u))*.8;if(a<.03)discard;gl_FragColor=vec4(fogC*vf,a);}}`;
+let pp,PU={},pA={},PB,PMAX=64,PVP=null,PFD=.026;
 let pr,U={},aP,aN,aC,aE,pb,nb,ib,lb,bb;const CP=[],CN=[];let REC=null,BM=0;
 if(gl){
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
@@ -30,6 +39,9 @@ if(gl){
  nb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(N),gl.STATIC_DRAW);
  ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
  lb=gl.createBuffer();
+ pp=gl.createProgram();gl.attachShader(pp,sh(gl.VERTEX_SHADER,PVS));gl.attachShader(pp,sh(gl.FRAGMENT_SHADER,PFS));gl.linkProgram(pp);
+ ['VP','eye','fogD','uS','uMax','fogC','t','K'].forEach(k=>PU[k]=gl.getUniformLocation(pp,k));['p','c','s'].forEach(k=>pA[k]=gl.getAttribLocation(pp,k));PB=gl.createBuffer();
+ {const r=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);if(r&&r[1]>1)PMAX=r[1]}gl.useProgram(pr);
  {const I2=[0,1,2,0,2,3];for(let f=0;f<6;f++)for(const j of I2){const v=f*4+j;CP.push(P[v*3],P[v*3+1],P[v*3+2]);CN.push(N[v*3],N[v*3+1],N[v*3+2])}}
 }
 function bindCube(){gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aP);

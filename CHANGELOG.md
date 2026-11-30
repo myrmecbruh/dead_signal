@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v43
+- Enemy static is drawn as camera-facing sprites (correct from any angle, including the overhead placement view) with soft edges, per-pixel snow and scanlines. Eyes are fuzzy CRT glows with a red/blue fringe on a soft dark smudge. All enemy static now draws in three batches, so clouds are about twice as dense.
+
 ## v42
 - Enemies are now clouds of flickering, camera-facing static that swirl and shed at the edges, each with a rough body shape and faint tint. The number of red eyes shows the tier: Crawler 1; Floater, Splitter, Burrower 2; Hulk, Warden 3; bosses 5. Eyes flare before an attack and use the colour-blind threat colour. Codex entries list eye counts.
 

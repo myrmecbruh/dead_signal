@@ -1,29 +1,37 @@
 /* enemies are clouds of camera-facing static; eyes = tier */
 const TIER={mite:1,spit:2,split:2,mole:2,husk:3,warden:3,anchor:5,boss:5};let SDN=0;
 const SHAPE={mite:[1.15,.8,.55,0],split:[1,.95,.8,0],mole:[1.25,.75,.45,-.1],husk:[.85,1,1.4,.2],warden:[1,1.05,.9,0],spit:[.9,.9,.9,0],anchor:[1.35,1.1,.75,0],boss:[1,1,1,0]};// forward, side, up radii and centre lift, in units of r
-const NP={mite:20,split:26,mole:22,husk:36,warden:32,spit:24,anchor:70,boss:100},TVB=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
+const NP={mite:40,split:50,mole:44,husk:70,warden:60,spit:48,anchor:140,boss:200},TVB=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
 const h1=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const PQ=[[],[],[]];
+function pt(k,x,y,z,sz,c){PQ[k].push(x,y,z,c[0],c[1],c[2],sz)}
+function flushPts(eye,t){if(!PQ[0].length&&!PQ[1].length){PQ[2].length=0;return}
+ gl.useProgram(pp);gl.uniformMatrix4fv(PU.VP,false,PVP);gl.uniform3fv(PU.eye,eye);gl.uniform1f(PU.fogD,PFD);gl.uniform1f(PU.uS,proj[5]*H*.5);gl.uniform1f(PU.uMax,PMAX);gl.uniform3fv(PU.fogC,FOG);gl.uniform1f(PU.t,Math.floor(t*12));
+ gl.enable(gl.BLEND);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,PB);for(const k of['p','c','s'])gl.enableVertexAttribArray(pA[k]);
+ for(const k of[0,2,1]){const a=PQ[k];if(!a.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.vertexAttribPointer(pA.p,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pA.c,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pA.s,1,gl.FLOAT,false,28,24);
+  if(k===1)gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PU.K,k);gl.drawArrays(gl.POINTS,0,a.length/7);DC++;a.length=0}
+ for(const k of['p','c','s'])gl.disableVertexAttribArray(pA[k]);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr);bindCube();gl.vertexAttrib3f(aC,0,0,0);gl.vertexAttrib3f(aE,0,0,0)}
 function drawStatic(e,t,eye){const d=EN[e.k],sh=SHAPE[e.k]||[1,1,1,0],R=d.r*(e.k==='boss'?1.6:1);if(e.sd==null)e.sd=++SDN;
- const ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx,by=Math.atan2(eye[0]-e.x,eye[2]-e.z);
+ const ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx;
  const wk=e.atk>0?1-e.atk/e.wind:0,hit=e.hit>0,cy=e.y+sh[3]*d.r,sq=1-wk*.25,thr=THR(),tint=[.72+.28*d.col[0],.72+.28*d.col[1],.72+.28*d.col[2]],n=NP[e.k]||20;
  for(let i=0;i<n;i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06)continue;
   const a=u*6.283+t*(.6+q*1.4)*(i%2?1:-1),z=v*2-1,rr=Math.cbrt(.25+.75*w),ring=Math.sqrt(1-z*z)*rr,shed=i%4===0?(t*(.5+q)+u)%1:0,out=(1+shed*.7)*R*sq,j=d.r*.08;
   const lx=Math.cos(a)*ring*sh[0]*out+rnd(-j,j),lz=Math.sin(a)*ring*sh[1]*out+rnd(-j,j),ly=z*rr*sh[2]*out+rnd(-j,j);
-  const g=Math.random(),sz=R*(.24+.2*w)*(1-shed*.6);
-  const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.3+.6*g),em=hit?[1,1,1]:scl(tint,.06+.32*g*g);
-  box(e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,sz,sz*.15,by+(g-.5)*.3,c,em)}
+  const g=Math.random(),sz=R*(.3+.28*w)*(1-shed*.6);
+  const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.16+.6*g*g);
+  pt(0,e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,c)}
  const ne=TIER[e.k]||1,es=R*(.2+.03*(5-ne)),bl=((t*.37+e.sd*.61)%4)<.08?.15:1,ec=scl(thr,1+wk*.8),rows=ne<=3?[ne]:ne===4?[2,2]:[2,3],fr=sh[0]*R*.92*sq;
  rows.forEach((cnt,ri)=>{for(let c2=0;c2<cnt;c2++){const o=(c2-(cnt-1)/2)*es*1.9,up=sh[2]*R*.25+(e.k==='warden'?R*.95:0)-(ri-(rows.length-1)/2)*es*1.8,ex=e.x+fx*fr+rx*o,ez=e.z+fz*fr+rz*o;
-  box(ex,cy+up,ez,es*1.5,es*1.5,.06,ry,[0,0,0]);box(ex+fx*.05,cy+up,ez+fz*.05,es,es*bl,.06,ry,Z3,ec)}})}
+  pt(2,ex,cy+up,ez,es*2.4,Z3);pt(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}})}
 function render(now){
  DC=0;gl.viewport(0,0,W,H);gl.clearColor(...FOG,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place',dm=S.mode==='demo';let eye;
- if(dm){const a=t*.07;eye=[Math.cos(a)*34,15+Math.sin(t*.13)*3,Math.sin(a)*34];gl.uniformMatrix4fv(U.VP,false,mul(proj,look(eye,[0,0,0],[0,1,0])));gl.uniform1f(U.fogD,.014)}else
+ if(dm){const a=t*.07;eye=[Math.cos(a)*34,15+Math.sin(t*.13)*3,Math.sin(a)*34];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[0,0,0],[0,1,0])));gl.uniform1f(U.fogD,.014)}else
  if(ovm){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const pts=[...S.tiles.keys()].map(k=>k.split(',').map(Number)).concat((S.cands||[]).map(c=>[c.x,c.z]));
   for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
   const cx=(x0+x1)/2*T,cz=(z0+z1)/2*T,k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,h=Math.max(24,ez/k,ex/(k*W/H));
-  S.ov={cx,cz,h};eye=[cx,h,cz];gl.uniformMatrix4fv(U.VP,false,mul(proj,look(eye,[cx,0,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
- else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,VPM);gl.uniform1f(U.fogD,.026)}
+  S.ov={cx,cz,h};eye=[cx,h,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx,0,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
+ else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,PVP=VPM);gl.uniform1f(U.fogD,.026)}
  gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:.13);setLights(dm?[0,4,0]:eye,!ovm);
  for(let i=0;i<36;i++){const a=i*2.39996+t*.004,rr=78+(i*37%60),y=-26+(i*13%46)+Math.sin(t*.25+i)*2,x=Math.cos(a)*rr+S.pl.x*.3,z=Math.sin(a)*rr+S.pl.z*.3,ry=t*.05*(i%2?1:-1)+i,k=i%4;
   if(k===0){box(x,y,z,3,2.4,2.4,ry,[.2,.19,.18]);box(x+Math.sin(ry)*1.22,y+.1,z+Math.cos(ry)*1.22,2.3,1.7,.05,ry,Z3,scl([.35,.55,.6],.2+.3*Math.random()))}
@@ -45,7 +53,9 @@ function render(now){
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
+ PFD=dm?.014:ovm?.004:.026;
  for(const p of S.fx)box(p.x,p.y,p.z,p.s,p.s,p.s,p.life*9,Z3,scl(p.c,Math.min(1,p.life*2)));
+ flushPts(eye,t);
  if(S.mode==='place'&&S.cands){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);const ac=TILES[S.placing].ac;
   for(const c of S.cands)if(c!==S.sel)box(c.x*T,-.4,c.z*T,T-.4,.3,T-.4,0,Z3,scl(ac,.1),.2);
   for(const sg of S.segs)if(sg.ch||sg.hot)box(sg.x-sg.nx*.4,.5,sg.z-sg.nz*.4,sg.nx?.5:CS,.3,sg.nx?CS:.5,0,Z3,sg.hot?[1,.4,.1]:THR(),.5);
