@@ -19,7 +19,7 @@ cv.addEventListener('mousedown',e=>{if(!S)return;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mouseup',()=>{mdown=false;if(S)S.fired=false});
 addEventListener('keydown',e=>{K[e.code]=true;if(!S)return;const n=+e.key;if(n>=1&&n<=S.weapons.length){S.wi=n-1;S.cool=Math.max(S.cool,.15)}
- if(e.code==='KeyR'&&S.mode==='place')rot();if(e.code==='KeyF'&&S.mode==='play'&&S.near)openShop(S.near);if(e.code==='Escape'&&S.mode==='shop')closeShop();if((e.code==='Escape'||e.code==='Backspace')&&S.mode==='place'){e.preventDefault();back()}if(e.code==='KeyP'&&S.mode==='play'){unlock();pause()}if(e.code==='KeyV'){PIX=PIX>=4?1:PIX+1;$('sPix').value=PIX;try{localStorage.setItem('dc_pix',PIX)}catch(_){}resize();toast('Pixel size '+PIX)}if(e.code==='F3'){e.preventDefault();setDbg(!DBG)}if(e.code==='Space')e.preventDefault()});
+ if(e.code==='KeyR'&&S.mode==='place')rot();if(e.code==='KeyF'&&S.mode==='play'&&S.near)openShop(S.near);if(e.code==='Escape'&&S.mode==='shop')closeShop();if((e.code==='Escape'||e.code==='Backspace')&&S.mode==='place'){e.preventDefault();back()}if(e.code==='KeyP'&&S.mode==='play'){unlock();pause()}if(e.code==='KeyV'){PIX=PIX>=4?1:PIX+1;$('sPix').value=PIX;try{localStorage.setItem('dc_pix',PIX)}catch(_){}resize();toast('Pixel size '+PIX)}if(S.mode==='intro'&&(e.code==='Enter'||e.code==='Space'||e.code==='Escape')){e.preventDefault();closeIntro();return}if(e.code==='F3'){e.preventDefault();setDbg(!DBG)}if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>K[e.code]=false);
 addEventListener('blur',()=>{K={};mdown=false});
 

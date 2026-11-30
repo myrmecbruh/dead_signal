@@ -2,6 +2,11 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v47
+- The first time each boss appears (Test Signal, The Anchor), the game pauses on a card explaining what it does and how to beat it. Shown once per device.
+- Ground clutter (dead monitors, cabinets, rubble, lamp posts) now only sits against open edges, facing inward, and is solid for you, static and shots. Rubble is low enough to jump. The middle of every plate stays clear.
+- Default pixel size is 2 (was 3 on desktop, 4 on touch). A size you already picked with V or the slider is kept.
+
 ## v46
 - Balance pass aimed at runs of about 5 minutes for a new player (tuned with the new `tools/sim-bot.js`; the bot's median went from about 1:45 to about 5:00).
 - Difficulty ramps about 4× slower: enemy health, spawn rate, breach size and frequency, burrowers and enemy speed now follow `PACE` (0.24) × time. Wave lengths and boss timing still use real time.

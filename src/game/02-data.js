@@ -1,5 +1,5 @@
 /* ---------- content ---------- */
-const T=16,FOG=[.03,.04,.05];const COARSE=typeof window!=='undefined'&&('ontouchstart' in window);let PIX=COARSE?4:3;try{PIX=+localStorage.getItem('dc_pix')||PIX}catch(e){}
+const T=16,FOG=[.03,.04,.05];const COARSE=typeof window!=='undefined'&&('ontouchstart' in window);let PIX=2;try{PIX=+localStorage.getItem('dc_pix')||PIX}catch(e){}
 const LPB=new Float32Array(32),LCB=new Float32Array(24);
 const TILES={
  core:{name:'Origin',col:[.78,.75,.7],ac:[.5,.47,.42]},

@@ -41,11 +41,20 @@ function buildWalls(){S.walls=[];S.rails=[];S.cells=new Map();S.wset=new Set();S
  for(const[kk,cl]of S.cells){const[X,Z]=kk.split(',').map(Number),cx=X*CS,cz=Z*CS;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(S.cells.has(gk(X+dx,Z+dz)))continue;
   const fc=dz?cz+dz*(CS/2-.07):cx+dx*(CS/2-.07),c0=(dz?cx:cz)-CS/2,c1=(dz?cx:cz)+CS/2;rseg(S.rails,dz!==0,fc,c0,c1,cl.t);
   if(cl.t.t!=='van')S.segs.push({x:cx+dx*CS/2,z:cz+dz*CS/2,nx:-dx,nz:-dz,ch:!!tileAt((X+dx)*CS,(Z+dz)*CS),tl:cl.t})}}
+ for(const[kk,cl]of S.cells){const[X,Z]=kk.split(',').map(Number),pp=propAt(X,Z);if(pp){const w=wb(pp.ox,pp.oz,pp.ax,pp.az,cl.t);w.h=pp.h;w.prop=1;S.walls.push(w)}}
  for(const c of S.cans){const w=wb(c.x,c.z,.9,.9,{t:'plain',born:-9});w.h=1.2;w.prop=1;S.walls.push(w);S.pcell.add(gk(Math.round(c.x/CS),Math.round(c.z/CS)))}
  for(const[k,tl]of S.tiles){const[x,z]=k.split(',').map(Number);tl.adj=new Set();for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=S.tiles.get(key(x+dx,z+dz));if(n)tl.adj.add(n.t)}
   if(tl.t==='rack'){const n=tl.adj.has('rack')?2:1;for(const sg of S.segs)if(sg.tl===tl)sg.hot=n}}
  S.nEdges=Math.max(4,S.segs.filter(s=>!s.ch).length/3);
  if(S.breaches)S.breaches=S.breaches.filter(b=>S.segs.some(q=>Math.abs(q.x-b.s.x)<.01&&Math.abs(q.z-b.s.z)<.01&&q.nx===b.s.nx&&q.nz===b.s.nz))}
+/* Ground clutter: only on cells with an open edge, pushed against that edge's rail, facing inward, with collision.
+   kind: 0 dead monitor, 1 cabinet, 2 low rubble (jumpable), 3 lamp post. Same hash as the floor details in drawTile. */
+const PROPD=[[.9,.6,1.6],[.8,.6,1.6],[1.3,.5,.75],[.3,.3,1.5]];// width along edge, depth, height
+function propAt(X,Z){const hh=((X*73856093)^(Z*19349663))>>>0,dk=hh%9;if(dk<4||dk>6)return null;const cl=S.cells.get(gk(X,Z));if(!cl)return null;
+ const tl=cl.t;if(cl.i===tl.L.pc&&['van','organ','tower','rack','vend','cache','sentry','beam'].includes(tl.t))return null;
+ const ed=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dz])=>!S.cells.has(gk(X+dx,Z+dz))&&!S.wset.has(ge(X,Z,X+dx,Z+dz)));if(!ed.length)return null;
+ const[dx,dz]=ed[(hh>>>4)%ed.length],kind=(hh>>>8)%4,[w,d,h]=PROPD[kind],lat=(((hh>>>6)%3)-1)*1.5,out=CS/2-.2-d/2;
+ return{ox:X*CS+dx*out+(dz?lat:0),oz:Z*CS+dz*out+(dx?lat:0),sx:dx,sz:dz,fy:Math.atan2(-dx,-dz),kind,ax:dx?d:w,az:dx?w:d,h}}
 function cellGraphOK(cells,ws){if(!cells.size)return true;const st=cells.keys().next().value,seen=new Set([st]),q=[st];
  while(q.length){const k=q.pop(),[X,Z]=k.split(',').map(Number);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nk=gk(X+dx,Z+dz);if(!cells.has(nk)||seen.has(nk)||ws.has(ge(X,Z,X+dx,Z+dz)))continue;seen.add(nk);q.push(nk)}}return seen.size===cells.size}
 function validPlace(c,L){const cells=new Set(S.cells.keys()),ws=new Set(S.wset);

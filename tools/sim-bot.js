@@ -11,7 +11,7 @@ const noop=()=>{};const P=()=>new Proxy(function(){},{get:(t,k)=>typeof k==='str
 const els={};function el(id){return els[id]||(els[id]={id,style:{},classList:{_s:new Set(),add(c){this._s.add(c)},remove(c){this._s.delete(c)},toggle(c,v){v?this._s.add(c):this._s.delete(c)},contains(c){return this._s.has(c)}},textContent:'',innerHTML:'',disabled:false,checked:false,firstChild:{textContent:''},querySelectorAll:()=>[],querySelector:()=>({focus:noop,textContent:''}),getContext:()=>P(),requestPointerLock:()=>Promise.resolve(),addEventListener:noop,insertAdjacentHTML:noop,getBoundingClientRect:()=>({left:0,top:0,width:150,height:150}),offsetWidth:150})}
 globalThis.document={getElementById:el,addEventListener:noop,exitPointerLock:noop,pointerLockElement:null};
 globalThis.addEventListener=noop;globalThis.innerWidth=1280;globalThis.innerHeight=720;
-globalThis.requestAnimationFrame=noop;globalThis.localStorage={getItem:()=>null,setItem:noop};globalThis.performance={now:()=>Date.now()};globalThis.setTimeout=f=>f();
+globalThis.requestAnimationFrame=noop;globalThis.localStorage={getItem:k=>k.startsWith('dc_seen_')?'1':null,setItem:noop};globalThis.performance={now:()=>Date.now()};globalThis.setTimeout=f=>f();
 eval(js);const T=globalThis.__T;
 const DT=1/45,CAP=20*60,res={};
 for(const ch of ['lineman','tinker','bruiser']){res[ch]=[];

@@ -24,11 +24,11 @@ function drawTile(k,tl,t){const[x,z]=k.split(',').map(Number),cx=tl.px,cz=tl.pz,
    const dk=hh%9;if(dk===0){sb(wx,.01+dy,wz,2.2,.03,2.2,0,[.1,.1,.1]);for(let q=-2;q<=2;q++)sb(wx+q*.42,.03+dy,wz,.1,.03,2.1,0,[.3,.3,.29])}
    else if(dk===1){sb(wx+(hh%2?1:-1)*1.4,.01+dy,wz,.35,.03,CS-.6,0,[.55,.45,.12])}else if(dk===2){sb(wx+((hh>>3)%3-1),.005+dy,wz+((hh>>5)%3-1),1.6,.02,1.1,(hh%7)*.4,[.25,.24,.22])}
    else if(dk===3){sb(wx,.01+dy,wz,.7,.04,.7,0,[.16,.16,.16]);sb(wx,.02+dy,wz,.5,.04,.5,0,[.08,.08,.08])}
-   else if((dk===4||dk===5)&&(i!==L.pc||tl.t==='plain'||tl.t==='core')){const sx=(hh>>4)%2?1:-1,sz=(hh>>6)%2?1:-1,ox=wx+sx*1.75,oz=wz+sz*1.75,kind=(hh>>8)%4,fy=Math.atan2(-sx,-sz);
-    if(kind===0){sb(ox,.45+dy,oz,.9,.9,.6,fy,[.3,.3,.27]);sb(ox,1.25+dy,oz,.8,.7,.7,fy,[.24,.23,.22]);db(ox-sx*.25,1.27+dy,oz-sz*.25,.6,.5,.05,fy,Z3,scl([.3,.6,.65],.25+.25*Math.random()))}
+   else if(dk>=4&&dk<=6){const pp=propAt(X,Z);if(pp){const{ox,oz,sx,sz,fy,kind}=pp;
+    if(kind===0){sb(ox,.45+dy,oz,.9,.9,.6,fy,[.3,.3,.27]);sb(ox,1.25+dy,oz,.8,.7,.7,fy,[.24,.23,.22]);db(ox-sx*.31,1.27+dy,oz-sz*.31,.6,.5,.05,fy,Z3,scl([.3,.6,.65],.25+.25*Math.random()))}
     else if(kind===1){sb(ox,.8+dy,oz,.8,1.6,.6,fy,[.3,.33,.29]);sb(ox-sx*.31,1.2+dy,oz-sz*.31,.5,.06,.05,fy,[.55,.55,.5]);sb(ox-sx*.31,.6+dy,oz-sz*.31,.5,.06,.05,fy,[.55,.55,.5])}
-    else if(kind===2){sb(ox,.25+dy,oz,1.3,.5,.5,fy+.785,[.28,.26,.24]);sb(ox,.65+dy,oz,1.1,.3,.4,fy+.6,[.33,.3,.26])}
-    else{sb(ox,.7+dy,oz,.12,1.4,.12,0,[.3,.3,.3]);db(ox,1.45+dy,oz,.45,.18,.45,0,Z3,scl([1,.72,.35],.6+.15*Math.sin(t*2+hh)))}}
+    else if(kind===2){sb(ox,.25+dy,oz,1.3,.5,.5,fy,[.28,.26,.24]);sb(ox,.6+dy,oz,1.1,.25,.4,fy+.08,[.33,.3,.26])}
+    else{sb(ox,.7+dy,oz,.12,1.4,.12,0,[.3,.3,.3]);db(ox,1.45+dy,oz,.45,.18,.45,0,Z3,scl([1,.72,.35],.6+.15*Math.sin(t*2+hh)))}}}
    if(tl.cor){db(wx,.04+dy,wz,CS-.4,.04,CS-.4,0,Z3,scl([.6,.04,.14],.35+.25*Math.sin(t*5+i)));{const vk=Math.min(1,(S.time-(tl.cort||0))/3);for(let q=0;q<5;q++){const a=q*1.2566+i+hh%5,ln=vk*CS*.55*(.6+.4*((hh>>q)&1));db(wx+Math.cos(a)*ln/2,.07+dy,wz+Math.sin(a)*ln/2,ln,.03,.09,-a,[.05,.0,.02],scl([.9,.1,.25],.4+.4*Math.sin(t*7+q+i)))}}db(wx+rnd(-2,2),rnd(.1,1.2),wz+rnd(-2,2),.3,.3,.3,rnd(0,6),[.15,.05,.08],[.5,.05,.12])}
    else if(pad){db(wx,.03+dy,wz,CS-.5,.04,CS-.5,0,Z3,scl(d.ac,.16+.1*Math.sin(t*3+i)));if(tl.t==='pulse'&&pk<1)db(wx,.25,wz,CS-.4,.4*(1-pk)+.05,CS-.4,0,Z3,scl(d.ac,1-pk));
     if(tl.t==='snare')db(wx+Math.sin(t*2+i)*1.5,.08+dy,wz+Math.cos(t*2+i)*1.5,.4,.08,.4,t,Z3,ac)}}
