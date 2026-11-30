@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v50
+- Directional damage: each bite, shot or canister blast flares red, glitchy scanlines at the screen edge facing where it came from (top = ahead, bottom = behind). It follows the source as you turn, scales with damage, fades over 0.9 s, and uses the colour-blind threat colour when that option is on. The all-round red hit flash is fainter so the direction reads clearly.
+
 ## v49
 - Fixed dashing through guard rails (and walls and props): movement is now split into steps of at most 0.2 units. In a test of 192 dashes at rails, escapes went from 128 to 0.
 - Aim stick: moving the knob now turns the camera immediately (flick), on top of the hold-to-turn rate; softer response curve (power 1.5, was 2) and higher top speed (3.8 rad/s, was 3.2).

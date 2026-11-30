@@ -1,6 +1,6 @@
 /* ---------- render ---------- */
 let W=0,H=0,proj;
-function resize(){W=cv.width=Math.max(160,Math.floor(innerWidth/PIX));H=cv.height=Math.max(90,Math.floor(innerHeight/PIX));proj=persp(1.25,W/H,.05,220)}
+function resize(){W=cv.width=Math.max(160,Math.floor(innerWidth/PIX));H=cv.height=Math.max(90,Math.floor(innerHeight/PIX));proj=persp(1.25,W/H,.05,220);const dc=$('dmgc');dc.width=W;dc.height=H}
 addEventListener('resize',resize);
 const LB=new Float32Array(600);
 const PLC={van:[.7,.75,.6],organ:[.7,.45,.75],rack:[.9,.55,.25],pad:[.35,.8,.95],spike:[.8,.25,.2],sentry:[.2,.7,.75],beam:[.9,.25,.35],vend:[.9,.7,.25],tower:[.8,.85,1],cache:[.75,.5,.25],pulse:[.8,.75,.3],mend:[.3,.8,.4],amp:[.9,.5,.15],snare:[.6,.3,.9],core:[.5,.5,.45]};
