@@ -20,9 +20,11 @@ function drawStatic(e,t,eye){const d=EN[e.k],sh=SHAPE[e.k]||[1,1,1,0],R=d.r*(e.k
   const g=Math.random(),sz=R*(.3+.28*w)*(1-shed*.6);
   const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.16+.6*g*g);
   pt(0,e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,c)}
- const ne=TIER[e.k]||1,es=R*(.2+.03*(5-ne)),bl=((t*.37+e.sd*.61)%4)<.08?.15:1,ec=scl(thr,1+wk*.8),rows=ne<=3?[ne]:ne===4?[2,2]:[2,3],fr=sh[0]*R*.92*sq;
- rows.forEach((cnt,ri)=>{for(let c2=0;c2<cnt;c2++){const o=(c2-(cnt-1)/2)*es*1.9,up=sh[2]*R*.25+(e.k==='warden'?R*.95:0)-(ri-(rows.length-1)/2)*es*1.8,ex=e.x+fx*fr+rx*o,ez=e.z+fz*fr+rz*o;
-  pt(2,ex,cy+up,ez,es*2.4,Z3);pt(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}})}
+ const ne=TIER[e.k]||1,es=R*(.2+.03*(5-ne)),bl=((t*.37+e.sd*.61)%4)<.08?.15:1,ec=scl(thr,1+wk*.8),fr=sh[0]*R*.92*sq,up0=sh[2]*R*.25+(e.k==='warden'?R*.95:0);
+ // 1 eye centred, 2 side by side, 3+ evenly spaced on a circle (first eye at the top)
+ const rr=ne<3?es*.95:es*1.05/Math.sin(Math.PI/ne);
+ for(let i=0;i<ne;i++){const ang=ne===1?0:ne===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/ne,o=ne===1?0:Math.cos(ang)*rr,up=up0-(ne<3?0:Math.sin(ang)*rr),ex=e.x+fx*fr+rx*o,ez=e.z+fz*fr+rz*o;
+  pt(2,ex,cy+up,ez,es*2.4,Z3);pt(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}}
 function render(now){
  DC=0;gl.viewport(0,0,W,H);gl.clearColor(...FOG,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place',dm=S.mode==='demo';let eye;

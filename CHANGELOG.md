@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v44
+- Enemies with 3 or more eyes (Hulk, Warden, bosses) show them evenly spaced on a circle, first eye at the top. 1 eye stays centred, 2 side by side.
+
 ## v43
 - Enemy static is drawn as camera-facing sprites (correct from any angle, including the overhead placement view) with soft edges, per-pixel snow and scanlines. Eyes are fuzzy CRT glows with a red/blue fringe on a soft dark smudge. All enemy static now draws in three batches, so clouds are about twice as dense.
 
