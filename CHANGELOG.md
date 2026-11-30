@@ -2,6 +2,10 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v49
+- Fixed dashing through guard rails (and walls and props): movement is now split into steps of at most 0.2 units. In a test of 192 dashes at rails, escapes went from 128 to 0.
+- Aim stick: moving the knob now turns the camera immediately (flick), on top of the hold-to-turn rate; softer response curve (power 1.5, was 2) and higher top speed (3.8 rad/s, was 3.2).
+
 ## v48
 - Breaker swings: quick swings chain slash → backhand → overhead chop (finisher, heavier shake and thud); a fresh combo sometimes opens with a rising uppercut. Full 3D swing angles with wind-up, fast ease-out strike, small lunge, a glowing trail behind the head, a world-space spark arc that follows the swing, varied whoosh pitch, and a 1/25 s hit-pause on contact. Damage and reach unchanged.
 

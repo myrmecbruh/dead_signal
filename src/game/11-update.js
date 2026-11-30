@@ -12,13 +12,15 @@ function update(dt){
  S.time+=dt;
  const sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);let mx=0,mz=0;
  if(K.KeyW||K.ArrowUp)mz++;if(K.KeyS||K.ArrowDown)mz--;if(K.KeyD)mx++;if(K.KeyA)mx--;if(Math.hypot(JOY[0],JOY[1])>.25){mx+=JOY[0];mz-=JOY[1]}
- if(K.ArrowLeft)S.yaw+=2.4*dt;if(K.ArrowRight)S.yaw-=2.4*dt;if(AJ[0]||AJ[1]){S.yaw-=AJ[0]*Math.abs(AJ[0])*3.2*SENS*dt;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch-AJ[1]*Math.abs(AJ[1])*2.2*SENS*dt))}
+ if(K.ArrowLeft)S.yaw+=2.4*dt;if(K.ArrowRight)S.yaw-=2.4*dt;if(AJ[0]||AJ[1]){const cx=Math.sign(AJ[0])*Math.pow(Math.abs(AJ[0]),1.5),cy=Math.sign(AJ[1])*Math.pow(Math.abs(AJ[1]),1.5);S.yaw-=cx*3.8*SENS*dt;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch-cy*2.5*SENS*dt))}
  let vx=-sy*mz+cy*mx,vz=-cy*mz-sy*mx;const l=Math.hypot(vx,vz);if(l){vx/=l;vz/=l}
  for(const fl of S.fields)fl.t-=dt;S.fields=S.fields.filter(fl=>fl.t>0);S.still=l||!p.ground?0:S.still+dt;S.pilotOn=S.pilot&&S.still>1;
  S.dashCd-=dt;S.inv-=dt;S.warnT-=dt;if(S.intro>0){S.intro-=dt;S.shake=Math.max(S.shake,.08)}
  if(K.KeyE&&S.dashCd<=0){const dx=l?vx:-sy,dz=l?vz:-cy;p.vx=dx*30;p.vz=dz*30;S.dashCd=2.2*(S.dashMul||1);if(S.deadair)S.fields.push({x:p.x,z:p.z,t:3});S.inv=.25;if(S.slam){for(const e of S.en)if(!e.dead&&!e.climb&&Math.hypot(e.x-p.x,e.z-p.z)<4.5)damage(e,30*S.dmgMul*S.meleeMul);burst(p.x,.3,p.z,[.4,.95,1],16,6)}hiss(.2,.1,1500);tone(300,.15,'sine',.05,2)}
  const sp=9*S.speedMul*(K.ShiftLeft||K.ShiftRight?1.35:1),acc=S.inv>0?0:Math.min(1,dt*(p.ground?12:3));
- p.vx+=(vx*sp-p.vx)*acc;p.vz+=(vz*sp-p.vz)*acc;p.x+=p.vx*dt;p.z+=p.vz*dt;if(p.y>-1)pushOut(p,.45,null,p.y);if(p.y>-2)pushOut(p,.45,S.rails.some(w=>w.off>0)?S.rails.filter(w=>!(w.off>0)):S.rails);
+ p.vx+=(vx*sp-p.vx)*acc;p.vz+=(vz*sp-p.vz)*acc;{// move in steps of at most 0.2 so a dash (30 units/s) cannot tunnel through rails, walls or props
+  const mx=p.vx*dt,mz=p.vz*dt,ns=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.2)),RL=S.rails.some(w=>w.off>0)?S.rails.filter(w=>!(w.off>0)):S.rails;
+  for(let i=0;i<ns;i++){p.x+=mx/ns;p.z+=mz/ns;if(p.y>-1)pushOut(p,.45,null,p.y);if(p.y>-2)pushOut(p,.45,RL)}}
  if(p.ground&&l)S.bob+=dt*Math.hypot(p.vx,p.vz)*.9;
  if(K.Space&&p.ground){p.vy=8.2;p.ground=false;tone(160,.12,'triangle',.04,1.6)}
  p.vy-=24*dt;p.y+=p.vy*dt;const on=floorAt(p.x,p.z);
