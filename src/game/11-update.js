@@ -88,7 +88,7 @@ function update(dt){
    if(t.adj&&t.adj.has('amp')&&Math.hypot(p.x-cx,p.z-cz)<5&&p.y<3){p.hp-=4*dt;S.hurtT=Math.max(S.hurtT,.1);if(p.hp<=0){hurt(0,1);if(S.mode!=='play')return}}
    if(g){damage(g,40*f*tm*dt*(adjHas(t,'amp')?1.6:1));S.lines.push({a:o,b:[g.x,g.y,g.z],c:TILES.beam.ac,life:.03,max:.03});t.hum=(t.hum||0)-dt;if(t.hum<=0){t.hum=.3;tone(200,.3,'sawtooth',.008)}}continue}
   if(t.t==='tower'){t.cd-=dt;if(t.cd>0)continue;const o=[cx,9.4,cz];let best=null,bd=40;for(const e of S.en){if(e.dead||e.y<-1)continue;const d=Math.hypot(e.x-cx,e.z-cz);if(d<bd){bd=d;best=e}}
-   if(best){t.cd=1.1;damage(best,60*tm);S.lines.push({a:o,b:[best.x,best.y,best.z],c:[1,1,1],life:.12,max:.12});tone(1400,.15,'square',.02,.3)}else t.cd=.2;continue}
+   if(best){t.cd=adjHas(t,'tower')?.55:1.1;damage(best,60*tm*(adjHas(t,'amp')?1.6:1));S.lines.push({a:o,b:[best.x,best.y,best.z],c:[1,1,1],life:.12,max:.12});tone(1400,.15,'square',.02,.3)}else t.cd=.2;continue}
   if(t.t==='pulse'){t.cd-=dt;if(t.cd<=0){t.cd=3;t.fire=S.time;let h=0;for(const e of S.en)if(!e.dead&&Math.abs(e.x-x*T)<T/2+2*(t.rk||0)&&Math.abs(e.z-z*T)<T/2+2*(t.rk||0)&&e.y>-2&&e.y<6){const po=[e.x,.5,e.z],pv=sub([e.x,e.y,e.z],po),pl=Math.hypot(...pv);if(rayWalls(po,norm(pv),pl)<pl-EN[e.k].r)continue;damage(e,38*f*tm*(adjHas(t,'snare')?1.5:1));h++}for(const c of S.cans)if(c.fuse==null&&Math.abs(c.x-x*T)<T/2+(adjHas(t,'cache')?T:0)&&Math.abs(c.z-z*T)<T/2+(adjHas(t,'cache')?T:0))c.fuse=.2;if(h)hiss(.3,.1,300)}continue}
   if(t.t!=='sentry')continue;t.cd-=dt;if(t.cd>0)continue;const o=[cx,2.3,cz];
   let best=null,bd=30;for(const e of S.en){if(e.dead||e.y<-1)continue;const d=Math.hypot(e.x-o[0],e.y-o[1],e.z-o[2]);if(d<bd&&rayWalls(o,norm(sub([e.x,e.y,e.z],o)),d)>=d){bd=d;best=e}}

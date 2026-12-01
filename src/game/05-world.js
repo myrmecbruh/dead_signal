@@ -13,7 +13,7 @@ function lconn(g,wl){const fl=[];for(let i=0;i<9;i++)if(!g[i])fl.push(i);if(!fl.
 function rotL(L){const g=Array(9);for(let i=0;i<9;i++)g[ri(...rot1(rc(i)))]=L.g[i];return{g,wl:L.wl.map(([a,b])=>[rot1(a),rot1(b)]),pc:ri(...rot1(rc(L.pc))),cn:L.cn.map(i=>ri(...rot1(rc(i))))}}
 const PADS=['mend','amp','pulse','snare','spike'];
 const COMBOS=[['sentry','sentry','Crossfire: masts fire 30% faster'],['beam','amp','Overdrive: Arc Lamp +60% damage, but it burns you up close'],['mend','mend','Resonance: healing ×1.5'],
- ['snare','pulse','Feedback: Shock Plate +50% damage'],['spike','snare','Meat grinder: spikes +50% damage'],['pulse','cache','Short fuse: shockwaves set off nearby canisters'],['rack','rack','Arsenal: racks draw double breaches'],['pad','spike','Drop zone: landing from a jump pad slams static around you'],['organ','mend','Hymn: the organ heals 3× more']];
+ ['snare','pulse','Feedback: Shock Plate +50% damage'],['spike','snare','Meat grinder: spikes +50% damage'],['pulse','cache','Short fuse: shockwaves set off nearby canisters'],['rack','rack','Arsenal: racks draw double breaches'],['pad','spike','Drop zone: landing from a jump pad slams static around you'],['organ','mend','Hymn: the organ heals 3× more'],['tower','tower','Relay chain: spires fire twice as fast'],['tower','amp','Boosted relay: spire beam +60% damage']];
 const adjHas=(tl,ty)=>tl.adj&&tl.adj.has(ty);
 function genLayout(type){for(let n=0;n<60;n++){let g,wl;
   if(Math.random()<.45){const t=TPL[Math.random()*TPL.length|0];g=t.g.slice();wl=t.wl.map(w=>w.map(a=>a.slice()))}
@@ -35,7 +35,7 @@ function buildWalls(){S.walls=[];S.rails=[];S.cells=new Map();S.wset=new Set();S
   for(const[a,b]of L.wl){const A=[3*x+a[1]-1,3*z+a[0]-1],B=[3*x+b[1]-1,3*z+b[0]-1];S.wset.add(ge(A[0],A[1],B[0],B[1]));
    const mx=(A[0]+B[0])/2*CS,mz=(A[1]+B[1])/2*CS;S.walls.push(A[0]===B[0]?wb(mx,mz,CS,WT,tl):wb(mx,mz,WT,CS,tl))}
   const[px,pz]=cellW(x,z,L.pc);tl.px=px;tl.pz=pz;
-  if(tl.t==='tower'){const w=wb(px,pz,3,3,tl);w.h=9;S.walls.push(w)}
+  if(tl.t==='tower'){const w=wb(px,pz,3,3,tl);w.h=9;w.spire=1;S.walls.push(w)}
   const pr=(sx,sz,h)=>{const w=wb(px,pz,sx,sz,tl);w.h=h;w.prop=1;S.walls.push(w);S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS)))};if(tl.t==='tower')S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS)));
   if(tl.t==='rack')pr(2,.4,2);if(tl.t==='van'){const w=wb(px,pz,4.2,2.2,tl);w.h=2.4;w.prop=1;S.walls.push(w);S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS)))}if(tl.t==='organ')pr(2.4,1.2,3.5);if(tl.t==='sentry')pr(.8,.8,2.2);else if(tl.t==='beam')pr(.8,.8,1.6);else if(tl.t==='vend')pr(1.5,.8,2.2);else if(tl.t==='cache'&&!tl.open)pr(1.7,1.7,1.2)}
  for(const[kk,cl]of S.cells){const[X,Z]=kk.split(',').map(Number),cx=X*CS,cz=Z*CS;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(S.cells.has(gk(X+dx,Z+dz)))continue;

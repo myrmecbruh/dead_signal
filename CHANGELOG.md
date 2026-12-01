@@ -2,6 +2,10 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v52
+- Fixed invisible walls on Relay Spire plates: interior walls on a spire plate were solid but never drawn. They now render.
+- Relay Spires now have combos: two spires side by side (Relay chain: fire twice as fast), spire next to an Amp (Boosted relay: +60% beam damage). Listed on the pause screen.
+
 ## v51
 - Aim stick: hold-to-turn speed and curve back to v48 (squared curve, 3.2 rad/s). Kept a smaller instant flick (0.2, was 0.45) so the camera still starts moving the moment the thumb moves.
 
