@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v51
+- Aim stick: hold-to-turn speed and curve back to v48 (squared curve, 3.2 rad/s). Kept a smaller instant flick (0.2, was 0.45) so the camera still starts moving the moment the thumb moves.
+
 ## v50
 - Directional damage: each bite, shot or canister blast flares red, glitchy scanlines at the screen edge facing where it came from (top = ahead, bottom = behind). It follows the source as you turn, scales with damage, fades over 0.9 s, and uses the colour-blind threat colour when that option is on. The all-round red hit flash is fainter so the direction reads clearly.
 
