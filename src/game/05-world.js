@@ -10,7 +10,7 @@ const TPLS=[[["...","...","..."],[]],[["...",".X.","..."],[]],[["X..","...","..X
 const TPL=TPLS.map(([g,w])=>({g:g.join('').split('').map(ch=>ch==='X'?1:0),wl:w.map(([t,r,c])=>t==='h'?[[r,c],[r+1,c]]:[[r,c],[r,c+1]])}));
 function lconn(g,wl){const fl=[];for(let i=0;i<9;i++)if(!g[i])fl.push(i);if(!fl.length)return false;const W=new Set(wl.map(([a,b])=>ek(a,b))),seen=new Set([fl[0]]),q=[fl[0]];
  while(q.length){const i=q.pop(),[r,c]=rc(i);for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const r2=r+dr,c2=c+dc;if(r2<0||r2>2||c2<0||c2>2)continue;const j=ri(r2,c2);if(g[j]||seen.has(j)||W.has(ek([r,c],[r2,c2])))continue;seen.add(j);q.push(j)}}return seen.size===fl.length}
-function rotL(L){const g=Array(9);for(let i=0;i<9;i++)g[ri(...rot1(rc(i)))]=L.g[i];return{g,wl:L.wl.map(([a,b])=>[rot1(a),rot1(b)]),pc:ri(...rot1(rc(L.pc))),cn:L.cn.map(i=>ri(...rot1(rc(i))))}}
+function rotL(L){const g=Array(9);for(let i=0;i<9;i++)g[ri(...rot1(rc(i)))]=L.g[i];return{g,wl:L.wl.map(([a,b])=>[rot1(a),rot1(b)]),pc:ri(...rot1(rc(L.pc))),cn:L.cn.map(i=>ri(...rot1(rc(i)))),en:(L.en||[]).map(([i,dx,dz])=>[ri(...rot1(rc(i))),-dz,dx])}}
 const PADS=['mend','amp','pulse','snare','spike'];
 const COMBOS=[['sentry','sentry','Crossfire: masts fire 30% faster'],['beam','amp','Overdrive: Arc Lamp +60% damage, but it burns you up close'],['mend','mend','Resonance: healing ×1.5'],
  ['snare','pulse','Feedback: Shock Plate +50% damage'],['spike','snare','Meat grinder: spikes +50% damage'],['pulse','cache','Short fuse: shockwaves set off nearby canisters'],['rack','rack','Arsenal: racks draw double breaches'],['pad','spike','Drop zone: landing from a jump pad slams static around you'],['organ','mend','Hymn: the organ heals 3× more'],['tower','tower','Relay chain: spires fire twice as fast'],['tower','amp','Boosted relay: spire beam +60% damage']];
@@ -24,7 +24,11 @@ function genLayout(type){for(let n=0;n<60;n++){let g,wl;
   if(g.filter(v=>!v).length<5||!lconn(g,wl))continue;
   const fl=[...Array(9).keys()].filter(i=>!g[i]),pc=!g[4]?4:fl[Math.random()*fl.length|0],cn=[];
   if(!['tower',...PADS].includes(type)&&Math.random()<.45){const o=fl.filter(i=>i!==pc),m=Math.random()<.4?2:1;for(let i=0;i<m&&o.length;i++)cn.push(o.splice(Math.random()*o.length|0,1)[0])}
-  let L={g,wl,pc,cn};for(let i=Math.random()*4|0;i>0;i--)L=rotL(L);return L}
+  // entry points: 1-3 outer cell edges (on different sides where possible) where static can climb up; none on the van
+  const per=[];for(const i of fl){const[r,c]=rc(i);if(r===0)per.push([i,0,-1]);if(r===2)per.push([i,0,1]);if(c===0)per.push([i,-1,0]);if(c===2)per.push([i,1,0])}
+  const ne=type==='van'?0:Math.random()<.25?1:Math.random()<.85?2:3,en=[];per.sort(()=>Math.random()-.5);
+  for(const q of per){if(en.length>=ne)break;if(en.some(o=>o[1]===q[1]&&o[2]===q[2])&&per.some(o=>!en.some(e=>e[1]===o[1]&&e[2]===o[2])))continue;en.push(q)}
+  let L={g,wl,pc,cn,en};for(let i=Math.random()*4|0;i>0;i--)L=rotL(L);return L}
  return{g:Array(9).fill(0),wl:[],pc:4,cn:[]}}
 const cellW=(x,z,i)=>{const[r,c]=rc(i);return[x*T+(c-1)*CS,z*T+(r-1)*CS]};
 function floorAt(x,z){const c=S.cells&&S.cells.get(gk(Math.round(x/CS),Math.round(z/CS)));return c?c.t:null}
@@ -39,13 +43,13 @@ function buildWalls(){S.walls=[];S.rails=[];S.cells=new Map();S.wset=new Set();S
   const pr=(sx,sz,h)=>{const w=wb(px,pz,sx,sz,tl);w.h=h;w.prop=1;S.walls.push(w);S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS)))};if(tl.t==='tower')S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS)));
   if(tl.t==='rack')pr(2,.4,2);if(tl.t==='van'){const w=wb(px,pz,4.2,2.2,tl);w.h=2.4;w.prop=1;S.walls.push(w);S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS)))}if(tl.t==='organ')pr(2.4,1.2,3.5);if(tl.t==='sentry')pr(.8,.8,2.2);else if(tl.t==='beam')pr(.8,.8,1.6);else if(tl.t==='vend')pr(1.5,.8,2.2);else if(tl.t==='cache'&&!tl.open)pr(1.7,1.7,1.2)}
  for(const[kk,cl]of S.cells){const[X,Z]=kk.split(',').map(Number),cx=X*CS,cz=Z*CS;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(S.cells.has(gk(X+dx,Z+dz)))continue;
-  const fc=dz?cz+dz*(CS/2-.07):cx+dx*(CS/2-.07),c0=(dz?cx:cz)-CS/2,c1=(dz?cx:cz)+CS/2;rseg(S.rails,dz!==0,fc,c0,c1,cl.t);
-  if(cl.t.t!=='van')S.segs.push({x:cx+dx*CS/2,z:cz+dz*CS/2,nx:-dx,nz:-dz,ch:!!tileAt((X+dx)*CS,(Z+dz)*CS),tl:cl.t})}}
+  const fc=dz?cz+dz*(CS/2-.07):cx+dx*(CS/2-.07),c0=(dz?cx:cz)-CS/2,c1=(dz?cx:cz)+CS/2,ch=!!tileAt((X+dx)*CS,(Z+dz)*CS),ent=!ch&&(cl.t.L.en||[]).some(([i,ex,ez])=>i===cl.i&&ex===dx&&ez===dz),r0=S.rails.length;rseg(S.rails,dz!==0,fc,c0,c1,cl.t);if(ent&&S.rails.length>r0)S.rails[r0].ent=1;
+  if(cl.t.t!=='van')S.segs.push({x:cx+dx*CS/2,z:cz+dz*CS/2,nx:-dx,nz:-dz,ch,ent,tl:cl.t})}}
  for(const[kk,cl]of S.cells){const[X,Z]=kk.split(',').map(Number),pp=propAt(X,Z);if(pp){const w=wb(pp.ox,pp.oz,pp.ax,pp.az,cl.t);w.h=pp.h;w.prop=1;S.walls.push(w)}}
  for(const c of S.cans){const w=wb(c.x,c.z,.9,.9,{t:'plain',born:-9});w.h=1.2;w.prop=1;S.walls.push(w);S.pcell.add(gk(Math.round(c.x/CS),Math.round(c.z/CS)))}
  for(const[k,tl]of S.tiles){const[x,z]=k.split(',').map(Number);tl.adj=new Set();for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=S.tiles.get(key(x+dx,z+dz));if(n)tl.adj.add(n.t)}
-  if(tl.t==='rack'){const n=tl.adj.has('rack')?2:1;for(const sg of S.segs)if(sg.tl===tl)sg.hot=n}}
- S.nEdges=Math.max(4,S.segs.filter(s=>!s.ch).length/3);
+  if(tl.t==='rack'){const n=tl.adj.has('rack')?2:1;for(const sg of S.segs)if(sg.tl===tl&&(sg.ent||sg.ch))sg.hot=n}}
+ S.esegs=S.segs.filter(s=>s.ent);S.nEdges=Math.max(4,S.esegs.length);// static climbs only at open entry edges (and out of chasms)
  if(S.breaches)S.breaches=S.breaches.filter(b=>S.segs.some(q=>Math.abs(q.x-b.s.x)<.01&&Math.abs(q.z-b.s.z)<.01&&q.nx===b.s.nx&&q.nz===b.s.nz))}
 /* Ground clutter: only on cells with an open edge, pushed against that edge's rail, facing inward, with collision.
    kind: 0 dead monitor, 1 cabinet, 2 low rubble (jumpable), 3 lamp post. Same hash as the floor details in drawTile. */

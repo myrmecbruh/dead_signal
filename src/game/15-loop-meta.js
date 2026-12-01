@@ -1,13 +1,14 @@
 let last=performance.now(),fr=0;
 /* Adaptive enemy framerate: if the game drops under ~57 fps (or a frame's JS work goes over 12 ms), enemies update and redraw every EK frames (1-4);
    at EK>=3 their static is also sparser. It steps back down after 3 s of headroom. Enemies are meant to look like bad TV, so choppy is fine. */
-let EK=1,FRN=0,PFT=16.7,PWT=0,PCT=0,PHOLD=0;
+const FRZ=['lvl','shop','pause','intro'];let EK=1,FRN=0,PFT=16.7,PWT=0,PCT=0,PHOLD=0;
 function perfCtl(rd,wt){if(rd>.25||!S||S.mode!=='play')return;PFT+=(rd*1000-PFT)*.05;PWT+=(wt-PWT)*.05;if((PCT+=rd)<.5)return;PCT=0;const fps=1000/PFT;
  if((fps<57||PWT>12)&&EK<4){EK++;PHOLD=0}else if(fps>=58.5&&PWT<6&&EK>1){if((PHOLD+=.5)>=3){EK--;PHOLD=0}}else PHOLD=0}
-function loop(now){const rd=(now-last)/1000;debugHUD(rd);const dt=Math.min(.05,rd);last=now;const w0=performance.now();
- if(S&&gl){if(S.mode==='demo'){S.time+=dt;for(const e of S.en)e.ph+=dt;render(now)}else{update(dt);render(now);if(S.mode!=='over')hud()}}
+function loop(now){const rd=(now-last)/1000;debugHUD(rd);let dt=Math.min(.05,rd);last=now;const w0=performance.now();if(S&&S.slow>0){S.slow-=dt;dt*=.35}
+ const frz=!!S&&FRZ.includes(S.mode);// menus over the game: draw one frame, then hold it still so the player can read calmly
+ if(S&&gl){if(S.mode==='demo'){S.time+=dt;for(const e of S.en)e.ph+=dt;render(now)}else if(frz&&S.frz){}else{update(dt);render(now);if(S.mode!=='over')hud();if(frz){S.frz=1;try{const dc=$('dmgc');dc.getContext('2d').clearRect(0,0,dc.width,dc.height)}catch(e){}}}if(S&&!frz)S.frz=0}
  perfCtl(rd,performance.now()-w0);
- if(fr%6===0)ambUpdate();if((fr++&1)===0)noise();$('noise').style.opacity=S?(.06+S.hurtT*.4+S.static*1.6):.12;requestAnimationFrame(loop)}
+ if(fr%6===0)ambUpdate();if((fr++&1)===0&&!(S&&S.frz))noise();$('noise').style.opacity=S?(.06+S.hurtT*.4+S.static*1.6):.12;requestAnimationFrame(loop)}
 let META={tapes:0,total:0,unl:{}};try{META=Object.assign(META,JSON.parse(localStorage.getItem('dc_meta')||'{}'))}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem('dc_meta',JSON.stringify(META))}catch(e){}};
 const ARCH=[['hp','Reinforced set','+20 max signal at start',12],['scrap','Spare parts','Start each run with 12 scrap',8],['rank','Clear reception','Plates you are offered are more often upgraded (+1 or +2)',15],['dash','Quick cut','Dash recharges 25% faster',10]];

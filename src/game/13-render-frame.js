@@ -56,7 +56,7 @@ function render(now){
  if(ovm){const p=S.pl;box(p.x,1,p.z,.9,2,.9,0,Z3,[.36,.88,.9]);box(p.x-Math.sin(S.yaw)*.9,1.8,p.z-Math.cos(S.yaw)*.9,.4,.4,.4,0,Z3,[.36,.88,.9])}
  const BARS=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
  for(const o of S.orbs)box(o.x,o.y+Math.sin(t*4+o.x)*.1,o.z,o.c?.18:.22,o.c?.28:.22,o.c?.06:.22,t*3+o.z,Z3,o.c?[1,.82,.25]:[.3,.9,.95]);
- const reb=(FRN++)%EK===0;if(reb)for(const q of EQ)q.length=0;// enemies redraw every EK frames (adaptive, see perfCtl)
+ const reb=S.mode==='place'?!EQ[0].length:(FRN++)%EK===0;if(reb)for(const q of EQ)q.length=0;// enemies redraw every EK frames (adaptive, see perfCtl)
  for(const e of S.en){const r=EN[e.k].r,ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx0=Math.sin(ry),fz0=Math.cos(ry),wk0=e.atk>0?1-e.atk/e.wind:0,off=e.atk>0?-wk0*.4:(e.lunge||0)>0?.7*e.lunge/.18:0,_x=e.x,_y=e.y,_z=e.z;e.x+=fx0*off;e.z+=fz0*off;e.y+=wk0*.3;
   if(reb)drawStatic(e,t,eye);
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
@@ -67,12 +67,14 @@ function render(now){
  flushPts(eye,t);
  if(S.mode==='place'&&S.cands){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);const ac=TILES[S.placing].ac;
   for(const c of S.cands)if(c!==S.sel)box(c.x*T,-.4,c.z*T,T-.4,.3,T-.4,0,Z3,scl(ac,.1),.2);
-  for(const sg of S.segs)if(sg.ch||sg.hot)box(sg.x-sg.nx*.4,.5,sg.z-sg.nz*.4,sg.nx?.5:CS,.3,sg.nx?CS:.5,0,Z3,sg.hot?[1,.4,.1]:THR(),.5);
+  {const pc=new Set();if(S.sel&&S.L)for(let i=0;i<9;i++)if(!S.L.g[i]){const[r,c]=rc(i);pc.add(gk(3*S.sel.x+c-1,3*S.sel.z+r-1))}
+   for(const sg of S.segs)if(sg.ch||sg.hot||sg.ent){const sealed=sg.ent&&pc.has(gk(Math.round((sg.x-sg.nx*CS/2)/CS),Math.round((sg.z-sg.nz*CS/2)/CS)));box(sg.x-sg.nx*.4,.5,sg.z-sg.nz*.4,sg.nx?.5:CS,.3,sg.nx?CS:.5,0,Z3,sealed?[.3,.9,.95]:sg.hot?[1,.4,.1]:THR(),.5)}
+   if(S.sel&&S.L)for(const[i,dx,dz]of S.L.en||[]){const[wx,wz]=cellW(S.sel.x,S.sel.z,i),[r,c]=rc(i),cov=S.cells.has(gk(3*S.sel.x+c-1+dx,3*S.sel.z+r-1+dz));box(wx+dx*(CS/2-.3),.7,wz+dz*(CS/2-.3),dx?.5:CS-.4,.5,dx?CS-.4:.5,0,Z3,cov?[.3,.9,.95]:THR(),.7)}}
   if(S.sel&&S.L){const ok=S.selOk,gc=ok?ac:[1,.15,.2],L=S.L;for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,-.4,wz,CS-.3,.9,CS-.3,0,Z3,scl(gc,.45+.2*Math.sin(t*8)),.6);if(i===L.pc&&!PADS.includes(S.placing))box(wx,1.2,wz,1.2,2.4,1.2,0,Z3,scl(gc,.6),.6)}
    for(const[a,b]of L.wl){const[ax,az]=cellW(S.sel.x,S.sel.z,ri(...a)),[bx,bz]=cellW(S.sel.x,S.sel.z,ri(...b)),hz=a[1]===b[1];box((ax+bx)/2,WH/2,(az+bz)/2,hz?CS:WT,WH,hz?WT:CS,0,Z3,scl(gc,.7),.6)}
    for(const i of L.cn){const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,.6,wz,.9,1.2,.9,0,Z3,[1,.4,.1],.5)}
    for(let q=0;q<(S.rk||0);q++)box(S.sel.x*T-T/2+1.5+q*1.2,1.5,S.sel.z*T-T/2+1.5,.8,.8,.8,t,Z3,[1,.85,.3],.8);
-   const nm=TILES[S.placing].name;$('hint').firstChild.textContent=(S.selOk?'':'BLOCKED · ')+nm.toUpperCase()+(RANKED.includes(S.placing)?' +'+(S.rk||0):'')+(TOUCH?' · TAP A SLOT, THEN PLACE':' · CLICK TO PLACE · R ROTATES · RED EDGES = CLIMBER RISK')}
+   const nm=TILES[S.placing].name;$('hint').firstChild.textContent=(S.selOk?'':'BLOCKED · ')+nm.toUpperCase()+(RANKED.includes(S.placing)?' +'+(S.rk||0):'')+(TOUCH?' · TAP A SLOT, THEN PLACE':' · CLICK TO PLACE · R ROTATES · RED = STATIC ENTRY · TEAL = SEALED BY THIS PLATE')}
   gl.depthMask(true);gl.disable(gl.BLEND)}
  if(S.lines.length){let n=0;for(const l of S.lines){if(n>=588)break;LB.set(l.a,n);LB.set(l.b,n+3);n+=6}
   gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.bufferData(gl.ARRAY_BUFFER,LB.subarray(0,n),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);

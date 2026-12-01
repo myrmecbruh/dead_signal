@@ -37,7 +37,7 @@ function update(dt){
  S.cool-=dt;const w=WEAP[S.weapons[S.wi]],tg=AUTOAIM&&S.cool<=0&&onTarget(w),fd=mdown||tg;S.onT=tg;if(w.charge){if((mdown||(AUTOAIM&&onTarget(w)&&S.chg<1))&&S.cool<=0){S.chg=Math.min(1,(S.chg||0)+dt*1.1);if(Math.random()<.25)tone(200+S.chg*700,.05,'sine',.015)}else if((S.chg||0)>.08){lance(w,S.chg);S.chg=0;S.cool=w.rate/S.rateMul}else S.chg=0}
  else if(fd&&S.cool<=0&&(w.auto||!S.fired||AUTOF||tg)){fire(w);if(S.repeater&&!w.melee&&++S.shotN%5===0)fire(w);S.cool=w.rate/S.rateMul;S.fired=true}
  S.wT=(S.wT==null?40:S.wT)-dt;if(S.wT<=0){S.calm=!S.calm;S.wT=S.calm?10:30+Math.min(20,S.time/20);toast(S.calm?'Signal clear · catch your breath':'Interference rising');tone(S.calm?520:90,.8,S.calm?'sine':'sawtooth',.06,S.calm?1.5:.6)}
- if(!S.calm)S.brT-=dt;if(S.brT<=0&&S.segs.length){S.brT=Math.max(6,16-TT()/20);const H=S.segs.filter(s=>s.hot),C=S.segs.filter(s=>s.ch),pl=H.length&&Math.random()<.45?H:C.length&&Math.random()<.75?C:S.segs,sg=pl[Math.random()*pl.length|0];
+ if(!S.calm)S.brT-=dt;if(S.brT<=0&&S.segs.length){S.brT=Math.max(6,16-TT()/20);const H=S.segs.filter(s=>s.hot),C=S.segs.filter(s=>s.ch),pl=H.length&&Math.random()<.45?H:C.length&&Math.random()<.75?C:S.esegs.length?S.esegs:S.segs,sg=pl[Math.random()*pl.length|0];
   S.breaches.push({s:sg,t:1.6,n:(3+(Math.random()*4|0)+Math.floor(TT()/120))*(sg.hot||1)*(S.modB||1)|0,k:TT()>40&&Math.random()<.3?'husk':'mite',d:0});hiss(1.2,.07,250);tone(70,1.2,'sawtooth',.05,1.3)}
  for(const b of S.breaches){b.t-=dt;if(b.t<=0){b.d-=dt;if(b.d<=0&&b.n>0){b.n--;b.d=.3;if(S.en.length<110)spawnAt(b.k==='husk'&&b.n%3===0?'husk':'mite',b.s,rnd(-CS/2+.9,CS/2-.9))}}}S.breaches=S.breaches.filter(b=>b.n>0);
  S.moleT=(S.moleT==null?90:S.moleT)-(S.calm?0:dt);if(S.moleT<=0&&S.cells.size>9){S.moleT=Math.max(8,20-TT()/30);const ks=[...S.cells.keys()].filter(k=>{const[X,Z]=k.split(',').map(Number);return Math.hypot(X*CS-S.pl.x,Z*CS-S.pl.z)>9});
@@ -51,7 +51,13 @@ function update(dt){
   const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz)||1,ct=tileAt(e.x,e.z);
   if(e.climb===true&&floorAt(e.x,e.z)){e.dead=true;continue}
   let s=d.sp*.25*(1+TT()/420);if(ct&&ct.t==='spike'&&!ct.cor&&!e.climb&&!d.fly&&(S.time%2.4)<.8)damage(e,30*(1+.5*(ct.rk||0))*(adjHas(ct,'snare')?1.5:1)*S.dmgMul*dt);if(e.dead)continue;for(const fl of S.fields)if(Math.hypot(e.x-fl.x,e.z-fl.z)<4.5){s*=.35;break}if(ct&&ct.t==='snare'&&!ct.cor)s*=Math.max(.25,.45-.1*(ct.rk||0));const go=((e.k==='spit'&&dist<d.range)||dist<d.r+.5||e.atk>0)?0:1;
-  if(d.fly){e.x+=dx/dist*s*go*dt;e.z+=dz/dist*s*go*dt;const ty=ph+(e.stuck>1.2?3:0)+(e.k==='boss'?1.8:.2)+Math.sin(e.ph*2.5)*.25;e.y+=(ty-e.y)*Math.min(1,dt*(e.y<-1?.9:2))}
+  if(e.k==='spit'&&dist<30){// floaters: orbit at a shifting 6-12 range, sometimes reverse, juke sideways when the crosshair is on them
+   if(e.orb==null){e.orb=Math.random()<.5?1:-1;e.pr=rnd(7,11);e.rt=rnd(2,4)}if((e.rt-=dt)<=0){e.rt=rnd(2,4);e.pr=rnd(6,12);if(Math.random()<.35)e.orb*=-1}
+   const tx=-dz/dist*e.orb,tz=dx/dist*e.orb,rad=Math.max(-1,Math.min(1,(dist-e.pr)/3));let mx=dx/dist*rad+tx*.8,mz=dz/dist*rad+tz*.8;
+   e.jc=(e.jc||0)-dt;if(e.jc<=0&&dot(norm([e.x-p.x,e.y-ph-.5,e.z-p.z]),fwd())>.985){e.jc=1.5;e.jk=.4;e.jd=Math.random()<.5?1:-1}
+   if(e.jk>0){e.jk-=dt;mx+=tx*e.jd*3;mz+=tz*e.jd*3}const ml=Math.hypot(mx,mz)||1,v=s*2.6*Math.min(1,ml);e.x+=mx/ml*v*dt;e.z+=mz/ml*v*dt;
+   const ty=ph+.6+Math.sin(e.ph*2.5)*.4;e.y+=(ty-e.y)*Math.min(1,dt*(e.y<-1?.9:2))}
+  else if(d.fly){e.x+=dx/dist*s*go*dt;e.z+=dz/dist*s*go*dt;const ty=ph+(e.stuck>1.2?3:0)+(e.k==='boss'?1.8:.2)+Math.sin(e.ph*2.5)*.25;e.y+=(ty-e.y)*Math.min(1,dt*(e.y<-1?.9:2))}
   else if(e.climb===2){e.mt+=dt;e.ph+=dt*1.5;const k=Math.min(1,e.mt/e.md),yt=1.1+d.r*.5,s0=-(d.r+.1);let sp_,y;
    if(k<.6){const q=k/.6,qe=q*q*(3-2*q);sp_=s0+.25*qe;y=yt*qe}else{const q=(k-.6)/.4,qe=q*q*(3-2*q);sp_=s0+.25+(d.r*2+.65)*qe;y=yt+(d.r*.75-yt)*qe+Math.sin(Math.PI*q)*.5}
    e.x=e.bx+e.nx*sp_;e.z=e.bz+e.nz*sp_;e.y=y;if(k>=1){e.climb=false;e.y=d.r*.75;tone(110,.12,'triangle',.04,.6)}}

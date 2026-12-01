@@ -2,6 +2,14 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v56
+- Entry points: every plate has 1-3 marked entry edges (red rail section and red arrows on the floor; the starting plate has one per side; the van has none). Static only climbs up at open entry edges and out of chasms; placing a plate against an entry seals it. Level-up card mini-maps mark entries, and the placement view shows open entries in red and the ones the new plate would seal in teal. Weapon-rack "hot" edges are its entries. Spawn-rate scaling now counts open entries.
+- Floaters orbit at a shifting 6-12 range instead of hovering at 17, sometimes reverse direction, and juke sideways when your crosshair is on them (1.5 s cooldown).
+- Level-up cards, shop, pause and boss cards freeze the picture behind them (no flicker, no noise) so you can read calmly. In placement view the static holds still.
+- Climbers can be auto-targeted and shot down to 10 units below the edge if you can see them over the lip (2.5 units of leeway at the edge). Shots no longer pass through solid floor.
+- Spare life (Lineman, tune 5) now flashes the screen, shows SPARE LIFE USED, slows time briefly and knocks static back with a ring.
+- Rebalanced to the bot's ~5:00 median: PACE 0.255 (was 0.24).
+
 ## v55
 - Performance: adaptive enemy framerate. When the game drops below about 57 fps (or a frame's script work passes 12 ms), static updates and redraws every 2nd, 3rd or 4th frame instead of every frame, and at the lowest two levels its clouds are 40% sparser. It steps back up after 3 s of headroom. The F3 overlay shows the current level ("enemy fps 1/N").
 - Performance: corrupted plates stay in the batched floor (rebuilt only when corruption changes) instead of being redrawn piece by piece every frame.
