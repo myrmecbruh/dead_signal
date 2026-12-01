@@ -2,6 +2,12 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v53
+- Touch: aim stick removed; drag anywhere on the right half to look (holding the drag fires when auto-fire is off). JUMP, DASH and weapon swap moved to a column on the right edge. Those buttons are drag-safe: a touch that slides more than 10 px turns into a look-drag instead of pressing (and still turns the view if a held press already fired); a still touch fires on release or after 0.12 s.
+- Swap Booths open by themselves when you walk up (USE button and F prompt removed); after leaving, a booth re-arms once you are 5 units away.
+- Explosive canisters are now red octagonal barrels with a yellow-black hazard band and a blinking warning light (they were easy to mistake for chests). They flash when their fuse is lit.
+- Landscape phones: boss bar no longer overlaps the SIGNAL bar, and wave messages sit below the boss name. Dead Drop crates and weapon racks open from a little further away (3.2 and 3, were 2.4 and 2.2).
+
 ## v52
 - Fixed invisible walls on Relay Spire plates: interior walls on a spire plate were solid but never drawn. They now render.
 - Relay Spires now have combos: two spires side by side (Relay chain: fire twice as fast), spire next to an Amp (Boosted relay: +60% beam damage). Listed on the pause screen.

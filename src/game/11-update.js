@@ -12,7 +12,7 @@ function update(dt){
  S.time+=dt;
  const sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);let mx=0,mz=0;
  if(K.KeyW||K.ArrowUp)mz++;if(K.KeyS||K.ArrowDown)mz--;if(K.KeyD)mx++;if(K.KeyA)mx--;if(Math.hypot(JOY[0],JOY[1])>.25){mx+=JOY[0];mz-=JOY[1]}
- if(K.ArrowLeft)S.yaw+=2.4*dt;if(K.ArrowRight)S.yaw-=2.4*dt;if(AJ[0]||AJ[1]){S.yaw-=AJ[0]*Math.abs(AJ[0])*3.2*SENS*dt;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch-AJ[1]*Math.abs(AJ[1])*2.2*SENS*dt))}
+ if(K.ArrowLeft)S.yaw+=2.4*dt;if(K.ArrowRight)S.yaw-=2.4*dt;
  let vx=-sy*mz+cy*mx,vz=-cy*mz-sy*mx;const l=Math.hypot(vx,vz);if(l){vx/=l;vz/=l}
  for(const fl of S.fields)fl.t-=dt;S.fields=S.fields.filter(fl=>fl.t>0);S.still=l||!p.ground?0:S.still+dt;S.pilotOn=S.pilot&&S.still>1;
  S.dashCd-=dt;S.inv-=dt;S.warnT-=dt;if(S.intro>0){S.intro-=dt;S.shake=Math.max(S.shake,.08)}
@@ -78,10 +78,10 @@ function update(dt){
  S.near=null;
  for(const[k,t]of S.tiles){const[x,z]=k.split(',').map(Number),cx=t.px,cz=t.pz,f=1+.5*(t.rk||0),tm=S.dmgMul*S.turMul;
   if(t.cor){t.mt-=dt;if(t.mt<=0&&S.en.length<85){t.mt=8;const fl=[...Array(9).keys()].filter(i=>!t.L.g[i]),[wx,wz]=cellW(x,z,fl[Math.random()*fl.length|0]);S.en.push(mk('mite',wx,.45,wz))}continue}
-  if(t.t==='vend'&&Math.hypot(p.x-cx,p.z-cz)<3.5)S.near=t;
+  if(t.t==='vend'){const d=Math.hypot(p.x-cx,p.z-cz);if(d<3.5)S.near=t;else if(d>5)t.arm=1}
   if(t.t==='organ'){t.cd-=dt;if(t.cd<=0){t.cd=6;t.fire=S.time;for(const e of S.en)if(!e.dead&&e.y>-2&&Math.hypot(e.x-cx,e.z-cz)<20)damage(e,50*tm);if(Math.hypot(p.x-cx,p.z-cz)<20)p.hp=Math.min(p.max,p.hp+5*(adjHas(t,'mend')?3:1));[262,330,392].forEach((f0,i)=>tone(f0,1.4,'sine',.05));S.lt.push({x:cx,y:3,z:cz,r:22,c:[.8,.5,.9],life:.8,max:.8})}}
-  if(t.t==='rack'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<2.2){t.open=true;const ws=['pistol','scatter','rifle','lance'].filter(w=>!S.weapons.includes(w));if(ws.length){PERKS[ws[Math.random()*ws.length|0]].go();toast('Took the '+WEAP[S.weapons[S.wi]].name)}else{S.dmgMul*=1.12;toast('Rack parts: +12% damage')}tone(500,.3,'square',.05,1.5);burst(cx,1,cz,TILES.rack.ac,20,5)}
-  if(t.t==='cache'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<2.4){t.open=true;const n=8*(1+(t.rk||0));for(let i=0;i<n;i++)S.orbs.push({x:cx+rnd(-1,1),y:1.2,z:cz+rnd(-1,1),life:30,c:1});
+  if(t.t==='rack'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<3){t.open=true;const ws=['pistol','scatter','rifle','lance'].filter(w=>!S.weapons.includes(w));if(ws.length){PERKS[ws[Math.random()*ws.length|0]].go();toast('Took the '+WEAP[S.weapons[S.wi]].name)}else{S.dmgMul*=1.12;toast('Rack parts: +12% damage')}tone(500,.3,'square',.05,1.5);burst(cx,1,cz,TILES.rack.ac,20,5)}
+  if(t.t==='cache'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<3.2){t.open=true;const n=8*(1+(t.rk||0));for(let i=0;i<n;i++)S.orbs.push({x:cx+rnd(-1,1),y:1.2,z:cz+rnd(-1,1),life:30,c:1});
    for(let i=0;i<4;i++)S.orbs.push({x:cx+rnd(-1,1),y:1.2,z:cz+rnd(-1,1),life:30});p.hp=Math.min(p.max,p.hp+15);burst(cx,1,cz,TILES.cache.ac,30,6);tone(600,.3,'triangle',.06,2);toast('Dead drop opened');buildWalls()}
   if(t.t==='beam'){const o=[cx,1.7,cz],los=g=>{const v=sub([g.x,g.y,g.z],o),l=Math.hypot(...v);return l<26&&rayWalls(o,norm(v),l)>=l-.5};let g=t.tg;
    if(!g||g.dead||g.y<-1||!los(g)){g=null;let bd=26;for(const e of S.en){if(e.dead||e.y<-1)continue;const d=Math.hypot(e.x-cx,e.z-cz);if(d<bd&&los(e)){bd=d;g=e}}}t.tg=g;
@@ -98,6 +98,7 @@ function update(dt){
  for(const e of S.en){if(isBoss(e)&&e.k==='boss'||e.climb||e.y<-1){e.stuck=Math.max(0,(e.stuck||0)-dt);continue}if(pushOut(e,EN[e.k].r,null,e.y-EN[e.k].r*.6))e.stuck=(e.stuck||0)+dt;else e.stuck=Math.max(0,(e.stuck||0)-dt*.5)}
  S.en=S.en.filter(e=>!e.dead);
  for(const f of S.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vy-=(f.g==null?14:f.g)*dt;f.life-=dt}S.fx=S.fx.filter(f=>f.life>0);if(S.fx.length>600)S.fx.splice(0,S.fx.length-600);
+ if(S.near&&S.near.arm!==0&&!S.near.cor){S.near.arm=0;openShop(S.near);return}// booths open on approach; re-arm after walking 5 away
  if(S.xp>=S.need)levelUp();
 }
 

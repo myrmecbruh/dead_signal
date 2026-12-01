@@ -10,7 +10,7 @@ const TILES={
  pulse:{name:'Shock Plate',tag:'Floor · shockwave',desc:'Every 3s, blasts all static hovering near it.',col:[.75,.72,.45],ac:[1,.95,.35]},
  snare:{name:'Hum Field',tag:'Floor · slow',desc:'Static crossing it moves at half speed.',col:[.58,.45,.72],ac:[.7,.35,1]},
  beam:{name:'Arc Lamp',tag:'Floor · beam turret',desc:'Locks a burning beam onto the nearest static.',col:[.7,.45,.5],ac:[1,.35,.5]},
- vend:{name:'Swap Booth',tag:'Floor · shop',desc:'Spend scrap on weapons and rig parts. Press F beside it.',col:[.55,.6,.5],ac:[.95,.85,.3]},
+ vend:{name:'Swap Booth',tag:'Floor · shop',desc:'Spend scrap on weapons and rig parts. Opens when you walk up to it.',col:[.55,.6,.5],ac:[.95,.85,.3]},
  cache:{name:'Dead Drop',tag:'Floor · loot',desc:'A sealed crate of scrap, shards and a patch. Walk into it.',col:[.6,.55,.5],ac:[.9,.7,.4]},
  cover:{name:'Barricade Yard',tag:'Floor · cover',desc:'Low barricades to fight from behind.',col:[.55,.52,.58],ac:[.6,.6,.7]},
  bridge:{name:'Gantry',tag:'Floor · narrow',desc:'A narrow catwalk: a chokepoint for both sides. R rotates it.',col:[.5,.5,.56],ac:[.45,.7,.9]},

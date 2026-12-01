@@ -45,7 +45,10 @@ function render(now){
  for(const fl of S.fields)for(let q=0;q<10;q++){const a=q/10*Math.PI*2+t;box(fl.x+Math.cos(a)*4.5,.15,fl.z+Math.sin(a)*4.5,.3,.1,.3,a,Z3,scl([.4,.8,1],Math.min(1,fl.t)*.6))}
  for(const c of S.cracks){const k=1-c.t/1.6;for(let q=0;q<5;q++){const a=q*1.257+c.x;box(c.x+Math.cos(a)*k*1.3,.02,c.z+Math.sin(a)*k*1.3,.12+k*.9,.03,.12,a,[.05,.04,.04],scl([.9,.35,.15],k*.5))}if(Math.random()<.3)S.fx.push({x:c.x+rnd(-1,1),y:.2,z:c.z+rnd(-1,1),vx:0,vy:rnd(1,2.5),vz:0,life:.6,c:[.4,.35,.3],s:.15,g:2})}
  for(const b of S.breaches){const s=b.s,k=.5+.5*Math.sin(t*14);box(s.x-s.nx*.5,.9,s.z-s.nz*.5,s.nx?1:CS,.15+.3*k,s.nx?CS:1,0,Z3,scl(THR(),.4+.6*k))}
- for(const c of S.cans){box(c.x,.6,c.z,.9,1.2,.9,.4,[.55,.22,.12],c.fuse!=null?[1,.8,.3]:Z3);box(c.x,.75,c.z,.95,.15,.95,.4,Z3,scl([1,.45,.1],.4+.3*Math.sin(t*4+c.x)))}
+ for(const c of S.cans){const lit=c.fuse!=null,fl=lit&&Math.sin(t*40)>0,body=fl?[1,.9,.6]:[.62,.1,.08],bl=Math.sin(t*5+c.x*3)>.3;// explosive barrel: octagonal drum, hazard band, blinking warning light
+  for(const r of[0,.785])box(c.x,.6,c.z,.82,1.2,.82,r,body,lit?[.8,.3,.05]:Z3);for(const y of[.18,1.02])for(const r of[0,.785])box(c.x,y,c.z,.88,.06,.88,r,[.25,.08,.06]);
+  for(const r of[0,.785])box(c.x,.68,c.z,.86,.2,.86,r,[.1,.1,.08],Z3);for(let i=0;i<8;i++){const a=i*.785+.39;box(c.x+Math.sin(a)*.47,.68,c.z+Math.cos(a)*.47,.18,.22,.05,a,[.1,.09,.02],[.95,.75,.08])}
+  box(c.x,1.27,c.z,.14,.12,.14,0,Z3,lit||bl?[1,.1,.12]:[.15,.02,.02])}
  for(const e of S.en)if(e.climb===true&&e.y>-9){const r=EN[e.k].r;box(e.x+e.nx*(r+.1),.86,e.z+e.nz*(r+.1),1.8,.12,1.8,Math.atan2(e.nx,e.nz),Z3,scl(THR(),.5+.5*Math.sin(t*10)))}
  if(ovm){const p=S.pl;box(p.x,1,p.z,.9,2,.9,0,Z3,[.36,.88,.9]);box(p.x-Math.sin(S.yaw)*.9,1.8,p.z-Math.cos(S.yaw)*.9,.4,.4,.4,0,Z3,[.36,.88,.9])}
  const BARS=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
