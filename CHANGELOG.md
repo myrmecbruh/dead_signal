@@ -2,6 +2,9 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v54
+- Title screen: tape reel upgrades are cards that always show name, cost (and how many more reels you need) and what they do, instead of hover-only tooltips. A line explains how reels are earned. "Clear reception" now says what it does.
+
 ## v53
 - Touch: aim stick removed; drag anywhere on the right half to look (holding the drag fires when auto-fire is off). JUMP, DASH and weapon swap moved to a column on the right edge. Those buttons are drag-safe: a touch that slides more than 10 px turns into a look-drag instead of pressing (and still turns the view if a held press already fired); a still touch fires on release or after 0.12 s.
 - Swap Booths open by themselves when you walk up (USE button and F prompt removed); after leaving, a booth re-arms once you are 5 units away.
