@@ -28,6 +28,8 @@ function update(dt){
  if(p.y<-28){hurt(20,1);if(S.mode!=='play')return;Object.assign(p,{x:0,z:0,y:4,vy:0,vx:0,vz:0});tone(600,.5,'sine',.06,.2)}
  S.amp=!!(on&&p.ground&&on.t==='amp'&&!on.cor);S.ampM=1.6+.2*((on&&on.rk)||0);S.mend=!!(on&&p.ground&&on.t==='mend'&&!on.cor);if(S.mend)p.hp=Math.min(p.max,p.hp+7*(1+.6*(on.rk||0))*(adjHas(on,'mend')?1.5:1)*dt);
  if(on&&p.ground&&on.t==='pad'&&!on.cor&&Math.hypot(p.x-on.px,p.z-on.pz)<1.6&&p.vy<=0){p.vy=17;p.ground=false;S.padT=on;p.vx*=1.6;p.vz*=1.6;tone(220,.4,'sine',.08,3);burst(on.px,.3,on.pz,TILES.pad.ac,14,5)}
+ {const ph=S.time%2.4,pp=S.spkP??ph;S.spkP=ph;if(pp<1.6&&ph>=1.6||pp>ph){let near=false;for(const tl of S.tiles.values())if(tl.t==='spike'&&!tl.cor&&Math.hypot(p.x-tl.px,p.z-tl.pz)<12){near=true;break}
+  if(near){if(pp>ph){tone(160,.12,'sawtooth',.05,.4);hiss(.15,.1,2500)}else{tone(700,.7,'square',.012,1.3);hiss(.7,.03,5000)}}}}// spike warning rattle 0.8 s before each strike, snap on strike
  S.spkCd=(S.spkCd||0)-dt;if(on&&p.ground&&on.t==='spike'&&!on.cor&&(S.time%2.4)<.8&&S.spkCd<=0){S.spkCd=.8;hurt(10)}
  S.onCor=on&&on.cor&&p.ground?on:null;if(S.onCor){p.hp-=4*dt;on.cl=(on.cl||0)+dt;if(on.cl>=3){on.cor=0;on.cl=0;burst(p.x,.5,p.z,[.4,.95,1],30,7);toast('Plate reclaimed');tone(500,.5,'sine',.07,2)}if(p.hp<=0){hurt(0,1);if(S.mode!=='play')return}}
  if(S.boss&&!S.boss.dead){S.corT-=dt;if(S.corT<=0){S.corT=7;const L=[...S.tiles.entries()].filter(([k,t])=>t.t!=='core'&&!t.cor).map(([k,t])=>{const[x,z]=k.split(',').map(Number);return[t,Math.hypot(x*T-S.boss.x,z*T-S.boss.z),x,z]}).sort((a,b)=>a[1]-b[1]);
@@ -66,7 +68,7 @@ function update(dt){
   const inR=!e.climb&&dist<d.r+1.5&&Math.abs(ph-e.y)<d.r+1.2;e.lunge=Math.max(0,(e.lunge||0)-dt);
   if(e.atk>0){e.atk-=dt;if(e.atk<=0){e.lunge=.18;e.bite=1.1;if(inR){hurt(d.dmg,0,e.x,e.z);if(S.mode!=='play')return}}}
   else if(inR&&e.bite<=0){e.atk=e.wind=(e.k==='husk'||isBoss(e))?.8:.5;tone(e.k==='husk'?90:180,.25,'sawtooth',.035,1.6)}}
- for(let it=0;it<3;it++)for(let i=0;i<S.en.length;i++){const a=S.en[i],ra=EN[a.k].r;if(a.climb)continue;for(let j=i+1;j<S.en.length;j++){const b=S.en[j];if(b.climb)continue;const dx=b.x-a.x,dz=b.z-a.z,m=ra+EN[b.k].r,dd=dx*dx+dz*dz;
+ if(FRN%EK===0)for(let it=0;it<3;it++)for(let i=0;i<S.en.length;i++){const a=S.en[i],ra=EN[a.k].r;if(a.climb)continue;for(let j=i+1;j<S.en.length;j++){const b=S.en[j];if(b.climb)continue;const dx=b.x-a.x,dz=b.z-a.z,m=ra+EN[b.k].r,dd=dx*dx+dz*dz;
   if(dd<m*m&&dd>1e-4){const d=Math.sqrt(dd),o=(m-d)/2/d;a.x-=dx*o;a.z-=dz*o;b.x+=dx*o;b.z+=dz*o}}}
  for(const s of S.shots){const st=Math.hypot(s.vx,s.vy,s.vz)*dt;if(rayWalls([s.x,s.y,s.z],norm([s.vx,s.vy,s.vz]),st)<st){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.life-=dt;if(Math.hypot(s.x-p.x,s.y-ph,s.z-p.z)<.9){s.life=0;hurt(s.dm||10,0,s.x-s.vx,s.z-s.vz);if(S.mode!=='play')return}}
  for(const c of S.cans.slice())if(c.fuse!=null){c.fuse-=dt;if(c.fuse<=0){explode(c);if(S.mode!=='play')return}}

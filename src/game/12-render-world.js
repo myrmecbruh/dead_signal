@@ -44,7 +44,11 @@ function drawTile(k,tl,t){const[x,z]=k.split(',').map(Number),cx=tl.px,cz=tl.pz,
   else if(tl.t==='organ'){const k3=(S.time-(tl.fire||-9));for(let q=0;q<7;q++){const h=1.5+((q*37)%5)*.6+(k3<.6?Math.sin(k3*20+q)*.15:0);db(cx-1.05+q*.35,h/2+dy,cz,.28,h,.28,0,[.55,.48,.4],k3<.8?scl(d.ac,.6*(1-k3/.8)):Z3)}db(cx,.4+dy,cz+.7,2.4,.8,.6,0,[.35,.28,.24])}
   else if(tl.t==='rack'){db(cx,1+dy,cz,2,2,.3,0,[.3,.28,.26]);if(!tl.open)for(let q=-1;q<=1;q++)db(cx+q*.6,1.1+dy,cz+.2,.15,1.2,.15,0,[.5,.5,.5],scl(d.ac,.4+.3*Math.sin(t*4+q)))}
   else if(tl.t==='pad'){db(cx,.06+dy,cz,2.4,.1,2.4,t*.5,[.25,.3,.33],scl(d.ac,.35+.25*Math.sin(t*5)));db(cx,.12+dy,cz,1.2,.06,1.2,-t,Z3,d.ac)}
-  if(tl.t==='spike'&&!tl.cor){const up=(S.time%2.4)<.8?1:(S.time%2.4)>2.1?.3:0;for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(x,z,i);for(let q=0;q<4;q++){const ox=(q%2-.5)*2.4,oz=((q>>1)-.5)*2.4;db(wx+ox,.05+up*.35+dy,wz+oz,.25,.1+up*.7,.25,.785,[.55,.5,.48],up>.5?scl(d.ac,.3):Z3)}}}}
+  if(tl.t==='spike'&&!tl.cor){// strike for 0.8 s every 2.4 s; the last 0.8 s before a strike is the warning (red pulse, trembling tips)
+   const ph=S.time%2.4,strike=ph<.8,warn=ph>1.6?(ph-1.6)/.8:0,snap=strike?Math.min(1,ph/.05):0,h=strike?1.05*snap+.05:.06+.16*warn*(.75+.25*Math.sin(t*70)),glow=strike?Math.max(0,1-ph/.25):warn*(.45+.35*Math.sin(t*(10+30*warn))),tc=THR(),tip=strike||warn>0?scl(tc,.4+.6*(strike?1:warn)):Z3;
+   for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(x,z,i);if(glow>.02)db(wx,.025+dy,wz,CS-.5,.03,CS-.5,0,Z3,scl(tc,.75*glow));
+    for(let q=0;q<4;q++){const ox=(q%2-.5)*2.4,oz=((q>>1)-.5)*2.4,X=wx+ox,Z=wz+oz;db(X,.02+dy,Z,.42,.04,.42,.785,[.08,.07,.07]);
+     db(X,.02+h*.18+dy,Z,.32,h*.36,.32,.785,[.58,.56,.55]);db(X,.02+h*.5+dy,Z,.19,h*.3,.19,.785,[.66,.64,.62]);db(X,.02+h*.78+dy,Z,.08,h*.28,.08,.785,[.75,.73,.7],tip)}}}}
 function drawSeg(sg){const age=Math.min(1,(S.time-sg.tl.born)/.6),dy=-7*(1-age)*(1-age);
   {const hh=((Math.round(sg.x*7)*73856093)^(Math.round(sg.z*7)*19349663))>>>0,o=((hh%7)/7-.5)*(CS-1),ex=sg.x+(sg.nx?0:o)-sg.nx*.05,ez=sg.z+(sg.nx?o:0)-sg.nz*.05;
    if(hh%4===0){const ln=1.5+(hh>>4)%4;sb(ex,-.8-ln/2+dy,ez,.07,ln,.07,0,[.12,.12,.12]);sb(ex,-.8-ln+dy,ez,.22,.22,.22,.6,[.25,.24,.22])}

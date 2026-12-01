@@ -2,6 +2,12 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v55
+- Performance: adaptive enemy framerate. When the game drops below about 57 fps (or a frame's script work passes 12 ms), static updates and redraws every 2nd, 3rd or 4th frame instead of every frame, and at the lowest two levels its clouds are 40% sparser. It steps back up after 3 s of headroom. The F3 overlay shows the current level ("enemy fps 1/N").
+- Performance: corrupted plates stay in the batched floor (rebuilt only when corruption changes) instead of being redrawn piece by piece every frame.
+- Breach and climber warnings are soft-edged red scanline spotlights shining up from below the edge (were blinking red slabs). Climber spotlights brighten as the static nears the top.
+- Spike plates: tapered steel spikes with sharp red tips. For 0.8 s before each strike the plate pulses red faster and faster, the tips tremble up out of their holes, and a rattle plays if you are within 12 units; a metallic snap plays on the strike. Strike timing and damage unchanged.
+
 ## v54
 - Title screen: tape reel upgrades are cards that always show name, cost (and how many more reels you need) and what they do, instead of hover-only tooltips. A line explains how reels are earned. "Clear reception" now says what it does.
 

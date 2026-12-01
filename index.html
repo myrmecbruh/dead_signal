@@ -117,7 +117,7 @@ body.crt canvas#gl{filter:contrast(1.18) saturate(1.25) brightness(1.05)}body.cr
  <div id="hint" class="hidden">CLICK A GLOWING SLOT · R OR RIGHT-CLICK ROTATES WALLS<br><button id="back">← Back to choices (Esc)</button></div>
 </div>
 <div id="title" class="screen"><div class="card">
- <h1>DEAD<br>CHANNEL</h1><div class="small" style="margin:-4px 0 12px">v54 · upgrade descriptions</div>
+ <h1>DEAD<br>CHANNEL</h1><div class="small" style="margin:-4px 0 12px">v55 · adaptive enemy framerate, spotlights, sharp spikes</div>
  <p>Something is living in the static between stations. You are standing on the last clear frequency: one plate of floor over nothing. Each time you tune deeper, lay down another plate. Hold the channel as long as you can.</p>
  <div class="keys"><div><b>WASD</b> move</div><div><b>Mouse</b> aim · <b>Click</b> fire</div><div><b>Space</b> jump</div><div><b>Shift</b> sprint · <b>E</b> dash</div><div><b>1 2 3</b> switch weapon</div><div><b>V</b> pixel size</div><div><b>F3</b> debug</div><div><b>Esc</b> pause</div></div>
  <div id="arch" class="small" style="margin:0 0 14px"></div><button class="ab fsb" id="fsT" style="margin:0 0 12px">Fullscreen</button><div id="mods" class="small" style="margin:0 0 10px"></div><h2 style="font-size:26px;margin-top:6px">Choose who tunes in</h2><div id="chars" class="chars"></div>
@@ -126,7 +126,7 @@ Survive on floating plates of floor. Every plate is a 3×3 grid of cells; dark c
 Static climbs up open edges and out of chasms. The more eyes it has, the more dangerous it is. A red-glowing edge is a breach: a group is coming. Walls and props block movement and shots. Plates side by side can combo (see the pause screen).<br>
 Gold scrap buys gear at Swap Booths. The first boss arrives at 3:00, then one every 2½ minutes; beat it for a rare part. Each run earns tape reels for permanent upgrades in the archive above.</div></details>
 <details class="small" style="margin:8px 0 0"><summary style="cursor:pointer">Changelog</summary><div style="margin-top:6px;line-height:1.5">
-v54 tape reel upgrades show what they do and how reels are earned · v53 aim stick removed (drag to look), edge button column, drag-safe buttons, booths open on approach, canisters look explosive · v52 spire wall fix, spire combos · v51 aim stick back to v48 sensitivity, keeps a small instant response · v50 red scanline flares show where damage came from · v49 aim stick responds instantly, dash no longer passes through rails · v48 Breaker swing combos with trails and hit-pause · v47 first-time boss explainer cards, clutter only along edges and solid, pixel size 2 by default · v46 slower difficulty ramp, first boss at 3:00 and softer, floaters capped and weaker · v45 home-screen app (iPhone: Share → Add to Home Screen) · v44 eyes of 3+ arranged in a circle · v43 camera-facing fuzzy static and CRT-glow eyes · v42 enemies made of static, eye count shows tier · v41 fullscreen button · v40 twin-stick phone controls, F3 debug overlay, HUD bar fix · v39 auto-fire on target, decluttered phone layout · v38 controls list in pause · v37 run options scale boss health, two more tapes · v36 code tidy-up · v35 climbing poses, old-TV look option, copyable run summary · v34 Drop zone and Hymn combos, wrapping messages · v33 layered weapon sounds, boss themes, how-to-play panel, touch HUD layout · v32 touch aim assist, double-tap placing, vibration, chasm edge details · v31 daily seed, small-screen layout · v30 touch controls · v29 second boss (The Anchor), boss reward cards, rare parts · v28 accessibility options · v27 batched floors · v26 run modifiers, codex, richer placement view · v25 Coil Lance, cell drop-in, corruption veins, damage numbers · v24 waves with calm breaks, wardens, floor materials · v23 Wrecked Van and Signal Organ landmarks, burrowers, game-over cut and graph, settings · v22 ambient sound, culling, channel readout, pause info, hints · v21 tile combos, weapon racks, spike beds, jump pads, tape archive · v20 attract scene, hazard edges, boss entrance · v19 prop-aware pathing · v18 set dressing · v17 creature models · v16 pixel rendering and point lights · v15 3×3 cells, chasms, breaches, placement check</div></details>
+v55 enemies drop their own framerate to keep the game at 60 fps, breach and climber warnings are scanline spotlights from below, spike plates are sharp and warn before striking · v54 tape reel upgrades show what they do and how reels are earned · v53 aim stick removed (drag to look), edge button column, drag-safe buttons, booths open on approach, canisters look explosive · v52 spire wall fix, spire combos · v51 aim stick back to v48 sensitivity, keeps a small instant response · v50 red scanline flares show where damage came from · v49 aim stick responds instantly, dash no longer passes through rails · v48 Breaker swing combos with trails and hit-pause · v47 first-time boss explainer cards, clutter only along edges and solid, pixel size 2 by default · v46 slower difficulty ramp, first boss at 3:00 and softer, floaters capped and weaker · v45 home-screen app (iPhone: Share → Add to Home Screen) · v44 eyes of 3+ arranged in a circle · v43 camera-facing fuzzy static and CRT-glow eyes · v42 enemies made of static, eye count shows tier · v41 fullscreen button · v40 twin-stick phone controls, F3 debug overlay, HUD bar fix · v39 auto-fire on target, decluttered phone layout · v38 controls list in pause · v37 run options scale boss health, two more tapes · v36 code tidy-up · v35 climbing poses, old-TV look option, copyable run summary · v34 Drop zone and Hymn combos, wrapping messages · v33 layered weapon sounds, boss themes, how-to-play panel, touch HUD layout · v32 touch aim assist, double-tap placing, vibration, chasm edge details · v31 daily seed, small-screen layout · v30 touch controls · v29 second boss (The Anchor), boss reward cards, rare parts · v28 accessibility options · v27 batched floors · v26 run modifiers, codex, richer placement view · v25 Coil Lance, cell drop-in, corruption veins, damage numbers · v24 waves with calm breaks, wardens, floor materials · v23 Wrecked Van and Signal Organ landmarks, burrowers, game-over cut and graph, settings · v22 ambient sound, culling, channel readout, pause info, hints · v21 tile combos, weapon racks, spike beds, jump pads, tape archive · v20 attract scene, hazard edges, boss entrance · v19 prop-aware pathing · v18 set dressing · v17 creature models · v16 pixel rendering and point lights · v15 3×3 cells, chasms, breaches, placement check</div></details>
 <div class="small">Mouse and keyboard, or touch: left stick moves, drag on the right to look. Guard rails keep you on the plates; the static climbs up the sides. <span id="best"></span></div>
 </div></div>
 <div id="lvl" class="screen hidden"><div class="card"><h2>Tuned deeper</h2><p>Choose a plate to lay down, or a change to your rig. Some plates come with walls that block static and shots.</p><div id="cards"></div></div></div>
@@ -155,14 +155,15 @@ vec3 lit=vec3(amb)+vec3(.5,.56,.6)*d*.42+vec3(.16,.1,.28)*r*.4;
 for(int i=0;i<8;i++){if(float(i)>=NL)break;vec3 lv=PL[i].xyz-vw;float dd=length(lv);float a=clamp(1.-dd/PL[i].w,0.,1.);lit+=PC[i]*a*a*(.3+.7*max(dot(N,lv/max(dd,.001)),0.));}
 vec3 col=vc*lit+ve;float f=1.-exp(-pow(length(vw-eye)*fogD,1.6));col=mix(col,fogC,clamp(f,0.,1.));
 float g=fract(sin(dot(floor(gl_FragCoord.xy)+t,vec2(12.98,78.23)))*43758.5);col+=(g-.5)*.035;col=floor(col*24.+.5)/24.;gl_FragColor=vec4(col,A);}`;
-/* camera-facing point sprites for static and eyes: K 0 fuzzy fleck, 1 glowing eye (additive), 2 dark smudge */
+/* camera-facing point sprites: K 0 fuzzy static fleck, 1 glowing eye (additive), 2 dark smudge, 3 scanline spotlight (additive) */
 const PVS=`attribute vec3 p;attribute vec3 c;attribute float s;uniform mat4 VP;uniform vec3 eye;uniform float fogD,uS,uMax;varying vec3 vc;varying float vf;void main(){vec4 w=VP*vec4(p,1.);gl_Position=w;gl_PointSize=clamp(s*uS/w.w,1.,uMax);vc=c;vf=clamp(1.-exp(-pow(length(p-eye)*fogD,1.6)),0.,1.);}`;
 const PFS=`precision mediump float;varying vec3 vc;varying float vf;uniform vec3 fogC;uniform float t,K;float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}
 void main(){vec2 u=gl_PointCoord*2.-1.;float sl=.7+.3*step(.5,fract(gl_FragCoord.y*.5)),n=h(floor(gl_FragCoord.xy)+t);
 if(K<.5){float a=smoothstep(1.,.3,max(abs(u.x),abs(u.y)))*(.4+.6*n);if(a<.03)discard;vec3 col=mix(vc*(.75+.5*n)*sl,fogC,vf);gl_FragColor=vec4(floor(col*24.+.5)/24.,a);}
 else if(K<1.5){vec2 e=vec2(.75,1.2);float g=smoothstep(.5,.12,length(u*e)),r=smoothstep(.5,.12,length((u+vec2(.14,0.))*e)),b=smoothstep(.5,.12,length((u-vec2(.14,0.))*e)),hl=smoothstep(1.,.2,length(u*e));
  gl_FragColor=vec4((vc*vec3(r,g,b)*1.5+vc*hl*.45)*sl*(.8+.4*n)*(1.-vf),1.);}
-else{float a=smoothstep(1.,.25,length(u))*.8;if(a<.03)discard;gl_FragColor=vec4(fogC*vf,a);}}`;
+else if(K<2.5){float a=smoothstep(1.,.25,length(u))*.8;if(a<.03)discard;gl_FragColor=vec4(fogC*vf,a);}
+else{float a=smoothstep(1.,.0,length(u*vec2(1.,.7)));float sc=step(.5,fract(gl_FragCoord.y*.5));gl_FragColor=vec4(vc*a*(.25+.75*sc)*(.7+.3*n)*(1.-vf),1.);}}`;
 let pp,PU={},pA={},PB,PMAX=64,PVP=null,PFD=.026;
 let pr,U={},aP,aN,aC,aE,pb,nb,ib,lb,bb;const CP=[],CN=[];let REC=null,BM=0;
 if(gl){
@@ -483,7 +484,7 @@ function place(){const c=S.sel,id=S.placing;if(!c||!S.L)return false;if(!validPl
  tone(200,.4,'sine',.08,2.5);hiss(.3,.08,1200);const cm=comboMsg(S.tiles.get(c.k));if(cm.length){toast('Combo · '+cm[0]);tone(660,.3,'triangle',.06,1.5)}if(id==='rack')S.brT=Math.min(S.brT,2);S.mode='play';S.placing=null;S.sel=null;$('hint').classList.add('hidden');return true}
 function over(){S.mode='over';S.dmgI=[];try{const dc=$('dmgc');dc.getContext('2d').clearRect(0,0,dc.width,dc.height)}catch(e){}unlock();mdown=false;if(TOUCH){$('tc').classList.add('hidden');$('pc').classList.add('hidden')}JOY=[0,0];AJ=[0,0];if(S.daily){try{const k='dc_daily_'+today(),b=+localStorage.getItem(k)||0;if(S.time>b)localStorage.setItem(k,String(S.time))}catch(e){}drawMods()}const tp=Math.round((Math.floor(S.time/30)+Math.floor(S.kills/50)+S.bossN*5)*(S.modR||1));META.tapes+=tp;META.total+=tp;saveMeta();drawArch();let best=0;try{best=+localStorage.getItem('dc_best')||0;if(S.time>best){best=S.time;localStorage.setItem('dc_best',String(S.time))}}catch(e){}
  $('ost').innerHTML=[['Held',fmt(S.time)],['Cleared',S.kills],['Tune',S.lvl],['Plates',S.tiles.size],['Scrap',S.coins],['As',CHARS[S.char].name],['Reels',tp],['Best',fmt(Math.max(best,S.time))]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
- $('share').textContent=`Dead Channel v54 · ${CHARS[S.char].name} · held ${fmt(S.time)} · cleared ${S.kills} · tune ${S.lvl} · ${S.tiles.size} plates`+(S.modN&&S.modN!=='Standard'?' · '+S.modN:'')+(S.daily?' · daily '+today():'');$('copy').textContent='Copy summary';
+ $('share').textContent=`Dead Channel v55 · ${CHARS[S.char].name} · held ${fmt(S.time)} · cleared ${S.kills} · tune ${S.lvl} · ${S.tiles.size} plates`+(S.modN&&S.modN!=='Standard'?' · '+S.modN:'')+(S.daily?' · daily '+today():'');$('copy').textContent='Copy summary';
  $('cut').classList.remove('go');void $('cut').offsetWidth;$('cut').classList.add('go');
  {const h=S.hist.concat([[S.time,S.en.length,S.kills,S.lvl]]),mt=Math.max(1,S.time),mk2=Math.max(1,S.kills),X=v=>(v/mt*580+10).toFixed(1);
   $('graph').innerHTML=`<line x1="10" y1="110" x2="590" y2="110" stroke="#8a8199" stroke-width="1"/><polyline fill="none" stroke="#ff3d6e" stroke-width="2" points="${h.map(q=>X(q[0])+','+(110-q[1]/85*100).toFixed(1)).join(' ')}"/><polyline fill="none" stroke="#5ce1e6" stroke-width="2" points="${h.map(q=>X(q[0])+','+(110-q[2]/mk2*100).toFixed(1)).join(' ')}"/><text x="14" y="16" fill="#ff3d6e" font-size="14" font-family="VT323,monospace">static on the plates</text><text x="200" y="16" fill="#5ce1e6" font-size="14" font-family="VT323,monospace">cleared</text>`}
@@ -519,6 +520,8 @@ function update(dt){
  if(p.y<-28){hurt(20,1);if(S.mode!=='play')return;Object.assign(p,{x:0,z:0,y:4,vy:0,vx:0,vz:0});tone(600,.5,'sine',.06,.2)}
  S.amp=!!(on&&p.ground&&on.t==='amp'&&!on.cor);S.ampM=1.6+.2*((on&&on.rk)||0);S.mend=!!(on&&p.ground&&on.t==='mend'&&!on.cor);if(S.mend)p.hp=Math.min(p.max,p.hp+7*(1+.6*(on.rk||0))*(adjHas(on,'mend')?1.5:1)*dt);
  if(on&&p.ground&&on.t==='pad'&&!on.cor&&Math.hypot(p.x-on.px,p.z-on.pz)<1.6&&p.vy<=0){p.vy=17;p.ground=false;S.padT=on;p.vx*=1.6;p.vz*=1.6;tone(220,.4,'sine',.08,3);burst(on.px,.3,on.pz,TILES.pad.ac,14,5)}
+ {const ph=S.time%2.4,pp=S.spkP??ph;S.spkP=ph;if(pp<1.6&&ph>=1.6||pp>ph){let near=false;for(const tl of S.tiles.values())if(tl.t==='spike'&&!tl.cor&&Math.hypot(p.x-tl.px,p.z-tl.pz)<12){near=true;break}
+  if(near){if(pp>ph){tone(160,.12,'sawtooth',.05,.4);hiss(.15,.1,2500)}else{tone(700,.7,'square',.012,1.3);hiss(.7,.03,5000)}}}}// spike warning rattle 0.8 s before each strike, snap on strike
  S.spkCd=(S.spkCd||0)-dt;if(on&&p.ground&&on.t==='spike'&&!on.cor&&(S.time%2.4)<.8&&S.spkCd<=0){S.spkCd=.8;hurt(10)}
  S.onCor=on&&on.cor&&p.ground?on:null;if(S.onCor){p.hp-=4*dt;on.cl=(on.cl||0)+dt;if(on.cl>=3){on.cor=0;on.cl=0;burst(p.x,.5,p.z,[.4,.95,1],30,7);toast('Plate reclaimed');tone(500,.5,'sine',.07,2)}if(p.hp<=0){hurt(0,1);if(S.mode!=='play')return}}
  if(S.boss&&!S.boss.dead){S.corT-=dt;if(S.corT<=0){S.corT=7;const L=[...S.tiles.entries()].filter(([k,t])=>t.t!=='core'&&!t.cor).map(([k,t])=>{const[x,z]=k.split(',').map(Number);return[t,Math.hypot(x*T-S.boss.x,z*T-S.boss.z),x,z]}).sort((a,b)=>a[1]-b[1]);
@@ -557,7 +560,7 @@ function update(dt){
   const inR=!e.climb&&dist<d.r+1.5&&Math.abs(ph-e.y)<d.r+1.2;e.lunge=Math.max(0,(e.lunge||0)-dt);
   if(e.atk>0){e.atk-=dt;if(e.atk<=0){e.lunge=.18;e.bite=1.1;if(inR){hurt(d.dmg,0,e.x,e.z);if(S.mode!=='play')return}}}
   else if(inR&&e.bite<=0){e.atk=e.wind=(e.k==='husk'||isBoss(e))?.8:.5;tone(e.k==='husk'?90:180,.25,'sawtooth',.035,1.6)}}
- for(let it=0;it<3;it++)for(let i=0;i<S.en.length;i++){const a=S.en[i],ra=EN[a.k].r;if(a.climb)continue;for(let j=i+1;j<S.en.length;j++){const b=S.en[j];if(b.climb)continue;const dx=b.x-a.x,dz=b.z-a.z,m=ra+EN[b.k].r,dd=dx*dx+dz*dz;
+ if(FRN%EK===0)for(let it=0;it<3;it++)for(let i=0;i<S.en.length;i++){const a=S.en[i],ra=EN[a.k].r;if(a.climb)continue;for(let j=i+1;j<S.en.length;j++){const b=S.en[j];if(b.climb)continue;const dx=b.x-a.x,dz=b.z-a.z,m=ra+EN[b.k].r,dd=dx*dx+dz*dz;
   if(dd<m*m&&dd>1e-4){const d=Math.sqrt(dd),o=(m-d)/2/d;a.x-=dx*o;a.z-=dz*o;b.x+=dx*o;b.z+=dz*o}}}
  for(const s of S.shots){const st=Math.hypot(s.vx,s.vy,s.vz)*dt;if(rayWalls([s.x,s.y,s.z],norm([s.vx,s.vy,s.vz]),st)<st){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.life-=dt;if(Math.hypot(s.x-p.x,s.y-ph,s.z-p.z)<.9){s.life=0;hurt(s.dm||10,0,s.x-s.vx,s.z-s.vz);if(S.mode!=='play')return}}
  for(const c of S.cans.slice())if(c.fuse!=null){c.fuse-=dt;if(c.fuse<=0){explode(c);if(S.mode!=='play')return}}
@@ -639,7 +642,11 @@ function drawTile(k,tl,t){const[x,z]=k.split(',').map(Number),cx=tl.px,cz=tl.pz,
   else if(tl.t==='organ'){const k3=(S.time-(tl.fire||-9));for(let q=0;q<7;q++){const h=1.5+((q*37)%5)*.6+(k3<.6?Math.sin(k3*20+q)*.15:0);db(cx-1.05+q*.35,h/2+dy,cz,.28,h,.28,0,[.55,.48,.4],k3<.8?scl(d.ac,.6*(1-k3/.8)):Z3)}db(cx,.4+dy,cz+.7,2.4,.8,.6,0,[.35,.28,.24])}
   else if(tl.t==='rack'){db(cx,1+dy,cz,2,2,.3,0,[.3,.28,.26]);if(!tl.open)for(let q=-1;q<=1;q++)db(cx+q*.6,1.1+dy,cz+.2,.15,1.2,.15,0,[.5,.5,.5],scl(d.ac,.4+.3*Math.sin(t*4+q)))}
   else if(tl.t==='pad'){db(cx,.06+dy,cz,2.4,.1,2.4,t*.5,[.25,.3,.33],scl(d.ac,.35+.25*Math.sin(t*5)));db(cx,.12+dy,cz,1.2,.06,1.2,-t,Z3,d.ac)}
-  if(tl.t==='spike'&&!tl.cor){const up=(S.time%2.4)<.8?1:(S.time%2.4)>2.1?.3:0;for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(x,z,i);for(let q=0;q<4;q++){const ox=(q%2-.5)*2.4,oz=((q>>1)-.5)*2.4;db(wx+ox,.05+up*.35+dy,wz+oz,.25,.1+up*.7,.25,.785,[.55,.5,.48],up>.5?scl(d.ac,.3):Z3)}}}}
+  if(tl.t==='spike'&&!tl.cor){// strike for 0.8 s every 2.4 s; the last 0.8 s before a strike is the warning (red pulse, trembling tips)
+   const ph=S.time%2.4,strike=ph<.8,warn=ph>1.6?(ph-1.6)/.8:0,snap=strike?Math.min(1,ph/.05):0,h=strike?1.05*snap+.05:.06+.16*warn*(.75+.25*Math.sin(t*70)),glow=strike?Math.max(0,1-ph/.25):warn*(.45+.35*Math.sin(t*(10+30*warn))),tc=THR(),tip=strike||warn>0?scl(tc,.4+.6*(strike?1:warn)):Z3;
+   for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(x,z,i);if(glow>.02)db(wx,.025+dy,wz,CS-.5,.03,CS-.5,0,Z3,scl(tc,.75*glow));
+    for(let q=0;q<4;q++){const ox=(q%2-.5)*2.4,oz=((q>>1)-.5)*2.4,X=wx+ox,Z=wz+oz;db(X,.02+dy,Z,.42,.04,.42,.785,[.08,.07,.07]);
+     db(X,.02+h*.18+dy,Z,.32,h*.36,.32,.785,[.58,.56,.55]);db(X,.02+h*.5+dy,Z,.19,h*.3,.19,.785,[.66,.64,.62]);db(X,.02+h*.78+dy,Z,.08,h*.28,.08,.785,[.75,.73,.7],tip)}}}}
 function drawSeg(sg){const age=Math.min(1,(S.time-sg.tl.born)/.6),dy=-7*(1-age)*(1-age);
   {const hh=((Math.round(sg.x*7)*73856093)^(Math.round(sg.z*7)*19349663))>>>0,o=((hh%7)/7-.5)*(CS-1),ex=sg.x+(sg.nx?0:o)-sg.nx*.05,ez=sg.z+(sg.nx?o:0)-sg.nz*.05;
    if(hh%4===0){const ln=1.5+(hh>>4)%4;sb(ex,-.8-ln/2+dy,ez,.07,ln,.07,0,[.12,.12,.12]);sb(ex,-.8-ln+dy,ez,.22,.22,.22,.6,[.25,.24,.22])}
@@ -660,28 +667,31 @@ const TIER={mite:1,spit:2,split:2,mole:2,husk:3,warden:3,anchor:5,boss:5};let SD
 const SHAPE={mite:[1.15,.8,.55,0],split:[1,.95,.8,0],mole:[1.25,.75,.45,-.1],husk:[.85,1,1.4,.2],warden:[1,1.05,.9,0],spit:[.9,.9,.9,0],anchor:[1.35,1.1,.75,0],boss:[1,1,1,0]};// forward, side, up radii and centre lift, in units of r
 const NP={mite:40,split:50,mole:44,husk:70,warden:60,spit:48,anchor:140,boss:200},TVB=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
 const h1=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const PQ=[[],[],[]];
+const PQ=[[],[],[],[]],EQ=[[],[],[],[]];// PQ: this frame; EQ: enemy static, rebuilt every EK frames
 function pt(k,x,y,z,sz,c){PQ[k].push(x,y,z,c[0],c[1],c[2],sz)}
-function flushPts(eye,t){if(!PQ[0].length&&!PQ[1].length){PQ[2].length=0;return}
+function ept(k,x,y,z,sz,c){EQ[k].push(x,y,z,c[0],c[1],c[2],sz)}
+/* soft scanline spotlight rising from below an edge: centre x,z, tangent tx,tz, width w, from y0 up to y1, strength k */
+function spot(x,z,tx,tz,w,y0,y1,k){const c=THR(),nc=Math.max(2,Math.round(w/.8));for(let i=0;i<nc;i++){const o=(i/(nc-1)-.5)*w;for(let y=y0;y<=y1;y+=.9){const f=k*Math.pow(1-(y-y0)/(y1-y0+.01),1.3);if(f>.02)pt(3,x+tx*o,y,z+tz*o,2.3,scl(c,f))}}}
+function flushPts(eye,t){if(!PQ[0].length&&!PQ[1].length&&!PQ[3].length&&!EQ[0].length){PQ[2].length=0;return}
  gl.useProgram(pp);gl.uniformMatrix4fv(PU.VP,false,PVP);gl.uniform3fv(PU.eye,eye);gl.uniform1f(PU.fogD,PFD);gl.uniform1f(PU.uS,proj[5]*H*.5);gl.uniform1f(PU.uMax,PMAX);gl.uniform3fv(PU.fogC,FOG);gl.uniform1f(PU.t,Math.floor(t*12));
  gl.enable(gl.BLEND);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,PB);for(const k of['p','c','s'])gl.enableVertexAttribArray(pA[k]);
- for(const k of[0,2,1]){const a=PQ[k];if(!a.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.vertexAttribPointer(pA.p,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pA.c,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pA.s,1,gl.FLOAT,false,28,24);
-  if(k===1)gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PU.K,k);gl.drawArrays(gl.POINTS,0,a.length/7);DC++;a.length=0}
+ for(const k of[0,2,3,1]){const a=EQ[k].length?PQ[k].concat(EQ[k]):PQ[k].slice();PQ[k].length=0;if(!a.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.vertexAttribPointer(pA.p,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pA.c,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pA.s,1,gl.FLOAT,false,28,24);
+  if(k===1||k===3)gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PU.K,k);gl.drawArrays(gl.POINTS,0,a.length/7);DC++}
  for(const k of['p','c','s'])gl.disableVertexAttribArray(pA[k]);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr);bindCube();gl.vertexAttrib3f(aC,0,0,0);gl.vertexAttrib3f(aE,0,0,0)}
 function drawStatic(e,t,eye){const d=EN[e.k],sh=SHAPE[e.k]||[1,1,1,0],R=d.r*(e.k==='boss'?1.6:1);if(e.sd==null)e.sd=++SDN;
  const ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx;
  const wk=e.atk>0?1-e.atk/e.wind:0,hit=e.hit>0,cy=e.y+sh[3]*d.r,sq=1-wk*.25,thr=THR(),tint=[.72+.28*d.col[0],.72+.28*d.col[1],.72+.28*d.col[2]],n=NP[e.k]||20;
- for(let i=0;i<n;i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06)continue;
+ for(let i=0;i<n*(EK>=3?.6:1);i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06)continue;
   const a=u*6.283+t*(.6+q*1.4)*(i%2?1:-1),z=v*2-1,rr=Math.cbrt(.25+.75*w),ring=Math.sqrt(1-z*z)*rr,shed=i%4===0?(t*(.5+q)+u)%1:0,out=(1+shed*.7)*R*sq,j=d.r*.08;
   const lx=Math.cos(a)*ring*sh[0]*out+rnd(-j,j),lz=Math.sin(a)*ring*sh[1]*out+rnd(-j,j),ly=z*rr*sh[2]*out+rnd(-j,j);
   const g=Math.random(),sz=R*(.3+.28*w)*(1-shed*.6);
   const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.16+.6*g*g);
-  pt(0,e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,c)}
+  ept(0,e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,c)}
  const ne=TIER[e.k]||1,es=R*(.2+.03*(5-ne)),bl=((t*.37+e.sd*.61)%4)<.08?.15:1,ec=scl(thr,1+wk*.8),fr=sh[0]*R*.92*sq,up0=sh[2]*R*.25+(e.k==='warden'?R*.95:0);
  // 1 eye centred, 2 side by side, 3+ evenly spaced on a circle (first eye at the top)
  const rr=ne<3?es*.95:es*1.05/Math.sin(Math.PI/ne);
  for(let i=0;i<ne;i++){const ang=ne===1?0:ne===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/ne,o=ne===1?0:Math.cos(ang)*rr,up=up0-(ne<3?0:Math.sin(ang)*rr),ex=e.x+fx*fr+rx*o,ez=e.z+fz*fr+rz*o;
-  pt(2,ex,cy+up,ez,es*2.4,Z3);pt(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}}
+  ept(2,ex,cy+up,ez,es*2.4,Z3);ept(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}}
 function render(now){
  DC=0;gl.viewport(0,0,W,H);gl.clearColor(...FOG,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place',dm=S.mode==='demo';let eye;
@@ -697,21 +707,22 @@ function render(now){
   else if(k===1){box(x,y,z,1.6,4,1.8,ry,[.22,.24,.21]);for(let d=0;d<3;d++)box(x+Math.sin(ry)*.92,y+1.2-d*1.2,z+Math.cos(ry)*.92,1.2,.12,.05,ry,[.4,.4,.36])}
   else if(k===2){box(x,y,z,5,.5,5,ry,[.2,.2,.19]);box(x,y+.3,z,4.6,.1,.3,ry,Z3,[.25,.22,.08])}
   else{box(x,y,z,.5,6,.5,ry,[.24,.24,.24]);box(x,y+3.2,z,1.4,.3,.6,ry,Z3,scl([.9,.7,.35],.5+.3*Math.sin(t*3+i)))}}
- {const stat=q=>BATCH&&S.time-q.born>1.3&&!q.cor,sig=[...S.tiles.values()].filter(stat).length+'|'+S.walls.length+'|'+S.segs.length+'|'+S.rails.length+'|'+S.cans.length;if(sig!==S.bsig){S.bsig=sig;buildBatch(t,stat)}if(S.bN)drawBatch();
+ {const stat=q=>BATCH&&S.time-q.born>1.3,sig=[...S.tiles.values()].filter(stat).length+'c'+[...S.tiles.values()].filter(q=>q.cor).length+'|'+S.walls.length+'|'+S.segs.length+'|'+S.rails.length+'|'+S.cans.length;if(sig!==S.bsig){S.bsig=sig;buildBatch(t,stat)}if(S.bN)drawBatch();
   for(const[k,tl]of S.tiles){BM=stat(tl)?2:0;drawTile(k,tl,t)}for(const q of S.segs){BM=stat(q.tl)?2:0;drawSeg(q)}for(const w of S.walls){BM=w.tl.born!=null&&stat(w.tl)?2:0;drawWall(w)}for(const w of S.rails){BM=stat(w.tl)&&!(w.off>0)?2:0;drawRail(w)}BM=0}
  for(const fl of S.fields)for(let q=0;q<10;q++){const a=q/10*Math.PI*2+t;box(fl.x+Math.cos(a)*4.5,.15,fl.z+Math.sin(a)*4.5,.3,.1,.3,a,Z3,scl([.4,.8,1],Math.min(1,fl.t)*.6))}
  for(const c of S.cracks){const k=1-c.t/1.6;for(let q=0;q<5;q++){const a=q*1.257+c.x;box(c.x+Math.cos(a)*k*1.3,.02,c.z+Math.sin(a)*k*1.3,.12+k*.9,.03,.12,a,[.05,.04,.04],scl([.9,.35,.15],k*.5))}if(Math.random()<.3)S.fx.push({x:c.x+rnd(-1,1),y:.2,z:c.z+rnd(-1,1),vx:0,vy:rnd(1,2.5),vz:0,life:.6,c:[.4,.35,.3],s:.15,g:2})}
- for(const b of S.breaches){const s=b.s,k=.5+.5*Math.sin(t*14);box(s.x-s.nx*.5,.9,s.z-s.nz*.5,s.nx?1:CS,.15+.3*k,s.nx?CS:1,0,Z3,scl(THR(),.4+.6*k))}
+ for(const b of S.breaches){const s=b.s;spot(s.x-s.nx*.7,s.z-s.nz*.7,-s.nz,s.nx,CS-.6,-7,3.2,1.1+.4*Math.sin(t*5))}
  for(const c of S.cans){const lit=c.fuse!=null,fl=lit&&Math.sin(t*40)>0,body=fl?[1,.9,.6]:[.62,.1,.08],bl=Math.sin(t*5+c.x*3)>.3;// explosive barrel: octagonal drum, hazard band, blinking warning light
   for(const r of[0,.785])box(c.x,.6,c.z,.82,1.2,.82,r,body,lit?[.8,.3,.05]:Z3);for(const y of[.18,1.02])for(const r of[0,.785])box(c.x,y,c.z,.88,.06,.88,r,[.25,.08,.06]);
   for(const r of[0,.785])box(c.x,.68,c.z,.86,.2,.86,r,[.1,.1,.08],Z3);for(let i=0;i<8;i++){const a=i*.785+.39;box(c.x+Math.sin(a)*.47,.68,c.z+Math.cos(a)*.47,.18,.22,.05,a,[.1,.09,.02],[.95,.75,.08])}
   box(c.x,1.27,c.z,.14,.12,.14,0,Z3,lit||bl?[1,.1,.12]:[.15,.02,.02])}
- for(const e of S.en)if(e.climb===true&&e.y>-9){const r=EN[e.k].r;box(e.x+e.nx*(r+.1),.86,e.z+e.nz*(r+.1),1.8,.12,1.8,Math.atan2(e.nx,e.nz),Z3,scl(THR(),.5+.5*Math.sin(t*10)))}
+ for(const e of S.en)if(e.climb===true&&e.y>-9){const r=EN[e.k].r;spot(e.x,e.z,-e.nz,e.nx,r*2,e.y-1,2.6,.45+.9*Math.max(0,1+e.y/9))}
  if(ovm){const p=S.pl;box(p.x,1,p.z,.9,2,.9,0,Z3,[.36,.88,.9]);box(p.x-Math.sin(S.yaw)*.9,1.8,p.z-Math.cos(S.yaw)*.9,.4,.4,.4,0,Z3,[.36,.88,.9])}
  const BARS=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
  for(const o of S.orbs)box(o.x,o.y+Math.sin(t*4+o.x)*.1,o.z,o.c?.18:.22,o.c?.28:.22,o.c?.06:.22,t*3+o.z,Z3,o.c?[1,.82,.25]:[.3,.9,.95]);
+ const reb=(FRN++)%EK===0;if(reb)for(const q of EQ)q.length=0;// enemies redraw every EK frames (adaptive, see perfCtl)
  for(const e of S.en){const r=EN[e.k].r,ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx0=Math.sin(ry),fz0=Math.cos(ry),wk0=e.atk>0?1-e.atk/e.wind:0,off=e.atk>0?-wk0*.4:(e.lunge||0)>0?.7*e.lunge/.18:0,_x=e.x,_y=e.y,_z=e.z;e.x+=fx0*off;e.z+=fz0*off;e.y+=wk0*.3;
-  drawStatic(e,t,eye);
+  if(reb)drawStatic(e,t,eye);
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
@@ -777,12 +788,18 @@ let DBG=false,FPS=60,DBT=0;try{DBG=localStorage.getItem('dc_dbg')==='1'}catch(e)
 function setDbg(v){DBG=v;$('sDbg').checked=v;$('dbg').classList.toggle('hidden',!v);try{localStorage.setItem('dc_dbg',v?'1':'0')}catch(_){}}
 function debugHUD(dt){FPS+=(1/Math.max(.001,dt)-FPS)*.05;if(!DBG||!S||S.mode==='demo'||(DBT-=dt)>0)return;DBT=.25;
  const iv=(S.modS||1)*Math.max(.35,1.6-TT()*.006)*Math.max(.5,Math.min(1.3,8/(S.nEdges+4))),pm=S.calm?0:60/iv*(TT()>70?1.35:1),cl=S.en.filter(e=>e.climb).length,fl=S.en.filter(e=>EN[e.k].fly).length,bn=S.breaches.reduce((a,b)=>a+b.n,0);
- $('dbg').textContent=`FPS ${FPS.toFixed(0)}  draws ${DC}  batch ${S.bN||0} verts\nstatic ${S.en.length} (${cl} climbing, ${fl} flying)  cap 85\nspawn every ${iv.toFixed(2)}s · ~${pm.toFixed(0)}/min  ${S.calm?'CALM':'WAVE'} ${Math.max(0,S.wT||0).toFixed(0)}s\nbreaches ${S.breaches.length} (${bn} left) · next ${Math.max(0,S.brT).toFixed(1)}s\nburrow next ${Math.max(0,S.moleT==null?90:S.moleT).toFixed(0)}s · boss in ${Math.max(0,S.nextBoss-S.time).toFixed(0)}s\nedges ${S.nEdges.toFixed(1)} · plates ${S.tiles.size} · fx ${S.fx.length} · shots ${S.shots.length}`}
+ $('dbg').textContent=`FPS ${FPS.toFixed(0)}  enemy fps 1/${EK}  draws ${DC}  batch ${S.bN||0} verts\nstatic ${S.en.length} (${cl} climbing, ${fl} flying)  cap 85\nspawn every ${iv.toFixed(2)}s · ~${pm.toFixed(0)}/min  ${S.calm?'CALM':'WAVE'} ${Math.max(0,S.wT||0).toFixed(0)}s\nbreaches ${S.breaches.length} (${bn} left) · next ${Math.max(0,S.brT).toFixed(1)}s\nburrow next ${Math.max(0,S.moleT==null?90:S.moleT).toFixed(0)}s · boss in ${Math.max(0,S.nextBoss-S.time).toFixed(0)}s\nedges ${S.nEdges.toFixed(1)} · plates ${S.tiles.size} · fx ${S.fx.length} · shots ${S.shots.length}`}
 function noise(){const d=nid.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}nctx.putImageData(nid,0,0)}
 
 let last=performance.now(),fr=0;
-function loop(now){debugHUD((now-last)/1000);const dt=Math.min(.05,(now-last)/1000);last=now;
+/* Adaptive enemy framerate: if the game drops under ~57 fps (or a frame's JS work goes over 12 ms), enemies update and redraw every EK frames (1-4);
+   at EK>=3 their static is also sparser. It steps back down after 3 s of headroom. Enemies are meant to look like bad TV, so choppy is fine. */
+let EK=1,FRN=0,PFT=16.7,PWT=0,PCT=0,PHOLD=0;
+function perfCtl(rd,wt){if(rd>.25||!S||S.mode!=='play')return;PFT+=(rd*1000-PFT)*.05;PWT+=(wt-PWT)*.05;if((PCT+=rd)<.5)return;PCT=0;const fps=1000/PFT;
+ if((fps<57||PWT>12)&&EK<4){EK++;PHOLD=0}else if(fps>=58.5&&PWT<6&&EK>1){if((PHOLD+=.5)>=3){EK--;PHOLD=0}}else PHOLD=0}
+function loop(now){const rd=(now-last)/1000;debugHUD(rd);const dt=Math.min(.05,rd);last=now;const w0=performance.now();
  if(S&&gl){if(S.mode==='demo'){S.time+=dt;for(const e of S.en)e.ph+=dt;render(now)}else{update(dt);render(now);if(S.mode!=='over')hud()}}
+ perfCtl(rd,performance.now()-w0);
  if(fr%6===0)ambUpdate();if((fr++&1)===0)noise();$('noise').style.opacity=S?(.06+S.hurtT*.4+S.static*1.6):.12;requestAnimationFrame(loop)}
 let META={tapes:0,total:0,unl:{}};try{META=Object.assign(META,JSON.parse(localStorage.getItem('dc_meta')||'{}'))}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem('dc_meta',JSON.stringify(META))}catch(e){}};

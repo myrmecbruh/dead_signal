@@ -1,6 +1,12 @@
 let last=performance.now(),fr=0;
-function loop(now){debugHUD((now-last)/1000);const dt=Math.min(.05,(now-last)/1000);last=now;
+/* Adaptive enemy framerate: if the game drops under ~57 fps (or a frame's JS work goes over 12 ms), enemies update and redraw every EK frames (1-4);
+   at EK>=3 their static is also sparser. It steps back down after 3 s of headroom. Enemies are meant to look like bad TV, so choppy is fine. */
+let EK=1,FRN=0,PFT=16.7,PWT=0,PCT=0,PHOLD=0;
+function perfCtl(rd,wt){if(rd>.25||!S||S.mode!=='play')return;PFT+=(rd*1000-PFT)*.05;PWT+=(wt-PWT)*.05;if((PCT+=rd)<.5)return;PCT=0;const fps=1000/PFT;
+ if((fps<57||PWT>12)&&EK<4){EK++;PHOLD=0}else if(fps>=58.5&&PWT<6&&EK>1){if((PHOLD+=.5)>=3){EK--;PHOLD=0}}else PHOLD=0}
+function loop(now){const rd=(now-last)/1000;debugHUD(rd);const dt=Math.min(.05,rd);last=now;const w0=performance.now();
  if(S&&gl){if(S.mode==='demo'){S.time+=dt;for(const e of S.en)e.ph+=dt;render(now)}else{update(dt);render(now);if(S.mode!=='over')hud()}}
+ perfCtl(rd,performance.now()-w0);
  if(fr%6===0)ambUpdate();if((fr++&1)===0)noise();$('noise').style.opacity=S?(.06+S.hurtT*.4+S.static*1.6):.12;requestAnimationFrame(loop)}
 let META={tapes:0,total:0,unl:{}};try{META=Object.assign(META,JSON.parse(localStorage.getItem('dc_meta')||'{}'))}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem('dc_meta',JSON.stringify(META))}catch(e){}};

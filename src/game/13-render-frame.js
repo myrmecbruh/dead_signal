@@ -3,28 +3,31 @@ const TIER={mite:1,spit:2,split:2,mole:2,husk:3,warden:3,anchor:5,boss:5};let SD
 const SHAPE={mite:[1.15,.8,.55,0],split:[1,.95,.8,0],mole:[1.25,.75,.45,-.1],husk:[.85,1,1.4,.2],warden:[1,1.05,.9,0],spit:[.9,.9,.9,0],anchor:[1.35,1.1,.75,0],boss:[1,1,1,0]};// forward, side, up radii and centre lift, in units of r
 const NP={mite:40,split:50,mole:44,husk:70,warden:60,spit:48,anchor:140,boss:200},TVB=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
 const h1=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const PQ=[[],[],[]];
+const PQ=[[],[],[],[]],EQ=[[],[],[],[]];// PQ: this frame; EQ: enemy static, rebuilt every EK frames
 function pt(k,x,y,z,sz,c){PQ[k].push(x,y,z,c[0],c[1],c[2],sz)}
-function flushPts(eye,t){if(!PQ[0].length&&!PQ[1].length){PQ[2].length=0;return}
+function ept(k,x,y,z,sz,c){EQ[k].push(x,y,z,c[0],c[1],c[2],sz)}
+/* soft scanline spotlight rising from below an edge: centre x,z, tangent tx,tz, width w, from y0 up to y1, strength k */
+function spot(x,z,tx,tz,w,y0,y1,k){const c=THR(),nc=Math.max(2,Math.round(w/.8));for(let i=0;i<nc;i++){const o=(i/(nc-1)-.5)*w;for(let y=y0;y<=y1;y+=.9){const f=k*Math.pow(1-(y-y0)/(y1-y0+.01),1.3);if(f>.02)pt(3,x+tx*o,y,z+tz*o,2.3,scl(c,f))}}}
+function flushPts(eye,t){if(!PQ[0].length&&!PQ[1].length&&!PQ[3].length&&!EQ[0].length){PQ[2].length=0;return}
  gl.useProgram(pp);gl.uniformMatrix4fv(PU.VP,false,PVP);gl.uniform3fv(PU.eye,eye);gl.uniform1f(PU.fogD,PFD);gl.uniform1f(PU.uS,proj[5]*H*.5);gl.uniform1f(PU.uMax,PMAX);gl.uniform3fv(PU.fogC,FOG);gl.uniform1f(PU.t,Math.floor(t*12));
  gl.enable(gl.BLEND);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,PB);for(const k of['p','c','s'])gl.enableVertexAttribArray(pA[k]);
- for(const k of[0,2,1]){const a=PQ[k];if(!a.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.vertexAttribPointer(pA.p,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pA.c,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pA.s,1,gl.FLOAT,false,28,24);
-  if(k===1)gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PU.K,k);gl.drawArrays(gl.POINTS,0,a.length/7);DC++;a.length=0}
+ for(const k of[0,2,3,1]){const a=EQ[k].length?PQ[k].concat(EQ[k]):PQ[k].slice();PQ[k].length=0;if(!a.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.vertexAttribPointer(pA.p,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pA.c,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pA.s,1,gl.FLOAT,false,28,24);
+  if(k===1||k===3)gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PU.K,k);gl.drawArrays(gl.POINTS,0,a.length/7);DC++}
  for(const k of['p','c','s'])gl.disableVertexAttribArray(pA[k]);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr);bindCube();gl.vertexAttrib3f(aC,0,0,0);gl.vertexAttrib3f(aE,0,0,0)}
 function drawStatic(e,t,eye){const d=EN[e.k],sh=SHAPE[e.k]||[1,1,1,0],R=d.r*(e.k==='boss'?1.6:1);if(e.sd==null)e.sd=++SDN;
  const ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx;
  const wk=e.atk>0?1-e.atk/e.wind:0,hit=e.hit>0,cy=e.y+sh[3]*d.r,sq=1-wk*.25,thr=THR(),tint=[.72+.28*d.col[0],.72+.28*d.col[1],.72+.28*d.col[2]],n=NP[e.k]||20;
- for(let i=0;i<n;i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06)continue;
+ for(let i=0;i<n*(EK>=3?.6:1);i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06)continue;
   const a=u*6.283+t*(.6+q*1.4)*(i%2?1:-1),z=v*2-1,rr=Math.cbrt(.25+.75*w),ring=Math.sqrt(1-z*z)*rr,shed=i%4===0?(t*(.5+q)+u)%1:0,out=(1+shed*.7)*R*sq,j=d.r*.08;
   const lx=Math.cos(a)*ring*sh[0]*out+rnd(-j,j),lz=Math.sin(a)*ring*sh[1]*out+rnd(-j,j),ly=z*rr*sh[2]*out+rnd(-j,j);
   const g=Math.random(),sz=R*(.3+.28*w)*(1-shed*.6);
   const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.16+.6*g*g);
-  pt(0,e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,c)}
+  ept(0,e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,c)}
  const ne=TIER[e.k]||1,es=R*(.2+.03*(5-ne)),bl=((t*.37+e.sd*.61)%4)<.08?.15:1,ec=scl(thr,1+wk*.8),fr=sh[0]*R*.92*sq,up0=sh[2]*R*.25+(e.k==='warden'?R*.95:0);
  // 1 eye centred, 2 side by side, 3+ evenly spaced on a circle (first eye at the top)
  const rr=ne<3?es*.95:es*1.05/Math.sin(Math.PI/ne);
  for(let i=0;i<ne;i++){const ang=ne===1?0:ne===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/ne,o=ne===1?0:Math.cos(ang)*rr,up=up0-(ne<3?0:Math.sin(ang)*rr),ex=e.x+fx*fr+rx*o,ez=e.z+fz*fr+rz*o;
-  pt(2,ex,cy+up,ez,es*2.4,Z3);pt(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}}
+  ept(2,ex,cy+up,ez,es*2.4,Z3);ept(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}}
 function render(now){
  DC=0;gl.viewport(0,0,W,H);gl.clearColor(...FOG,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place',dm=S.mode==='demo';let eye;
@@ -40,21 +43,22 @@ function render(now){
   else if(k===1){box(x,y,z,1.6,4,1.8,ry,[.22,.24,.21]);for(let d=0;d<3;d++)box(x+Math.sin(ry)*.92,y+1.2-d*1.2,z+Math.cos(ry)*.92,1.2,.12,.05,ry,[.4,.4,.36])}
   else if(k===2){box(x,y,z,5,.5,5,ry,[.2,.2,.19]);box(x,y+.3,z,4.6,.1,.3,ry,Z3,[.25,.22,.08])}
   else{box(x,y,z,.5,6,.5,ry,[.24,.24,.24]);box(x,y+3.2,z,1.4,.3,.6,ry,Z3,scl([.9,.7,.35],.5+.3*Math.sin(t*3+i)))}}
- {const stat=q=>BATCH&&S.time-q.born>1.3&&!q.cor,sig=[...S.tiles.values()].filter(stat).length+'|'+S.walls.length+'|'+S.segs.length+'|'+S.rails.length+'|'+S.cans.length;if(sig!==S.bsig){S.bsig=sig;buildBatch(t,stat)}if(S.bN)drawBatch();
+ {const stat=q=>BATCH&&S.time-q.born>1.3,sig=[...S.tiles.values()].filter(stat).length+'c'+[...S.tiles.values()].filter(q=>q.cor).length+'|'+S.walls.length+'|'+S.segs.length+'|'+S.rails.length+'|'+S.cans.length;if(sig!==S.bsig){S.bsig=sig;buildBatch(t,stat)}if(S.bN)drawBatch();
   for(const[k,tl]of S.tiles){BM=stat(tl)?2:0;drawTile(k,tl,t)}for(const q of S.segs){BM=stat(q.tl)?2:0;drawSeg(q)}for(const w of S.walls){BM=w.tl.born!=null&&stat(w.tl)?2:0;drawWall(w)}for(const w of S.rails){BM=stat(w.tl)&&!(w.off>0)?2:0;drawRail(w)}BM=0}
  for(const fl of S.fields)for(let q=0;q<10;q++){const a=q/10*Math.PI*2+t;box(fl.x+Math.cos(a)*4.5,.15,fl.z+Math.sin(a)*4.5,.3,.1,.3,a,Z3,scl([.4,.8,1],Math.min(1,fl.t)*.6))}
  for(const c of S.cracks){const k=1-c.t/1.6;for(let q=0;q<5;q++){const a=q*1.257+c.x;box(c.x+Math.cos(a)*k*1.3,.02,c.z+Math.sin(a)*k*1.3,.12+k*.9,.03,.12,a,[.05,.04,.04],scl([.9,.35,.15],k*.5))}if(Math.random()<.3)S.fx.push({x:c.x+rnd(-1,1),y:.2,z:c.z+rnd(-1,1),vx:0,vy:rnd(1,2.5),vz:0,life:.6,c:[.4,.35,.3],s:.15,g:2})}
- for(const b of S.breaches){const s=b.s,k=.5+.5*Math.sin(t*14);box(s.x-s.nx*.5,.9,s.z-s.nz*.5,s.nx?1:CS,.15+.3*k,s.nx?CS:1,0,Z3,scl(THR(),.4+.6*k))}
+ for(const b of S.breaches){const s=b.s;spot(s.x-s.nx*.7,s.z-s.nz*.7,-s.nz,s.nx,CS-.6,-7,3.2,1.1+.4*Math.sin(t*5))}
  for(const c of S.cans){const lit=c.fuse!=null,fl=lit&&Math.sin(t*40)>0,body=fl?[1,.9,.6]:[.62,.1,.08],bl=Math.sin(t*5+c.x*3)>.3;// explosive barrel: octagonal drum, hazard band, blinking warning light
   for(const r of[0,.785])box(c.x,.6,c.z,.82,1.2,.82,r,body,lit?[.8,.3,.05]:Z3);for(const y of[.18,1.02])for(const r of[0,.785])box(c.x,y,c.z,.88,.06,.88,r,[.25,.08,.06]);
   for(const r of[0,.785])box(c.x,.68,c.z,.86,.2,.86,r,[.1,.1,.08],Z3);for(let i=0;i<8;i++){const a=i*.785+.39;box(c.x+Math.sin(a)*.47,.68,c.z+Math.cos(a)*.47,.18,.22,.05,a,[.1,.09,.02],[.95,.75,.08])}
   box(c.x,1.27,c.z,.14,.12,.14,0,Z3,lit||bl?[1,.1,.12]:[.15,.02,.02])}
- for(const e of S.en)if(e.climb===true&&e.y>-9){const r=EN[e.k].r;box(e.x+e.nx*(r+.1),.86,e.z+e.nz*(r+.1),1.8,.12,1.8,Math.atan2(e.nx,e.nz),Z3,scl(THR(),.5+.5*Math.sin(t*10)))}
+ for(const e of S.en)if(e.climb===true&&e.y>-9){const r=EN[e.k].r;spot(e.x,e.z,-e.nz,e.nx,r*2,e.y-1,2.6,.45+.9*Math.max(0,1+e.y/9))}
  if(ovm){const p=S.pl;box(p.x,1,p.z,.9,2,.9,0,Z3,[.36,.88,.9]);box(p.x-Math.sin(S.yaw)*.9,1.8,p.z-Math.cos(S.yaw)*.9,.4,.4,.4,0,Z3,[.36,.88,.9])}
  const BARS=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
  for(const o of S.orbs)box(o.x,o.y+Math.sin(t*4+o.x)*.1,o.z,o.c?.18:.22,o.c?.28:.22,o.c?.06:.22,t*3+o.z,Z3,o.c?[1,.82,.25]:[.3,.9,.95]);
+ const reb=(FRN++)%EK===0;if(reb)for(const q of EQ)q.length=0;// enemies redraw every EK frames (adaptive, see perfCtl)
  for(const e of S.en){const r=EN[e.k].r,ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx0=Math.sin(ry),fz0=Math.cos(ry),wk0=e.atk>0?1-e.atk/e.wind:0,off=e.atk>0?-wk0*.4:(e.lunge||0)>0?.7*e.lunge/.18:0,_x=e.x,_y=e.y,_z=e.z;e.x+=fx0*off;e.z+=fz0*off;e.y+=wk0*.3;
-  drawStatic(e,t,eye);
+  if(reb)drawStatic(e,t,eye);
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
