@@ -1,5 +1,5 @@
 const TOUCH=typeof window!=='undefined'&&('ontouchstart' in window||(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0));let JOY=[0,0],AJ=[0,0];
-function touchUI(){if(!TOUCH||!S)return;{const nm=WEAP[S.weapons[S.wi]].name.split(' ').pop().slice(0,7).toUpperCase();if($('bSwap').textContent!==nm)$('bSwap').textContent=nm}$('tc').classList.toggle('hidden',S.mode!=='play');$('pc').classList.toggle('hidden',S.mode!=='place')}
+function touchUI(){if(!TOUCH||!S)return;{const nm=WEAP[S.weapons[S.wi]].name.split(' ').pop().slice(0,7).toUpperCase();if($('bSwap').textContent!==nm)$('bSwap').textContent=nm;const gn='NADE '+S.gren;if($('bGren').textContent!==gn)$('bGren').textContent=gn;$('bGren').style.opacity=S.gren?1:.45}$('tc').classList.toggle('hidden',S.mode!=='play');$('pc').classList.toggle('hidden',S.mode!=='place')}
 /* Touch: left side = move stick, right side = drag to look (holding the drag fires when auto-fire is off).
    JUMP / DASH / weapon sit in a column on the right edge. A touch that starts on one of them only counts as a press
    if it does not slide: it fires on release, or after 0.12 s held still; if it slides more than 10 px it becomes a look-drag instead (even after a held press has fired). */
@@ -12,7 +12,7 @@ if(TOUCH&&document.body){document.body.classList.add('touch');const tc=$('tc');l
   b.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(!pend||t.identifier!==pend.id||pend.look)continue;if(Math.hypot(t.clientX-pend.x,t.clientY-pend.y)>10){pend.done=true;pend.look=true;if(lid===null){startLook(t);lx=pend.x;ly=pend.y}}}},{passive:false});
   b.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(pend&&t.identifier===pend.id){fire();pend=null}},{passive:false})};
  tap('bJump',()=>{K.Space=true;setTimeout(()=>K.Space=false,120)});tap('bDash',()=>{K.KeyE=true;setTimeout(()=>K.KeyE=false,100)});
- tap('bSwap',()=>{S.wi=(S.wi+1)%S.weapons.length;S.cool=Math.max(S.cool,.15)});hold('bPause',()=>{if(S.mode==='play')pause()});hold('bFS',()=>toggleFS());
+ tap('bSwap',()=>{S.wi=(S.wi+1)%S.weapons.length;S.cool=Math.max(S.cool,.15)});tap('bGren',()=>throwNade());hold('bPause',()=>{if(S.mode==='play')pause()});hold('bFS',()=>toggleFS());
  hold('bRot',()=>rot());hold('bBack',()=>back());hold('bPlace',()=>{if(S.mode==='place'&&S.sel&&performance.now()>(S.placeAt||0))place()});
  tc.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.clientX<innerWidth*.45&&jid===null){jid=t.identifier;const r=$('joy').getBoundingClientRect();jc=[r.left+r.width/2,r.top+r.height/2]}else if(lid===null)startLook(t)}},{passive:false});
  tc.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===jid){let dx=(t.clientX-jc[0])/60,dy=(t.clientY-jc[1])/60;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}JOY=[dx,dy];{const tv=$('joy').offsetWidth*.3;$('knob').style.transform=`translate(${dx*tv}px,${dy*tv}px)`}}

@@ -62,6 +62,7 @@ function render(now){
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
+ for(const n of S.nades){const bl=n.t<.4&&Math.sin(t*50)>0;box(n.x,n.y+.12,n.z,.16,.32,.16,t*6,[.45,.55,.6],bl?[.6,.9,1]:[.08,.25,.3]);box(n.x,n.y+.14,n.z,.07,.14,.07,t*6,Z3,scl([1,.55,.15],.6+.4*Math.sin(t*30)));box(n.x,n.y-.06,n.z,.18,.06,.18,t*6,[.2,.2,.2])}
  PFD=dm?.014:ovm?.004:.026;
  for(const p of S.fx)box(p.x,p.y,p.z,p.s,p.s,p.s,p.life*9,Z3,scl(p.c,Math.min(1,p.life*2)));
  flushPts(eye,t);

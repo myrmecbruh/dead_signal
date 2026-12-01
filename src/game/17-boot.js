@@ -15,8 +15,12 @@ $('sVol').oninput=e=>{VOL=+e.target.value;if(MG)MG.gain.value=VOL;try{localStora
 $('sPix').oninput=e=>{PIX=+e.target.value;try{localStorage.setItem('dc_pix',PIX)}catch(_){}resize()};
 $('copy').onclick=()=>{try{const pr=navigator.clipboard.writeText($('share').textContent);if(pr&&pr.then)pr.then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text to copy');else $('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text to copy'}};
 $('back').onclick=back;$('again').onclick=()=>start(S.char);$('reroll').onclick=()=>{if(S.coins<6)return;S.coins-=6;S.shopT.stock=stockFor(S.shopT);renderShop()};$('leave').onclick=closeShop;
-$('chg').onclick=()=>{$('over').classList.add('hidden');$('hud').style.display='none';$('title').classList.remove('hidden');demo()};
+$('chg').onclick=()=>{checkUpdate();$('over').classList.add('hidden');$('hud').style.display='none';$('title').classList.remove('hidden');demo()};
 $('chars').innerHTML=Object.entries(CHARS).map(([k,c])=>`<button class="pick" data-c="${k}"><small>${c.tag} · ${c.hp} signal</small><b>${c.name}</b><span>${c.desc}</span></button>`).join('');
 $('chars').querySelectorAll('.pick').forEach(b=>b.onclick=()=>start(b.dataset.c));
 try{const b=+localStorage.getItem('dc_best');if(b)$('best').textContent='Best hold: '+fmt(b)+'.'}catch(e){}
-resize();drawArch();drawMods();if(CRT&&document.body)document.body.classList.add('crt');if(gl)demo();requestAnimationFrame(loop);
+/* between runs (title, game over) look for a newer published version of this page and offer a reload */
+const myVer=()=>{const m=($('title').querySelector('.small')||{}).textContent;const v=m&&m.match(/v(\d+)/);return v?+v[1]:0};let updV=0;
+function checkUpdate(){try{if(typeof fetch!=='function'||!/^https?:/.test(location.protocol))return;fetch(location.href.split('#')[0].split('?')[0]+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/CHANNEL<\/h1><div class="small"[^>]*>v(\d+)/);if(m&&+m[1]>myVer()){updV=+m[1];showUpd()}}).catch(()=>{})}catch(e){}}
+function showUpd(){if(!updV)return;for(const id of['updT','updO']){const el=$(id);el.innerHTML=`v${updV} is out (you have v${myVer()}). <button>Update now</button>`;el.classList.remove('hidden');const b=el.querySelector('button');if(b)b.onclick=()=>location.reload()}}
+resize();drawArch();drawMods();checkUpdate();if(CRT&&document.body)document.body.classList.add('crt');if(gl)demo();requestAnimationFrame(loop);

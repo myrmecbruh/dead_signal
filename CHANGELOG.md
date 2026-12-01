@@ -2,6 +2,12 @@
 
 All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v57
+- Degausser: a lobbed vacuum-tube grenade (G, or NADE on touch). Bounces, bursts on contact with static or after 1.1 s: up to 140 damage within 6 units, knocks back non-boss static, sets off canisters, TV-colour burst and a picture wobble (skipped with reduced shake). Start with 2, hold up to 3, +1 every 30 s, +1 from Dead Drop crates.
+- HUD: TUNE bar at top centre, SIGNAL at bottom centre, boss bar under TUNE (touch layouts adjusted to match).
+- Level-up cards draw the whole plate in its colour; the feature cell has a white ring; entries stay red.
+- Between runs (title and game over) the page checks whether a newer version is published and offers "Update now".
+
 ## v56
 - Entry points: every plate has 1-3 marked entry edges (red rail section and red arrows on the floor; the starting plate has one per side; the van has none). Static only climbs up at open entry edges and out of chasms; placing a plate against an entry seals it. Level-up card mini-maps mark entries, and the placement view shows open entries in red and the ones the new plate would seal in teal. Weapon-rack "hot" edges are its entries. Spawn-rate scaling now counts open entries.
 - Floaters orbit at a shifting 6-12 range instead of hovering at 17, sometimes reverse direction, and juke sideways when your crosshair is on them (1.5 s cooldown).

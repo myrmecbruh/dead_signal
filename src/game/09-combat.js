@@ -23,6 +23,15 @@ function aimDir(){const f=fwd();if(!TOUCH||!S)return f;const eye=eyePos();let be
    Quick swings chain 0 slash -> 1 backhand -> 2 overhead chop (finisher); a fresh combo sometimes opens with 3 uppercut. */
 const SWING=[{a:[-1.15,1.0],b:[.35,-.15],wa:[-.8,.8],wy:[.25,-.15],f:140},{a:[.95,-1.1],b:[-.1,.3],wa:[.8,-.8],wy:[-.1,.25],f:160},
  {a:[-.2,.15],b:[1.25,-.75],wa:[-.15,.15],wy:[1.1,-.6],f:110},{a:[.55,-.45],b:[-.85,.95],wa:[.35,-.35],wy:[-.5,1.0],f:190}];
+/* Degausser: a lobbed vacuum-tube grenade. Bounces, then a degaussing pulse: heavy damage to static within 6, knockback, sets off canisters.
+   2 charges to start, max 3, +1 every 30 s and from Dead Drop crates. G on desktop, NADE button on touch. */
+function throwNade(){if(S.mode!=='play'||S.gren<1)return;S.gren--;const eye=eyePos(),f=aimDir();S.nades.push({x:eye[0]+f[0]*.6,y:eye[1]-.2,z:eye[2]+f[2]*.6,vx:f[0]*15+S.pl.vx*.4,vy:f[1]*15+4,vz:f[2]*15+S.pl.vz*.4,t:1.1});tone(500,.12,'triangle',.05,.6);hiss(.15,.05,3000)}
+function degauss(n){S.lt.push({x:n.x,y:Math.max(.5,n.y+1),z:n.z,r:22,c:[.8,.9,1],life:.7,max:.7});S.shake=Math.max(S.shake,.45);tone(90,.9,'sine',.12,.4);tone(55,1.2,'sawtooth',.06,.5);hiss(.5,.2,1200);
+ for(let i=0;i<70;i++){const a=Math.random()*6.283,v=rnd(4,12);S.fx.push({x:n.x,y:n.y+.4,z:n.z,vx:Math.cos(a)*v,vy:rnd(0,6),vz:Math.sin(a)*v,life:rnd(.3,.7),c:TVB[i%7],s:rnd(.12,.28),g:4})}
+ for(let i=0;i<32;i++){const a=i/32*6.283;S.fx.push({x:n.x,y:n.y+.3,z:n.z,vx:Math.cos(a)*16,vy:0,vz:Math.sin(a)*16,life:.35,c:[.85,.95,1],s:.25,g:0})}
+ for(const e of S.en){if(e.dead)continue;const dx=e.x-n.x,dz=e.z-n.z,d=Math.hypot(dx,e.y-n.y,dz);if(d>6+EN[e.k].r)continue;damage(e,(140-70*Math.min(1,d/6))*S.dmgMul);if(!isBoss(e)&&!e.climb){const h=Math.hypot(dx,dz)||1;e.x+=dx/h*3;e.z+=dz/h*3}}
+ for(const c of S.cans)if(c.fuse==null&&Math.hypot(c.x-n.x,c.z-n.z)<6)c.fuse=.15;
+ if(!LOWSHK&&document.body){document.body.classList.remove('dg');void document.body.offsetWidth;document.body.classList.add('dg');setTimeout(()=>document.body.classList.remove('dg'),650)}}
 function fire(w){const eye=eyePos(),f=aimDir(),r=norm(cross(f,[0,1,0])),u=cross(r,f),mult=S.dmgMul*(S.amp?S.ampM:1)*(S.pilotOn?1.25:1);
  if(w.melee){S.swK=S.time-(S.swT??-9)<.75?(S.swK===0||S.swK===3?1:S.swK===1?2:0):(Math.random()<.3?3:0);S.swT=S.time;S.swing=S.swD=S.swK===2?.3:.24;
   const SW=SWING[S.swK];hiss(.16,.12,600+S.swK*150);tone(SW.f*(.95+Math.random()*.1),.15,'triangle',.05,.5);const p=S.pl,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let n=0;
