@@ -1,9 +1,9 @@
-# Dead Channel
+# Dead Signal
 
 - Never edit `index.html` directly. Edit `src/` (see README "Layout"), then run `node tools/build.js`.
 - After a game-logic change: `node tools/sim.js index.html` (also `sim-meta.js`, `sim-long.js` for bigger changes).
 - Balance: `node tools/sim-bot.js index.html 16` plays real runs with a new-player bot and prints median survival per character (`V=1` adds per-run lines and a damage-source breakdown). Target median is about 5:00. `PACE` in `04-state.js` is the main dial.
 - Before committing: `node tools/build.js --check`.
-- Bump the version label (title screen `vNN` in `src/template.html`, share text in `10-levelup-place.js`) and CHANGELOG.md for player-visible changes. The in-game update notice compares the title label against the published page, so always bump it.
+- Bump the version label (title screen `vNN` in `src/template.html`, share text in `10-levelup-place.js`) and CHANGELOG.md for player-visible changes. The in-game update notice compares the title label against the published page, so always bump it (the build also writes a hidden legacy marker so pre-rename v57 pages still notice).
 - Live: https://myrmecbruh.github.io/dead_signal/ (GitHub Pages from main root) and the Claude artifact https://claude.ai/artifact/PfETD1sW3aZCKoQCRsAZ1Y.
 - Performance lever (owner's call): enemies are meant to look like degraded TV static, so it is always fine to make them look "worse" to save performance (fewer or larger flecks via `NP` in `13-render-frame.js`, lower-res, choppier, more dropout). Reach for this before cutting gameplay. Keep the eye count (= tier) readable.

@@ -1,6 +1,6 @@
 {
-  "name": "Dead Channel",
-  "short_name": "Dead Channel",
+  "name": "Dead Signal",
+  "short_name": "Dead Signal",
   "description": "Hold the last clear frequency against the static.",
   "start_url": "./",
   "scope": "./",

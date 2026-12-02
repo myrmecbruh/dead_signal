@@ -1,6 +1,9 @@
 # Changelog
 
-All versions of Dead Channel, newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
+All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
+
+## v58
+- Renamed to Dead Signal (title screen, browser tab, home-screen app, run summary). Saves, upgrades and settings carry over. The page keeps a hidden marker so v57 players still get the update notice.
 
 ## v57
 - Degausser: a lobbed vacuum-tube grenade (G, or NADE on touch). Bounces, bursts on contact with static or after 1.1 s: up to 140 damage within 6 units, knocks back non-boss static, sets off canisters, TV-colour burst and a picture wobble (skipped with reduced shake). Start with 2, hold up to 3, +1 every 30 s, +1 from Dead Drop crates.

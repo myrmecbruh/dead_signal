@@ -1,4 +1,6 @@
-# Dead Channel
+# Dead Signal
+
+(Called Dead Channel up to v57.)
 
 A first-person tile-building arena roguelike that runs in the browser. You start on one floating plate of floor, kill static that climbs up the edges, tune deeper to place new plates (3×3 cells with chasms and walls), and survive waves and bosses.
 
