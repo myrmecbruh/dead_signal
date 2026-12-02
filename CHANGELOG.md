@@ -2,6 +2,16 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v59
+- Run log: every finished run is saved on this device (last 60): version, date, character, run option, time, kills, tune, plates with ranks, weapons, every card and shop pick with its time, skills, bosses met and killed, cause of death, damage taken by source, scrap in and out, Degaussers thrown, spare lives used, lowest fps and highest quality step, screen size, and a 5-second timeline (static on screen, kills, tune, signal, fps, quality). Download or copy it from the title screen.
+- Run options are listed easiest to hardest: Clear night, Standard, Heavy static.
+- Entry edges are marked with one big stepped triangle pointing inward instead of three small arrows.
+- Build view labels every plate already laid with its name and rank, and the hint shows any combo the slot under the cursor would make.
+- Falling off the plates (torn rails, jump pads) now drops you back in from high above the last floor you stood on, through rushing TV snow, then a heavy landing (still costs 20 signal; brief invulnerability while you fall).
+- Degausser looks like a spinning tube of test-pattern colour bars; its blast ring and flash use the bars too.
+- Coil Lance charges itself whenever it is out; its four coils light up one after another, then it flashes and chimes when full. Auto-fire waits for full charge; a click fires early (15%+).
+- Performance: the adaptive system is now a 6-step quality ladder (enemy framerate, particle cap, lights, draw distance, then render resolution and death-burst size), shown in the F3 overlay and recorded in the run log.
+
 ## v58
 - Renamed to Dead Signal (title screen, browser tab, home-screen app, run summary). Saves, upgrades and settings carry over. The page keeps a hidden marker so v57 players still get the update notice.
 

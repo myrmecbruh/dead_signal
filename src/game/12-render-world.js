@@ -1,6 +1,6 @@
 /* ---------- render ---------- */
 let W=0,H=0,proj;
-function resize(){W=cv.width=Math.max(160,Math.floor(innerWidth/PIX));H=cv.height=Math.max(90,Math.floor(innerHeight/PIX));proj=persp(1.25,W/H,.05,220);const dc=$('dmgc');dc.width=W;dc.height=H}
+function resize(){const px=Math.min(4,PIX+Math.max(0,Q-3));W=cv.width=Math.max(160,Math.floor(innerWidth/px));H=cv.height=Math.max(90,Math.floor(innerHeight/px));proj=persp(1.25,W/H,.05,220);const dc=$('dmgc');dc.width=W;dc.height=H}
 addEventListener('resize',resize);
 const LB=new Float32Array(600);
 const PLC={van:[.7,.75,.6],organ:[.7,.45,.75],rack:[.9,.55,.25],pad:[.35,.8,.95],spike:[.8,.25,.2],sentry:[.2,.7,.75],beam:[.9,.25,.35],vend:[.9,.7,.25],tower:[.8,.85,1],cache:[.75,.5,.25],pulse:[.8,.75,.3],mend:[.3,.8,.4],amp:[.9,.5,.15],snare:[.6,.3,.9],core:[.5,.5,.45]};
@@ -11,7 +11,7 @@ function setLights(eye,on){if(!on){gl.uniform1f(U.NL,0);return}const p=S.pl,Ls=[
  if(S.boss&&!S.boss.dead)Ls.push([S.boss.x,S.boss.y,S.boss.z,18,[.7,.7,.75]]);
  Ls.sort((a,b)=>Math.hypot(a[0]-p.x,a[2]-p.z)-Math.hypot(b[0]-p.x,b[2]-p.z));
  const L=[[eye[0],eye[1]+.4,eye[2],17,[.5,.44,.34]]];if(S.flash>0)L.push([eye[0]+f[0]*1.5,eye[1],eye[2]+f[2]*1.5,15,scl(WEAP[S.weapons[S.wi]].col,1.3)]);
- for(const l of Ls){if(L.length>=8)break;L.push(l)}
+ for(const l of Ls){if(L.length>=(Q>=3?4:8))break;L.push(l)}
  L.forEach((l,i)=>{LPB.set([l[0],l[1],l[2],l[3]],i*4);LCB.set(l[4],i*3)});gl.uniform4fv(U.PL,LPB);gl.uniform3fv(U.PC,LCB);gl.uniform1f(U.NL,L.length)}
 function drawTile(k,tl,t){const[x,z]=k.split(',').map(Number),cx=tl.px,cz=tl.pz,d=TILES[tl.t],age=Math.min(1,(S.time-tl.born)/.6),dy=-7*(1-age)*(1-age),L=tl.L,pad=PADS.includes(tl.t),pk=(S.time-(tl.fire||-9))/.4;
   const pu=.6+.4*Math.sin(t*3+x+z),ac=scl(tl.cor?[.7,.08,.18]:d.ac,pu);
@@ -55,7 +55,7 @@ function drawSeg(sg){const age=Math.min(1,(S.time-sg.tl.born)/.6),dy=-7*(1-age)*
    else if(hh%4===1&&sg.ch){sb(ex+sg.nx*.2,.25+dy,ez+sg.nz*.2,.14,.5,.14,.3,[.4,.38,.42]);sb(ex+sg.nx*.2,.55+dy,ez+sg.nz*.2,.5,.08,.1,(hh%3)*.6,[.45,.43,.47])}
    else if(hh%4===2){sb(ex-sg.nx*.15,-.55+dy,ez-sg.nz*.15,sg.nx?.25:1.2,.3,sg.nx?1.2:.25,0,[.22,.21,.2])}}
   if(sg.ch)for(let q=0;q<6;q++){const o=(q-2.5)*(CS/6);sb(sg.x+sg.nx*.55+(sg.nx?0:o),.015+dy,sg.z+sg.nz*.55+(sg.nx?o:0),sg.nx?.5:CS/12,.03,sg.nx?CS/12:.5,sg.nx?0:0,q%2?[.08,.08,.08]:[.75,.6,.12])}sb(sg.x+sg.nx*.2,.02+dy,sg.z+sg.nz*.2,sg.nx?.12:CS-.2,.06,sg.nx?CS-.2:.12,0,Z3,scl(sg.tl.cor?[.7,.08,.18]:sg.ent?THR():TILES[sg.tl.t].ac,.5));
-  if(sg.ent)for(let q=-1;q<=1;q++){const o=q*1.5,bx=sg.x+sg.nx*.75+(sg.nx?0:o),bz=sg.z+sg.nz*.75+(sg.nx?o:0),a=Math.atan2(sg.nx,sg.nz);for(const sd of[-1,1])sb(bx+Math.cos(a)*sd*.22-sg.nx*.12,.03+dy,bz-Math.sin(a)*sd*.22-sg.nz*.12,.5,.03,.13,a+sd*.7,Z3,scl(THR(),.55))}}
+  if(sg.ent)for(let r=0;r<7;r++){const w=3.6*(1-r/7),d=.25+r*.28;sb(sg.x+sg.nx*d,.03+dy,sg.z+sg.nz*d,sg.nx?.26:w,.03,sg.nx?w:.26,0,Z3,scl(THR(),.5))}}// one big stepped triangle pointing inward
 function drawWall(w){if(w.prop||w.spire)return;const age=Math.min(1,(S.time-w.tl.born)/.6),dy=-7*(1-age)*(1-age),hh=w.h||WH;sb(w.cx,hh/2+dy,w.cz,w.sx,hh,w.sz,0,[.44,.41,.48]);{const L2=Math.max(w.sx,w.sz),n=Math.round(L2/1.3);for(let q=0;q<=n;q++){const o=(q/n-.5)*(L2-.2);sb(w.cx+(w.sx>w.sz?o:0),hh/2+dy,w.cz+(w.sx>w.sz?0:o),w.sx>w.sz?.12:w.sx+.08,hh+.02,w.sx>w.sz?w.sz+.08:.12,0,[.34,.32,.36])}sb(w.cx,.06+dy,w.cz,w.sx+.15,.12,w.sz+.15,0,[.28,.27,.3])}sb(w.cx,hh+.05+dy,w.cz,w.sx,.1,w.sz,0,Z3,scl(TILES[w.tl.t].ac,.8))}
 function drawRail(w){if(w.off>0){if(BM!==1)for(let q=0;q<3;q++)box(w.cx+rnd(-1,1)*(w.sx/2),.1,w.cz+rnd(-1,1)*(w.sz/2),.15,.1,.15,rnd(0,6),[.3,.2,.15],[.9,.4,.1]);return}const age=Math.min(1,(S.time-w.tl.born)/.6),dy=-7*(1-age)*(1-age),ac=w.ent?scl(THR(),.7):scl(TILES[w.tl.t].ac,.55);sb(w.cx,.8+dy,w.cz,w.sx,.09,w.sz,0,[.5,.48,.52],ac);
   const L=Math.max(w.sx,w.sz),n=Math.max(1,Math.round(L/2));for(let i=0;i<=n;i++){const o=(i/n-.5)*(L-.2);sb(w.cx+(w.sx>w.sz?o:0),.4+dy,w.cz+(w.sx>w.sz?0:o),.12,.8,.12,0,[.4,.38,.44])}}

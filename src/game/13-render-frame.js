@@ -37,7 +37,7 @@ function render(now){
   const cx=(x0+x1)/2*T,cz=(z0+z1)/2*T,k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,h=Math.max(24,ez/k,ex/(k*W/H));
   S.ov={cx,cz,h};eye=[cx,h,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx,0,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
  else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,PVP=VPM);gl.uniform1f(U.fogD,.026)}
- gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:.13);setLights(dm?[0,4,0]:eye,!ovm);
+ gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:Q>=3?60*60:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:.13);setLights(dm?[0,4,0]:eye,!ovm);
  for(let i=0;i<36;i++){const a=i*2.39996+t*.004,rr=78+(i*37%60),y=-26+(i*13%46)+Math.sin(t*.25+i)*2,x=Math.cos(a)*rr+S.pl.x*.3,z=Math.sin(a)*rr+S.pl.z*.3,ry=t*.05*(i%2?1:-1)+i,k=i%4;
   if(k===0){box(x,y,z,3,2.4,2.4,ry,[.2,.19,.18]);box(x+Math.sin(ry)*1.22,y+.1,z+Math.cos(ry)*1.22,2.3,1.7,.05,ry,Z3,scl([.35,.55,.6],.2+.3*Math.random()))}
   else if(k===1){box(x,y,z,1.6,4,1.8,ry,[.22,.24,.21]);for(let d=0;d<3;d++)box(x+Math.sin(ry)*.92,y+1.2-d*1.2,z+Math.cos(ry)*.92,1.2,.12,.05,ry,[.4,.4,.36])}
@@ -62,8 +62,10 @@ function render(now){
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
- for(const n of S.nades){const bl=n.t<.4&&Math.sin(t*50)>0;box(n.x,n.y+.12,n.z,.16,.32,.16,t*6,[.45,.55,.6],bl?[.6,.9,1]:[.08,.25,.3]);box(n.x,n.y+.14,n.z,.07,.14,.07,t*6,Z3,scl([1,.55,.15],.6+.4*Math.sin(t*30)));box(n.x,n.y-.06,n.z,.18,.06,.18,t*6,[.2,.2,.2])}
+ for(const n of S.nades){const bl=n.t<.4&&Math.sin(t*50)>0,ry=t*6,c=Math.cos(ry),s2=Math.sin(ry);// Degausser: a spinning tube of test-pattern colour bars, strobing before it goes off
+  for(let i=0;i<7;i++){const o=(i-3)*.046;box(n.x+c*o,n.y+.15,n.z-s2*o,.046,.3,.14,ry,Z3,scl(TVB[i],bl?1.4:.8))}box(n.x,n.y-.02,n.z,.36,.05,.17,ry,[.12,.12,.12]);box(n.x,n.y+.32,n.z,.36,.05,.17,ry,[.12,.12,.12])}
  PFD=dm?.014:ovm?.004:.026;
+ if(S.skyT>0&&!ovm){const k=Math.min(1,S.skyT);for(let i=0;i<300;i++){const u=h1(i*7.1),v=h1(i*3.3),w=h1(i*1.7);pt(0,eye[0]+(u-.5)*14,eye[1]-9+((w*18+t*(18+w*10))%18),eye[2]+(v-.5)*14,.16+.2*v,scl([.95,.95,1],.75*k+.35*Math.random()))}}// TV snow rushing past while you fall
  for(const p of S.fx)box(p.x,p.y,p.z,p.s,p.s,p.s,p.life*9,Z3,scl(p.c,Math.min(1,p.life*2)));
  flushPts(eye,t);
  if(S.mode==='place'&&S.cands){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);const ac=TILES[S.placing].ac;
@@ -75,7 +77,8 @@ function render(now){
    for(const[a,b]of L.wl){const[ax,az]=cellW(S.sel.x,S.sel.z,ri(...a)),[bx,bz]=cellW(S.sel.x,S.sel.z,ri(...b)),hz=a[1]===b[1];box((ax+bx)/2,WH/2,(az+bz)/2,hz?CS:WT,WH,hz?WT:CS,0,Z3,scl(gc,.7),.6)}
    for(const i of L.cn){const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,.6,wz,.9,1.2,.9,0,Z3,[1,.4,.1],.5)}
    for(let q=0;q<(S.rk||0);q++)box(S.sel.x*T-T/2+1.5+q*1.2,1.5,S.sel.z*T-T/2+1.5,.8,.8,.8,t,Z3,[1,.85,.3],.8);
-   const nm=TILES[S.placing].name;$('hint').firstChild.textContent=(S.selOk?'':'BLOCKED · ')+nm.toUpperCase()+(RANKED.includes(S.placing)?' +'+(S.rk||0):'')+(TOUCH?' · TAP A SLOT, THEN PLACE':' · CLICK TO PLACE · R ROTATES · RED = STATIC ENTRY · TEAL = SEALED BY THIS PLATE')}
+   const nm=TILES[S.placing].name;const cmb=[];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=S.tiles.get(key(S.sel.x+dx,S.sel.z+dz));if(nb)for(const[a,b,txt]of COMBOS)if((S.placing===a&&nb.t===b)||(S.placing===b&&nb.t===a)){const n=txt.split(':')[0];if(!cmb.includes(n))cmb.push(n)}}
+   $('hint').firstChild.textContent=(S.selOk?'':'BLOCKED · ')+nm.toUpperCase()+(RANKED.includes(S.placing)?' +'+(S.rk||0):'')+(cmb.length?' · COMBO: '+cmb.join(', ').toUpperCase():'')+(TOUCH?' · TAP A SLOT, THEN PLACE':' · CLICK TO PLACE · R ROTATES · RED = STATIC ENTRY · TEAL = SEALED BY THIS PLATE')}
   gl.depthMask(true);gl.disable(gl.BLEND)}
  if(S.lines.length){let n=0;for(const l of S.lines){if(n>=588)break;LB.set(l.a,n);LB.set(l.b,n+3);n+=6}
   gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.bufferData(gl.ARRAY_BUFFER,LB.subarray(0,n),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);
@@ -96,7 +99,7 @@ function render(now){
   box(px,py-.05,pz,.1,.16,.12,0,[.3,.28,.3])}
  else if(wk==='pistol'){box(bx,by,bz,.13,.15,.42,0,[.55,.52,.5]);box(bx,by-.13,bz+.13,.1,.2,.12,0,[.3,.28,.3]);box(bx+.04,by+.13,bz+.05,.02,.14,.02,0,Z3,scl(wc,.6))}
  else if(wk==='scatter'){box(bx,by,bz,.22,.16,.5,0,[.45,.38,.4]);box(bx,by+.02,bz-.3,.24,.1,.12,0,[.25,.2,.22],scl(wc,.3));box(bx,by-.14,bz+.12,.1,.2,.12,0,[.3,.28,.3])}
- else if(wk==='lance'){const cg=S.chg||0;box(bx,by,bz-.1,.14,.15,.85,0,[.32,.3,.38]);for(let i=0;i<4;i++)box(bx,by,bz-.15-i*.16,.2,.2,.05,t*(2+cg*20),Z3,scl(wc,.2+.8*cg));box(bx,by-.14,bz+.15,.1,.2,.12,0,[.3,.28,.3])}
+ else if(wk==='lance'){const cg=S.chg||0,fl=(S.chgF||0)>0;box(bx,by,bz-.1,.14,.15,.85,0,[.32,.3,.38]);for(let i=0;i<4;i++){const f=Math.max(0,Math.min(1,cg*4-i)),em=fl?scl([1,1,1],.8+.2*Math.sin(t*40)):cg>=1?scl(wc,1.1+.3*Math.sin(t*12)):scl(wc,.1+.75*f*f);box(bx,by,bz-.15-i*.16,.2,.2,.05,t*(2+f*14),Z3,em);box(bx+.02,by+.115,bz-.12-i*.16,.07,.05,.09,0,f>0||fl?[.2,.2,.2]:[.08,.08,.1],em)}/* coils plus a row of top lights you can actually see from behind */box(bx,by-.14,bz+.15,.1,.2,.12,0,[.3,.28,.3])}
  else{box(bx,by,bz-.05,.12,.13,.7,0,[.4,.45,.48]);for(let i=0;i<3;i++)box(bx,by,bz-.1-i*.14,.15,.15,.04,0,Z3,scl(wc,.5+.4*Math.sin(t*10+i)));box(bx,by-.14,bz+.15,.1,.2,.12,0,[.3,.28,.3])}
  if(S.flash>0)box(bx,by+.02,bz-.42,.16,.16,.05,t*20,Z3,wc);
 }

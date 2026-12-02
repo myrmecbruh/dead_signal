@@ -5,7 +5,7 @@
 // and picks level-up cards at random. Treat the numbers as relative, not as a human's survival time.
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');const N=+(process.argv[3]||6),SK=+(process.argv[4]||1);
 let js=html.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g,'');
-const DMG={};globalThis.__D=DMG;for(const[f,t]of[["if(inR){hurt(d.dmg,","if(inR){__TG='bite:'+e.k;hurt(d.dmg,"],["s.life=0;hurt(s.dm||10,","s.life=0;__TG=s.b?'boss shot':'spit shot';hurt(s.dm||10,"],["S.spkCd=.8;hurt(10)","S.spkCd=.8;__TG='spike plate';hurt(10)"],["hurt(20,1)","__TG='fall';hurt(20,1)"],["<5)hurt(20,","<5){__TG='canister';hurt(20,0,c.x,c.z)}else if(0)hurt(20,"],["function hurt(n,fall,sx,sz){","function hurt(n,fall,sx,sz){const tag=globalThis.__TG;globalThis.__TG=null;if(S.inv<=0||fall)DMG[tag||'other']=(DMG[tag||'other']||0)+n;"],["S.shots.push({x:e.x,y:e.y,z:e.z,vx:Math.cos(a)*11","S.shots.push({b:1,x:e.x,y:e.y,z:e.z,vx:Math.cos(a)*11"],["S.shots.push({x:e.x,y:e.y,z:e.z,vx:v[0]*18","S.shots.push({b:1,x:e.x,y:e.y,z:e.z,vx:v[0]*18"]]){if(!js.includes(f))console.log('MISSING',f);js=js.split(f).join(t)}
+const DMG={};// damage by source comes from the game's own S.dmgBy
 js=js.replace(/\}\s*$/,'globalThis.__T={get S(){return S},get K(){return K},EN,start,update,choose,place,floorAt};}');
 const noop=()=>{};const P=()=>new Proxy(function(){},{get:(t,k)=>typeof k==='string'&&/^[A-Z_0-9]+$/.test(k)?1:k==='createImageData'?(()=>({data:new Uint8ClampedArray(160*90*4)})):(k==='getAttribLocation'?()=>0:P()),apply:()=>P()});
 const els={};function el(id){return els[id]||(els[id]={id,style:{},classList:{_s:new Set(),add(c){this._s.add(c)},remove(c){this._s.delete(c)},toggle(c,v){v?this._s.add(c):this._s.delete(c)},contains(c){return this._s.has(c)}},textContent:'',innerHTML:'',disabled:false,checked:false,firstChild:{textContent:''},querySelectorAll:()=>[],querySelector:()=>({focus:noop,textContent:''}),getContext:()=>P(),requestPointerLock:()=>Promise.resolve(),addEventListener:noop,insertAdjacentHTML:noop,getBoundingClientRect:()=>({left:0,top:0,width:150,height:150}),offsetWidth:150})}
@@ -40,7 +40,7 @@ for(const ch of ['lineman','tinker','bruiser']){res[ch]=[];
    if(f%90===0&&S.weapons.length>1&&!melee&&Math.random()<.1)S.wi=(S.wi+1)%S.weapons.length;
    try{T.update(DT)}catch(e){console.log('ERR',e.stack.split('\n').slice(0,3).join(' | '));process.exit(1)}
   }
-  res[ch].push(S.time);if(process.env.V)console.log(ch,'t',S.time.toFixed(0),'kills',S.kills,'lvl',S.lvl,'plates',S.tiles.size,'static',S.en.length,'weapons',S.weapons.join('/'),'boss',S.boss&&!S.boss.dead?(S.boss.k+' hp '+(S.boss.hp/S.boss.max*100|0)+'%'):'-','hp',S.pl.max,'floaters',S.en.filter(e=>e.k==='spit').length);
+  res[ch].push(S.time);for(const[k,v]of Object.entries(S.dmgBy||{}))DMG[k]=(DMG[k]||0)+v;if(process.env.V)console.log(ch,'t',S.time.toFixed(0),'kills',S.kills,'lvl',S.lvl,'plates',S.tiles.size,'static',S.en.length,'weapons',S.weapons.join('/'),'boss',S.boss&&!S.boss.dead?(S.boss.k+' hp '+(S.boss.hp/S.boss.max*100|0)+'%'):'-','hp',S.pl.max,'floaters',S.en.filter(e=>e.k==='spit').length);
  }}
 function rot(L){const rc=i=>[i/3|0,i%3],ri=(r,c)=>r*3+c,r1=([r,c])=>[c,2-r];const g=Array(9);for(let i=0;i<9;i++)g[ri(...r1(rc(i)))]=L.g[i];return{g,wl:L.wl.map(([a,b])=>[r1(a),r1(b)]),pc:ri(...r1(rc(L.pc))),cn:L.cn.map(i=>ri(...r1(rc(i))))}}
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};let all=[];

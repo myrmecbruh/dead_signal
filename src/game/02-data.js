@@ -43,7 +43,7 @@ const EN={
 const PERKS={
  pistol:{name:'Tuner',tag:'New weapon',desc:'Precise ranged sidearm. Reaches what climbs and flies.',ok:()=>!S.weapons.includes('pistol'),go:()=>{S.weapons.push('pistol');S.wi=S.weapons.length-1}},
  scatter:{name:'Scatterband',tag:'New weapon',desc:'Nine-pellet close-range blast.',ok:()=>!S.weapons.includes('scatter'),go:()=>{S.weapons.push('scatter');S.wi=S.weapons.length-1}},
- lance:{name:'Coil Lance',tag:'New weapon',desc:'Hold to charge, release to fire a beam through every static in line.',ok:()=>!S.weapons.includes('lance'),go:()=>{S.weapons.push('lance');S.wi=S.weapons.length-1}},
+ lance:{name:'Coil Lance',tag:'New weapon',desc:'Charges itself, lighting its coils one by one; fires a beam through every static in line. Click to fire early.',ok:()=>!S.weapons.includes('lance'),go:()=>{S.weapons.push('lance');S.wi=S.weapons.length-1}},
  rifle:{name:'Carrier',tag:'New weapon',desc:'Hold to fire a steady stream.',ok:()=>!S.weapons.includes('rifle'),go:()=>{S.weapons.push('rifle');S.wi=S.weapons.length-1}},
  overclock:{name:'Overclock',tag:'Rig',desc:'+15% fire rate on every weapon.',ok:()=>1,go:()=>S.rateMul*=1.15},
  hot:{name:'Hot Signal',tag:'Rig',desc:'+15% damage, mast shots included.',ok:()=>1,go:()=>S.dmgMul*=1.15},

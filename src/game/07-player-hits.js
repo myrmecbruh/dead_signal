@@ -1,6 +1,6 @@
 /* ---------- gameplay ---------- */
-function hurt(n,fall,sx,sz){if(sx!=null&&n&&!(S.inv>0&&!fall))(S.dmgI||(S.dmgI=[])).push({x:sx,z:sz,n,t:.9,max:.9});if(S.inv>0&&!fall)return;const p=S.pl;p.hp-=n;if(n){try{if(TOUCH&&navigator.vibrate)navigator.vibrate(35)}catch(e){}S.hurtT=.4;S.shake=.22;tone(110,.25,'sawtooth',.09,.4);hiss(.2,.12,600)}
- if(p.hp<=0){if(S.revives>0){S.revives--;p.hp=p.max*.5;S.inv=2;for(const e of S.en){const d=Math.hypot(e.x-p.x,e.z-p.z)||1;if(d<8){damage(e,60);if(!e.climb&&!isBoss(e)){e.x+=(e.x-p.x)/d*3;e.z+=(e.z-p.z)/d*3}}}
+function hurt(n,fall,sx,sz,tag){if(sx!=null&&n&&!(S.inv>0&&!fall))(S.dmgI||(S.dmgI=[])).push({x:sx,z:sz,n,t:.9,max:.9});if(tag&&!(S.inv>0&&!fall)){if(n)S.dmgBy[tag]=(S.dmgBy[tag]||0)+n;S.lastHit=tag}if(S.inv>0&&!fall)return;const p=S.pl;p.hp-=n;if(n){try{if(TOUCH&&navigator.vibrate)navigator.vibrate(35)}catch(e){}S.hurtT=.4;S.shake=.22;tone(110,.25,'sawtooth',.09,.4);hiss(.2,.12,600)}
+ if(p.hp<=0){if(S.revives>0){S.revives--;S.revUsed++;p.hp=p.max*.5;S.inv=2;for(const e of S.en){const d=Math.hypot(e.x-p.x,e.z-p.z)||1;if(d<8){damage(e,60);if(!e.climb&&!isBoss(e)){e.x+=(e.x-p.x)/d*3;e.z+=(e.z-p.z)/d*3}}}
   burst(p.x,1,p.z,[.4,.95,1],60,12);S.slow=1;S.shake=.5;$('warn').textContent='SPARE LIFE USED';S.warnT=2.2;$('cut').classList.remove('go');void $('cut').offsetWidth;$('cut').classList.add('go');for(let i=0;i<24;i++){const a=i/24*Math.PI*2;S.fx.push({x:p.x+Math.cos(a)*1.5,y:.4,z:p.z+Math.sin(a)*1.5,vx:Math.cos(a)*14,vy:.5,vz:Math.sin(a)*14,life:.5,c:[.4,.95,1],s:.3,g:0})}toast('Spare life used · knocked back the static');tone(300,.8,'sine',.08,3);tone(150,1,'triangle',.07,2)}else over()}}
 function toast(m){$('toast').textContent=m;S.toastT=3}
 let AUTOAIM=true;try{AUTOAIM=localStorage.getItem('dc_aa')!=='0'}catch(e){}
@@ -15,4 +15,4 @@ function pdmg(e,n){let m=n;if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fx=Mat
   if(b){damage(b,m*.5);S.lines.push({a:[e.x,e.y,e.z],b:[b.x,b.y,b.z],c:[.6,.8,1],life:.1,max:.1})}}}
 function explode(c){const i=S.cans.indexOf(c);if(i<0)return;S.cans.splice(i,1);buildWalls();S.lt.push({x:c.x,y:1.2,z:c.z,r:16,c:[1,.6,.2],life:.5,max:.5});burst(c.x,.8,c.z,[1,.55,.15],40,10);burst(c.x,.8,c.z,[1,.9,.6],15,5);hiss(.6,.3,400);tone(60,.5,'sawtooth',.1,.3);S.shake=Math.max(S.shake,.3);
  for(const e of S.en)if(!e.dead&&Math.hypot(e.x-c.x,e.y-.6,e.z-c.z)<6)damage(e,90*S.dmgMul);
- if(Math.hypot(S.pl.x-c.x,S.pl.z-c.z)<5)hurt(20,0,c.x,c.z);for(const o of S.cans)if(o.fuse==null&&Math.hypot(o.x-c.x,o.z-c.z)<6)o.fuse=.15}
+ if(Math.hypot(S.pl.x-c.x,S.pl.z-c.z)<5)hurt(20,0,c.x,c.z,'canister');for(const o of S.cans)if(o.fuse==null&&Math.hypot(o.x-c.x,o.z-c.z)<6)o.fuse=.15}
