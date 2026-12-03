@@ -1,25 +1,27 @@
 /* ---------- content ---------- */
 const T=16,FOG=[.03,.04,.05];const COARSE=typeof window!=='undefined'&&('ontouchstart' in window);let PIX=2;try{PIX=+localStorage.getItem('dc_pix')||PIX}catch(e){}
 const LPB=new Float32Array(32),LCB=new Float32Array(24);
+/* Plate colours by role: Ground neutral · Loot gold · Turret orange · Support green · Control purple/magenta · Mobility blue.
+   Threat red is reserved for danger and teal for the interface, shards and the player, so no plate uses them. */
 const TILES={
- core:{name:'Origin',col:[.78,.75,.7],ac:[.5,.47,.42]},
- plain:{name:'Bare Plate',tag:'Floor',desc:'Plain floor. More room to run and dodge.',col:[.6,.6,.64],ac:[.35,.35,.4]},
- sentry:{name:'Relay Mast',tag:'Floor · auto-turret',desc:'A mast that fires at static within range.',col:[.4,.58,.7],ac:[.25,.85,.9]},
- mend:{name:'Warm Tone',tag:'Floor · healing',desc:'Restores signal while you stand on it.',col:[.48,.7,.5],ac:[.3,.95,.45]},
- amp:{name:'Gain Plate',tag:'Floor · power',desc:'+60% damage while you stand on it.',col:[.8,.58,.35],ac:[1,.55,.15]},
- pulse:{name:'Shock Plate',tag:'Floor · shockwave',desc:'Every 3s, blasts all static hovering near it.',col:[.75,.72,.45],ac:[1,.95,.35]},
- snare:{name:'Hum Field',tag:'Floor · slow',desc:'Static crossing it moves at half speed.',col:[.58,.45,.72],ac:[.7,.35,1]},
- beam:{name:'Arc Lamp',tag:'Floor · beam turret',desc:'Locks a burning beam onto the nearest static.',col:[.7,.45,.5],ac:[1,.35,.5]},
- vend:{name:'Swap Booth',tag:'Floor · shop',desc:'Spend scrap on weapons and rig parts. Opens when you walk up to it.',col:[.55,.6,.5],ac:[.95,.85,.3]},
- cache:{name:'Dead Drop',tag:'Floor · loot',desc:'A sealed crate of scrap, shards and a patch. Walk into it.',col:[.6,.55,.5],ac:[.9,.7,.4]},
- cover:{name:'Barricade Yard',tag:'Floor · cover',desc:'Low barricades to fight from behind.',col:[.55,.52,.58],ac:[.6,.6,.7]},
- bridge:{name:'Gantry',tag:'Floor · narrow',desc:'A narrow catwalk: a chokepoint for both sides. R rotates it.',col:[.5,.5,.56],ac:[.45,.7,.9]},
- rack:{name:'Weapon Rack',tag:'Floor · weapon · risky',desc:'Grab a new weapon from the rack, but its edges draw bigger breaches.',col:[.55,.5,.45],ac:[1,.6,.3]},
- spike:{name:'Spike Bed',tag:'Floor · hazard',desc:'Spikes punch up every few seconds. Shreds crawlers, and stings you too.',col:[.5,.45,.45],ac:[.9,.3,.25]},
- pad:{name:'Jump Pad',tag:'Floor · mobility',desc:'Step on the pad to launch high over walls and crowds.',col:[.45,.55,.6],ac:[.4,.9,1]},
- van:{name:'Wrecked Van',tag:'Landmark · rare · shelter',desc:'An overturned outside-broadcast van. Nothing climbs this plate\'s edges.',col:[.5,.52,.5],ac:[.85,.85,.6]},
- organ:{name:'Signal Organ',tag:'Landmark · rare',desc:'Pipes that play a chord every 6s, wounding all nearby static and mending you.',col:[.6,.5,.45],ac:[.9,.6,.9]},
- tower:{name:'Relay Spire',tag:'Landmark · rare',desc:'A huge transmitter whose beam hits hard. +20 max signal.',col:[.7,.68,.74],ac:[1,1,1]}};
+ core:{name:'Origin',col:[.78,.75,.7],ac:[.62,.58,.52]},
+ plain:{name:'Bare Plate',tag:'Ground',desc:'Plain floor. More room to run and dodge.',col:[.6,.6,.64],ac:[.45,.45,.5]},
+ sentry:{name:'Relay Mast',tag:'Turret · auto-fire',desc:'A mast that fires at static within range.',col:[.68,.46,.3],ac:[1,.55,.12]},
+ mend:{name:'Warm Tone',tag:'Support · healing',desc:'Restores signal while you stand on it.',col:[.42,.64,.45],ac:[.28,.95,.45]},
+ amp:{name:'Gain Plate',tag:'Support · damage',desc:'+60% damage while you stand on it.',col:[.56,.64,.36],ac:[.75,1,.22]},
+ pulse:{name:'Shock Plate',tag:'Control · shockwave',desc:'Every 3s, blasts all static hovering near it.',col:[.62,.46,.68],ac:[.92,.48,1]},
+ snare:{name:'Hum Field',tag:'Control · slow',desc:'Static crossing it moves at half speed.',col:[.52,.42,.68],ac:[.66,.36,1]},
+ beam:{name:'Arc Lamp',tag:'Turret · beam',desc:'Locks a burning beam onto the nearest static.',col:[.68,.4,.3],ac:[1,.36,.14]},
+ vend:{name:'Swap Booth',tag:'Loot · shop',desc:'Spend scrap on weapons and rig parts. Opens when you walk up to it.',col:[.64,.56,.3],ac:[1,.82,.2]},
+ cache:{name:'Dead Drop',tag:'Loot · crate',desc:'A sealed crate of scrap, shards and a patch. Walk into it.',col:[.6,.5,.28],ac:[.92,.64,.12]},
+ cover:{name:'Barricade Yard',tag:'Ground · cover',desc:'Low barricades to fight from behind.',col:[.56,.56,.6],ac:[.68,.68,.74]},
+ bridge:{name:'Gantry',tag:'Mobility · narrow',desc:'A narrow catwalk: a chokepoint for both sides. R rotates it.',col:[.5,.55,.68],ac:[.58,.74,1]},
+ rack:{name:'Weapon Rack',tag:'Loot · weapon · risky',desc:'Grab a new weapon from the rack, but its edges draw bigger breaches.',col:[.64,.6,.4],ac:[1,.93,.5]},
+ spike:{name:'Spike Bed',tag:'Control · hazard',desc:'Spikes punch up every few seconds. Shreds crawlers, and stings you too.',col:[.62,.42,.55],ac:[1,.3,.72]},
+ pad:{name:'Jump Pad',tag:'Mobility · launch',desc:'Step on the pad to launch high over walls and crowds.',col:[.42,.5,.68],ac:[.3,.58,1]},
+ van:{name:'Wrecked Van',tag:'Ground · landmark · rare · shelter',desc:'An overturned outside-broadcast van. Nothing climbs this plate\'s edges.',col:[.6,.6,.56],ac:[.92,.9,.82]},
+ organ:{name:'Signal Organ',tag:'Support · landmark · rare',desc:'Pipes that play a chord every 6s, wounding all nearby static and mending you.',col:[.5,.64,.56],ac:[.55,1,.8]},
+ tower:{name:'Relay Spire',tag:'Turret · landmark · rare',desc:'A huge transmitter whose beam hits hard. +20 max signal.',col:[.72,.62,.52],ac:[1,.76,.5]}};
 const POOL=['plain','sentry','mend','amp','snare','pulse','beam','vend','cache','cover','rack','spike','pad'],RANKED=['sentry','mend','amp','snare','pulse','beam','vend','cache'];
 const CHARS={
  lineman:{name:'Lineman',tag:'Gunfighter',desc:'Starts with the Breaker and Tuner. Grows into faster, critical shots and a spare life.',hp:100,w:['blade','pistol'],sk:{3:['+15% fire rate',()=>S.rateMul*=1.15],5:['Spare life: revive once at half signal',()=>S.revives++],7:['10% chance to crit for double damage',()=>S.crit+=.1],10:['Crits now deal triple damage',()=>S.critX=3]}},

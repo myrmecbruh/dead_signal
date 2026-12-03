@@ -3,7 +3,7 @@ let W=0,H=0,proj;
 function resize(){const px=Math.min(4,PIX+Math.max(0,Q-3));W=cv.width=Math.max(160,Math.floor(innerWidth/px));H=cv.height=Math.max(90,Math.floor(innerHeight/px));proj=persp(1.25,W/H,.05,220);const dc=$('dmgc');dc.width=W;dc.height=H}
 addEventListener('resize',resize);
 const LB=new Float32Array(600);
-const PLC={van:[.7,.75,.6],organ:[.7,.45,.75],rack:[.9,.55,.25],pad:[.35,.8,.95],spike:[.8,.25,.2],sentry:[.2,.7,.75],beam:[.9,.25,.35],vend:[.9,.7,.25],tower:[.8,.85,1],cache:[.75,.5,.25],pulse:[.8,.75,.3],mend:[.3,.8,.4],amp:[.9,.5,.15],snare:[.6,.3,.9],core:[.5,.5,.45]};
+const PLC=Object.fromEntries(['van','organ','rack','pad','spike','sentry','beam','vend','tower','cache','pulse','mend','amp','snare','core'].map(k=>[k,scl(TILES[k].ac,k==='core'?.8:.9)]));// plate lights follow the plate's accent colour
 function setLights(eye,on){if(!on){gl.uniform1f(U.NL,0);return}const p=S.pl,Ls=[],f=fwd();
  for(const l of S.lt)Ls.push([l.x,l.y,l.z,l.r,scl(l.c,Math.max(0,l.life/l.max))]);
  for(const tl of S.tiles.values()){const a=PLC[tl.t];if(a&&!tl.cor&&!(tl.t==='cache'&&tl.open))Ls.push([tl.px,2.2,tl.pz,tl.t==='tower'?24:PADS.includes(tl.t)?13:11,scl(a,.9)])}
@@ -15,7 +15,7 @@ function setLights(eye,on){if(!on){gl.uniform1f(U.NL,0);return}const p=S.pl,Ls=[
  L.forEach((l,i)=>{LPB.set([l[0],l[1],l[2],l[3]],i*4);LCB.set(l[4],i*3)});gl.uniform4fv(U.PL,LPB);gl.uniform3fv(U.PC,LCB);gl.uniform1f(U.NL,L.length)}
 function drawTile(k,tl,t){const[x,z]=k.split(',').map(Number),cx=tl.px,cz=tl.pz,d=TILES[tl.t],age=Math.min(1,(S.time-tl.born)/.6),dy=-7*(1-age)*(1-age),L=tl.L,pad=PADS.includes(tl.t),pk=(S.time-(tl.fire||-9))/.4;
   const pu=.6+.4*Math.sin(t*3+x+z),ac=scl(tl.cor?[.7,.08,.18]:d.ac,pu);
-  for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(x,z,i);const ca=Math.min(1,Math.max(0,(S.time-tl.born-i*.07)/.45)),dy=-9*(1-ca)*(1-ca);const[cr,cc]=rc(i),X=3*x+cc-1,Z=3*z+cr-1,hh=((X*73856093)^(Z*19349663))>>>0,base=[.42+.02*(hh%3),.42+.02*(hh%3),.4],mc=tl.t==='core'||tl.t==='plain'?base:[base[0]*.65+d.col[0]*.35,base[1]*.65+d.col[1]*.35,base[2]*.65+d.col[2]*.35];
+  for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(x,z,i);const ca=Math.min(1,Math.max(0,(S.time-tl.born-i*.07)/.45)),dy=-9*(1-ca)*(1-ca);const[cr,cc]=rc(i),X=3*x+cc-1,Z=3*z+cr-1,hh=((X*73856093)^(Z*19349663))>>>0,base=[.42+.02*(hh%3),.42+.02*(hh%3),.4],mc=tl.t==='core'||tl.t==='plain'?base:[base[0]*.5+d.col[0]*.5,base[1]*.5+d.col[1]*.5,base[2]*.5+d.col[2]*.5];
    sb(wx,-.4+dy,wz,CS-.12,.8,CS-.12,0,tl.cor?scl(mc,.4):mc);sb(wx,-6.8+dy,wz,CS-.12,12,CS-.12,0,[.14,.14,.15]);
    if(tl.t==='sentry'||tl.t==='beam'){sb(wx,.012+dy,wz,CS-.5,.02,CS-.5,0,[.16,.17,.18]);for(let q=-3;q<=3;q++)sb(wx+q*.62,.03+dy,wz,.12,.03,CS-.6,0,[.36,.38,.4])}
    else if(tl.t==='vend'||tl.t==='cache'){for(let q=0;q<16;q++)if((q+(q>>2))%2)sb(wx+((q&3)-1.5)*1.25,.012+dy,wz+((q>>2)-1.5)*1.25,1.25,.02,1.25,0,[.3,.3,.28])}
