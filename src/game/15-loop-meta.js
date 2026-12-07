@@ -25,11 +25,12 @@ function drawMods(){let db=0;try{db=+localStorage.getItem('dc_daily_'+today())||
  $('mods').querySelectorAll('.ab[data-m]').forEach(b=>b.onclick=()=>{MOD=b.dataset.m;try{localStorage.setItem('dc_mod',MOD)}catch(_){}drawMods()});$('dly').onclick=()=>{DAILY=!DAILY;try{localStorage.setItem('dc_daily',DAILY?'1':'0')}catch(_){}drawMods()}}
 /* run log: every finished run is saved on this device (last 60) for later analysis; Download / Copy on the title screen */
 function runLog(){try{return JSON.parse(localStorage.getItem('dc_runs')||'[]')}catch(e){return[]}}
-function saveRun(){try{const C=CHARS[S.char],r={v:myVer(),at:new Date().toISOString(),char:S.char,mod:S.modN,daily:!!S.daily,held:+S.time.toFixed(1),kills:S.kills,tune:S.lvl,
+function buildRun(){const C=CHARS[S.char];return{v:myVer(),at:new Date().toISOString(),char:S.char,mod:S.modN,daily:!!S.daily,held:+S.time.toFixed(1),kills:S.kills,tune:S.lvl,
  plates:[...S.tiles.values()].filter(t=>t.t!=='core').map(t=>t.t+(t.rk?'+'+t.rk:'')),weapons:S.weapons.slice(),picks:S.picks,skills:Object.entries(C.sk).filter(([l])=>S.lvl>=+l).map(([,v])=>v[0]),
  bosses:S.bossN,bossKills:S.bossKills,cause:S.lastHit,dmgBy:Object.fromEntries(Object.entries(S.dmgBy).map(([k,v])=>[k,Math.round(v)])),scrapIn:S.scrapIn,scrapOut:S.scrapOut,degaussers:S.nThrown,revives:S.revUsed,
- perf:{fpsMin:S.fpsMin===999?null:Math.round(S.fpsMin),qMax:S.qMax},device:{w:innerWidth,h:innerHeight,touch:TOUCH,pix:PIX},timelineCols:['t','static','kills','tune','hp','fps','quality'],timeline:S.hist};
- const L=runLog();L.push(r);while(L.length>60)L.shift();localStorage.setItem('dc_runs',JSON.stringify(L))}catch(e){}}
+ perf:{fpsMin:S.fpsMin===999?null:Math.round(S.fpsMin),qMax:S.qMax},device:{w:innerWidth,h:innerHeight,touch:TOUCH,pix:PIX},timelineCols:['t','static','kills','tune','hp','fps','quality'],timeline:S.hist,inProgress:S.mode!=='over'};
+ }
+function saveRun(){try{const r=buildRun(),L=runLog();L.push(r);while(L.length>60)L.shift();localStorage.setItem('dc_runs',JSON.stringify(L))}catch(e){}}
 function drawRunLog(){const n=runLog().length;$('runlog').innerHTML=n?`Run log: ${n} run${n>1?'s':''} saved on this device · <button class="ab" id="rlD">Download</button> <button class="ab" id="rlC">Copy</button>`:'';if(!n)return;
  $('rlD').onclick=()=>{try{const b=new Blob([JSON.stringify(runLog(),null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dead-signal-runs.json';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
  $('rlC').onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(runLog())).then(()=>$('rlC').textContent='Copied',()=>$('rlC').textContent='Copy blocked')}catch(e){$('rlC').textContent='Copy blocked'}}}

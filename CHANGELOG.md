@@ -2,6 +2,10 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v61
+- Pause menu: "Copy run so far" copies the current run's stats (the same record the run log saves, marked in progress) without ending it, falling back to a text box to select if copying is blocked. "End run" (tap twice) ends the run and saves it to the run log with cause "ended by player".
+- Menus taller than the screen (pause, shop) now scroll properly instead of being clipped at the top.
+
 ## v60
 - Plate colours now follow their role, one colour family each: Ground neutral (Origin, Bare Plate, Barricade Yard, Wrecked Van), Loot gold (Swap Booth, Dead Drop, Weapon Rack), Turret orange (Relay Mast, Arc Lamp, Relay Spire), Support green (Warm Tone, Gain Plate, Signal Organ), Control purple/magenta (Hum Field, Shock Plate, Spike Bed), Mobility blue (Jump Pad, Gantry). Threat red and interface teal are no longer used by any plate. Plate lights follow their plate, and floors carry more of their colour (half, was 35%). Card and codex tags lead with the role.
 

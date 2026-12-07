@@ -7,6 +7,11 @@ if(document.querySelectorAll)document.querySelectorAll('.fsb').forEach(b=>{if(!F
 if(!FS_OK&&typeof navigator!=='undefined'&&/iPhone|iPad|iPod/.test(navigator.userAgent||'')&&!navigator.standalone){const b=$('fsT');b.style.display='';b.disabled=true;b.textContent='Fullscreen on iPhone: Share → Add to Home Screen';b.onclick=null}
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 $('biok').onclick=closeIntro;
+/* pause menu: copy the current run's stats without ending it; end the run (tap twice) so it is saved to the run log */
+$('cpyRun').onclick=()=>{if(!S)return;const t=JSON.stringify(buildRun()),box=$('runTxt'),fb=()=>{box.hidden=false;box.value=t;box.focus();box.select();$('cpyRun').textContent='Select and copy the text below'};
+ try{navigator.clipboard.writeText(t).then(()=>{$('cpyRun').textContent='Copied'},fb)}catch(e){fb()}};
+let endArm=0;$('endRun').onclick=()=>{if(!S)return;if(performance.now()-endArm>3000){endArm=performance.now();$('endRun').textContent='Tap again to end the run';setTimeout(()=>{$('endRun').textContent='End run'},3000);return}
+ endArm=0;$('endRun').textContent='End run';$('paused').classList.add('hidden');$('runTxt').hidden=true;$('cpyRun').textContent='Copy run so far';S.lastHit='ended by player';S.mode='play';over()};
 $('sDbg').checked=DBG;$('dbg').classList.toggle('hidden',!DBG);$('sDbg').onchange=e=>setDbg(e.target.checked);
 $('sDN').checked=DN;$('sDN').onchange=e=>{DN=e.target.checked;try{localStorage.setItem('dc_dn',DN?'1':'0')}catch(_){}};
 $('sSens').value=SENS;$('sVol').value=VOL;$('sPix').value=PIX;
