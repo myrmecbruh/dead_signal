@@ -2,7 +2,7 @@ function burst(x,y,z,c,n,sp){if(Q>=4)n=n>>1;for(let i=0;i<n;i++)S.fx.push({x,y,z
 function raySphere(o,d,c,r){const oc=sub(o,c),b=dot(oc,d),h=b*b-(dot(oc,oc)-r*r);return h<0?-1:-b-Math.sqrt(h)}
 const isBoss=e=>e.k==='boss'||e.k==='anchor';
 const ENAME={anchor:['The Anchor','Five eyes. A huge mass that tears down guard rails. Mind the gaps.'],mite:['Crawler','One eye. Fast static that climbs the edges.'],husk:['Hulk','Three eyes. Slow and tough; flares red before a heavy hit.'],spit:['Floater','Two eyes. Flies and spits from range.'],split:['Splitter','Two eyes. Bursts into three crawlers.'],mole:['Burrower','Two eyes. Tunnels under the floor. Watch for cracks.'],warden:['Warden','Three eyes. Shielded front. Flank it or break the shield.'],boss:['Test Signal','Five eyes. Corrupts plates. Kill it to clean them all.']};
-function mk(k,x,y,z){if(S&&S.seen)S.seen.add('e:'+k);return{k,x,y,z,hp:EN[k].hp*(1+TT()/95),hit:0,cd:rnd(1,2),bite:0,ph:rnd(0,9),dead:false}}
+function mk(k,x,y,z){if(S&&S.seen)S.seen.add('e:'+k);return{k,x,y,z,hp:EN[k].hp*EHP(),hit:0,cd:rnd(1,2),bite:0,ph:rnd(0,9),dead:false}}
 function damage(e,n){e.hp-=n;e.hit=.09;if(e.hp<=0&&!e.dead){e.dead=true;const d=EN[e.k];S.kills++;if(S.harvest)S.pl.hp=Math.min(S.pl.max,S.pl.hp+1);
  for(let i=0;i<d.xp;i++)S.orbs.push({x:e.x+rnd(-.6,.6),y:e.y+rnd(-.4,.4),z:e.z+rnd(-.6,.6),life:30});
  const cn=e.k==='mite'?(Math.random()<.4?1:0):e.k==='husk'?2:e.k==='boss'?25:1;for(let i=0;i<cn;i++)S.orbs.push({x:e.x+rnd(-.6,.6),y:e.y+rnd(-.4,.4),z:e.z+rnd(-.6,.6),life:30,c:1});
@@ -17,7 +17,7 @@ function bossIntro(k){const b=BINTRO[k];if(!b)return;try{if(localStorage.getItem
 function closeIntro(){if(S.mode!=='intro')return;$('bintro').classList.add('hidden');S.mode='play';lock()}
 function spawnBoss(){const a=Math.random()*Math.PI*2,p=S.pl;let e;
  if(S.bossN%2===1&&S.segs.length){const pl=S.esegs.length?S.esegs:S.segs;spawnAt('anchor',pl[Math.random()*pl.length|0],0);e=S.en.pop();e.ript=4}else e=mk('boss',p.x+Math.cos(a)*46,-14,p.z+Math.sin(a)*46);
- e.hp=e.max=(e.k==='anchor'?3000:2200)*(.6+S.bossN*.8)*(S.modN==='Heavy static'?1.25:S.modN==='Clear night'?.75:1);$('bossn').textContent=e.k==='anchor'?'THE ANCHOR':'TEST SIGNAL';$('warn').textContent='A TEST SIGNAL IS BREAKING THROUGH';e.cd=4;S.bossN++;S.boss=e;S.en.push(e);bossIntro(e.k);S.warnT=3.5;S.intro=3;$('lbox').classList.add('on');setTimeout(()=>$('lbox').classList.remove('on'),3000);tone(60,2,'sawtooth',.1,1.5);hiss(1.5,.15,700)}
+ e.hp=e.max=(e.k==='anchor'?3000:2200)*.45*EHP()*(1+.35*S.bossN)*(S.modN==='Heavy static'?1.25:S.modN==='Clear night'?.75:1);$('bossn').textContent=e.k==='anchor'?'THE ANCHOR':'TEST SIGNAL';$('warn').textContent='A TEST SIGNAL IS BREAKING THROUGH';e.cd=4;S.bossN++;S.boss=e;S.en.push(e);bossIntro(e.k);S.warnT=3.5;S.intro=3;$('lbox').classList.add('on');setTimeout(()=>$('lbox').classList.remove('on'),3000);tone(60,2,'sawtooth',.1,1.5);hiss(1.5,.15,700)}
 function aimDir(){const f=fwd();if(!TOUCH||!S)return f;const eye=eyePos();let best=null,bc=.965;for(const e of S.en){if(e.dead||e.y<-10||!seeE(eye,e))continue;const v=sub([e.x,e.y,e.z],eye),l=Math.hypot(...v);if(l>40)continue;const c=dot(norm(v),f);if(c>bc&&rayWalls(eye,norm(v),l)>=l-EN[e.k].r){bc=c;best=v}}return best?norm(add(scl(f,.35),scl(norm(best),.65))):f}
 /* Breaker swings. a/b: view-model yaw and elevation (start, end); wa/wy: world arc yaw offset and height (start, end); f: whoosh pitch.
    Quick swings chain 0 slash -> 1 backhand -> 2 overhead chop (finisher); a fresh combo sometimes opens with 3 uppercut. */

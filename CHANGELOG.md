@@ -2,6 +2,12 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v62
+- Scaling rule: player upgrades add, enemies grow exponentially, so no build stays invincible.
+- Player: damage, fire rate, move speed, turret damage, melee damage, shard value and pickup range upgrades now add (+15% each Hot Signal, and so on) instead of multiplying on top of each other. Rack parts add +12% damage.
+- Static health doubles every ~6 minutes (×1.8 at 5 min, ×3.3 at 10, ×6 at 15, ×11 at 20); bite and shot damage doubles every ~8 minutes (×1.6, ×2.4, ×3.8, ×5.9). Spike plates, canisters and falls are unchanged. Bosses start near their old health and grow on the same curve.
+- In a 20-minute test with an unkillable bot, incoming damage per minute used to level off around 2,000-2,500 after minute 10 (the "invincible" plateau); it now keeps climbing to about 15,000 by minute 20. A typical run still lasts about 5 minutes.
+
 ## v61
 - Pause menu: "Copy run so far" copies the current run's stats (the same record the run log saves, marked in progress) without ending it, falling back to a text box to select if copying is blocked. "End run" (tap twice) ends the run and saves it to the run log with cause "ended by player".
 - Menus taller than the screen (pause, shop) now scroll properly instead of being clipped at the top.

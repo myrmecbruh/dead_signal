@@ -24,9 +24,9 @@ const TILES={
  tower:{name:'Relay Spire',tag:'Turret · landmark · rare',desc:'A huge transmitter whose beam hits hard. +20 max signal.',col:[.72,.62,.52],ac:[1,.76,.5]}};
 const POOL=['plain','sentry','mend','amp','snare','pulse','beam','vend','cache','cover','rack','spike','pad'],RANKED=['sentry','mend','amp','snare','pulse','beam','vend','cache'];
 const CHARS={
- lineman:{name:'Lineman',tag:'Gunfighter',desc:'Starts with the Breaker and Tuner. Grows into faster, critical shots and a spare life.',hp:100,w:['blade','pistol'],sk:{3:['+15% fire rate',()=>S.rateMul*=1.15],5:['Spare life: revive once at half signal',()=>S.revives++],7:['10% chance to crit for double damage',()=>S.crit+=.1],10:['Crits now deal triple damage',()=>S.critX=3]}},
- tinker:{name:'Tinker',tag:'Engineer',desc:'Better-ranked plates and cheaper booths. Grows into stronger turrets and faster tuning.',hp:90,w:['blade','pistol'],rankB:.12,sk:{3:['Booth prices −25%',()=>S.disc+=.25],5:['Shards worth +25%',()=>S.xpMul*=1.25],7:['Turret plates +40% damage',()=>S.turMul*=1.4],10:['Every plate offered is at least +1',()=>S.minRank=1]}},
- bruiser:{name:'Bruiser',tag:'Brawler',desc:'Breaker only, but 140 signal. Grows into a harder swing, a dash slam and healing hits.',hp:140,w:['blade'],sk:{3:['Breaker +30% damage',()=>S.meleeMul*=1.3],5:['Dash slams nearby static',()=>S.slam=1],7:['Each Breaker hit restores 2 signal',()=>S.leech+=2],10:['Breaker reach +40%',()=>S.reach=1.4]}}};
+ lineman:{name:'Lineman',tag:'Gunfighter',desc:'Starts with the Breaker and Tuner. Grows into faster, critical shots and a spare life.',hp:100,w:['blade','pistol'],sk:{3:['+15% fire rate',()=>S.rateMul+=.15],5:['Spare life: revive once at half signal',()=>S.revives++],7:['10% chance to crit for double damage',()=>S.crit+=.1],10:['Crits now deal triple damage',()=>S.critX=3]}},
+ tinker:{name:'Tinker',tag:'Engineer',desc:'Better-ranked plates and cheaper booths. Grows into stronger turrets and faster tuning.',hp:90,w:['blade','pistol'],rankB:.12,sk:{3:['Booth prices −25%',()=>S.disc+=.25],5:['Shards worth +25%',()=>S.xpMul+=.25],7:['Turret plates +40% damage',()=>S.turMul+=.4],10:['Every plate offered is at least +1',()=>S.minRank=1]}},
+ bruiser:{name:'Bruiser',tag:'Brawler',desc:'Breaker only, but 140 signal. Grows into a harder swing, a dash slam and healing hits.',hp:140,w:['blade'],sk:{3:['Breaker +30% damage',()=>S.meleeMul+=.3],5:['Dash slams nearby static',()=>S.slam=1],7:['Each Breaker hit restores 2 signal',()=>S.leech+=2],10:['Breaker reach +40%',()=>S.reach=1.4]}}};
 const WEAP={
  blade:{name:'Breaker',melee:1,dmg:44,rate:.42,range:3.3,col:[.4,.95,1]},
  pistol:{name:'Tuner',dmg:24,rate:.26,pel:1,spr:.004,auto:false,col:[1,.9,.8]},
@@ -47,14 +47,14 @@ const PERKS={
  scatter:{name:'Scatterband',tag:'New weapon',desc:'Nine-pellet close-range blast.',ok:()=>!S.weapons.includes('scatter'),go:()=>{S.weapons.push('scatter');S.wi=S.weapons.length-1}},
  lance:{name:'Coil Lance',tag:'New weapon',desc:'Charges itself, lighting its coils one by one; fires a beam through every static in line. Click to fire early.',ok:()=>!S.weapons.includes('lance'),go:()=>{S.weapons.push('lance');S.wi=S.weapons.length-1}},
  rifle:{name:'Carrier',tag:'New weapon',desc:'Hold to fire a steady stream.',ok:()=>!S.weapons.includes('rifle'),go:()=>{S.weapons.push('rifle');S.wi=S.weapons.length-1}},
- overclock:{name:'Overclock',tag:'Rig',desc:'+15% fire rate on every weapon.',ok:()=>1,go:()=>S.rateMul*=1.15},
- hot:{name:'Hot Signal',tag:'Rig',desc:'+15% damage, mast shots included.',ok:()=>1,go:()=>S.dmgMul*=1.15},
+ overclock:{name:'Overclock',tag:'Rig',desc:'+15% fire rate on every weapon.',ok:()=>1,go:()=>S.rateMul+=.15},
+ hot:{name:'Hot Signal',tag:'Rig',desc:'+15% damage, mast shots included.',ok:()=>1,go:()=>S.dmgMul+=.15},
  thick:{name:'Shielded Cable',tag:'Rig',desc:'+25 max signal and restore 50.',ok:()=>1,go:()=>{S.pl.max+=25;S.pl.hp=Math.min(S.pl.max,S.pl.hp+50)}},
- antenna:{name:'Long Antenna',tag:'Rig',desc:'+60% pickup range for signal shards.',ok:()=>1,go:()=>S.magnet*=1.6},
+ antenna:{name:'Long Antenna',tag:'Rig',desc:'+60% pickup range for signal shards.',ok:()=>1,go:()=>S.magnet+=.6},
  feedback:{name:'Feedback Loop',tag:'Rig',desc:'25% of your hits arc to a nearby static for half damage.',ok:()=>S.arc<.75,go:()=>S.arc+=.25},
  deadair:{name:'Dead Air',tag:'Rare',rare:1,desc:'Your dash leaves a field that slows static to a crawl.',ok:()=>!S.deadair,go:()=>S.deadair=1},
  repeater:{name:'Repeater',tag:'Rare',rare:1,desc:'Every 5th gun shot fires twice.',ok:()=>!S.repeater,go:()=>S.repeater=1},
  pilot:{name:'Pilot Light',tag:'Rare',rare:1,desc:'Stand still for a second: +25% damage until you move.',ok:()=>!S.pilot,go:()=>S.pilot=1},
  harvest:{name:'Harvest',tag:'Rare',rare:1,desc:'Every kill restores 1 signal.',ok:()=>!S.harvest,go:()=>S.harvest=1},
- stride:{name:'Long Stride',tag:'Rig',desc:'+12% move speed.',ok:()=>1,go:()=>S.speedMul*=1.12}};
+ stride:{name:'Long Stride',tag:'Rig',desc:'+12% move speed.',ok:()=>1,go:()=>S.speedMul+=.12}};
 
