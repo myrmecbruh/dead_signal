@@ -6,6 +6,10 @@ A first-person tile-building arena roguelike that runs in the browser. You start
 
 Original game; inspired by the tile-building roguelike genre.
 
+## Wyatt fork
+
+A fork with floors to the surface, build mode and animated static lives on the `wyatt` branch. Its built page is copied to `wyatt/index.html` here so GitHub Pages serves it at https://myrmecbruh.github.io/dead_signal/wyatt/.
+
 ## Run
 
 Open `index.html` in a browser, or serve the folder:
