@@ -8,3 +8,7 @@
 - Bump the version label (title screen `vNN` in `src/template.html`, share text in `10-levelup-place.js`) and CHANGELOG.md for player-visible changes. The in-game update notice compares the title label against the published page, so always bump it (the build also writes a hidden legacy marker so pre-rename v57 pages still notice).
 - Live: https://myrmecbruh.github.io/dead_signal/ (GitHub Pages from main root) and the Claude artifact https://claude.ai/artifact/PfETD1sW3aZCKoQCRsAZ1Y.
 - Performance lever (owner's call): enemies are meant to look like degraded TV static, so it is always fine to make them look "worse" to save performance (fewer or larger flecks via `NP` in `13-render-frame.js`, lower-res, choppier, more dropout). Reach for this before cutting gameplay. Keep the eye count (= tier) readable.
+
+## Wyatt fork (this branch)
+- Fork of Dead Signal with floors (B5 to the surface), build mode and animated static; extra code in `src/game/15w-wyatt.js`. Test with `node tools/sim-wyatt.js index.html` too.
+- Publish: build here, then copy `index.html` to `wyatt/index.html` on `main` (drop the manifest link, point icons at `../icons/`, title "Dead Signal: Wyatt Fork") so Pages serves https://myrmecbruh.github.io/dead_signal/wyatt/; also republish the fork's own Claude artifact. Never merge this branch into main unless the owner asks.
