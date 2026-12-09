@@ -21,7 +21,18 @@ const TILES={
  pad:{name:'Jump Pad',tag:'Mobility · launch',desc:'Step on the pad to launch high over walls and crowds.',col:[.42,.5,.68],ac:[.3,.58,1]},
  van:{name:'Wrecked Van',tag:'Ground · landmark · rare · shelter',desc:'An overturned outside-broadcast van. Nothing climbs this plate\'s edges.',col:[.6,.6,.56],ac:[.92,.9,.82]},
  organ:{name:'Signal Organ',tag:'Support · landmark · rare',desc:'Pipes that play a chord every 6s, wounding all nearby static and mending you.',col:[.5,.64,.56],ac:[.55,1,.8]},
+ stair:{name:'Stairwell',tag:'Exit · climb to the next floor',desc:'Lay it, then step into the light to climb a floor. You keep your rig; the new floor starts fresh.',col:[.72,.74,.8],ac:[.95,.97,1]},
  tower:{name:'Relay Spire',tag:'Turret · landmark · rare',desc:'A huge transmitter whose beam hits hard. +20 max signal.',col:[.72,.62,.52],ac:[1,.76,.5]}};
+/* Wyatt fork: floors. You start deep (B5) and climb toward the surface; each floor has its own static mix, and the higher you go the clearer the signal. */
+const FLOORS=[null,
+ {code:'B5',n:'Dead air',mix:{mite:.72,husk:.2,spit:.08},tip:'The deepest floor. Beat a boss to be offered a Stairwell up.'},
+ {code:'B4',n:'Snow',mix:{mite:.45,spit:.25,split:.2,husk:.1},tip:'Floaters and Splitters thicken the snow.'},
+ {code:'B3',n:'Rolling picture',mix:{mite:.35,split:.2,warden:.15,husk:.15,spit:.15},tip:'Wardens hold the line here. Flank them.'},
+ {code:'B2',n:'Ghosting',mix:{mite:.25,warden:.25,husk:.25,spit:.15,split:.1},tip:'Heavy static, but the picture is almost clear.'},
+ {code:'B1',n:'Fine tuning',mix:{mite:.25,husk:.2,warden:.2,spit:.2,split:.15},tip:'One more Stairwell and you reach the surface.'}];
+/* Wyatt fork: things you can build on your plates with scrap (B / BUILD). */
+const ITEMS={turret:{name:'Sentry Gun',cost:20,desc:'Shoots static within 16.',ac:[1,.6,.2]},spikes:{name:'Spike Trap',cost:12,desc:'Stabs static on its cell every 1.5 s. Safe for you.',ac:[1,.3,.72]},
+ snare:{name:'Hum Snare',cost:10,desc:'Static on its cell moves at half speed.',ac:[.66,.36,1]},mine:{name:'Tube Mine',cost:8,desc:'Blows up when static steps on it. One use.',ac:[1,1,1]}},ITEM_MAX=6;
 const POOL=['plain','sentry','mend','amp','snare','pulse','beam','vend','cache','cover','rack','spike','pad'],RANKED=['sentry','mend','amp','snare','pulse','beam','vend','cache'];
 const CHARS={
  lineman:{name:'Lineman',tag:'Gunfighter',desc:'Starts with the Breaker and Tuner. Grows into faster, critical shots and a spare life.',hp:100,w:['blade','pistol'],sk:{3:['+15% fire rate',()=>S.rateMul+=.15],5:['Spare life: revive once at half signal',()=>S.revives++],7:['10% chance to crit for double damage',()=>S.crit+=.1],10:['Crits now deal triple damage',()=>S.critX=3]}},

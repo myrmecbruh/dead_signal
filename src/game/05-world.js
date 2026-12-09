@@ -20,10 +20,10 @@ function genLayout(type){for(let n=0;n<60;n++){let g,wl;
   else{g=Array(9).fill(0);const k=[0,1,1,2,2,3][Math.random()*6|0];for(let i=0;i<k;i++)g[Math.random()*9|0]=1;wl=[];
    const nw=type==='cover'?3+(Math.random()*2|0):[0,0,1,1,2][Math.random()*5|0];for(let i=0;i<nw;i++){const r=Math.random()*3|0,c=Math.random()*3|0,b=Math.random()<.5?[r+1,c]:[r,c+1];if(b[0]<3&&b[1]<3&&!wl.some(w=>ek(w[0],w[1])===ek([r,c],b)))wl.push([[r,c],b])}}
   wl=wl.filter(([a,b])=>!g[ri(...a)]&&!g[ri(...b)]);
-  if(type==='cover'&&wl.length<2)continue;if(['tower','van','organ'].includes(type)&&g[4])continue;if(PADS.includes(type)&&g.filter(v=>v).length>2)continue;
+  if(type==='cover'&&wl.length<2)continue;if(['tower','van','organ','stair'].includes(type)&&g[4])continue;if(PADS.includes(type)&&g.filter(v=>v).length>2)continue;
   if(g.filter(v=>!v).length<5||!lconn(g,wl))continue;
   const fl=[...Array(9).keys()].filter(i=>!g[i]),pc=!g[4]?4:fl[Math.random()*fl.length|0],cn=[];
-  if(!['tower',...PADS].includes(type)&&Math.random()<.45){const o=fl.filter(i=>i!==pc),m=Math.random()<.4?2:1;for(let i=0;i<m&&o.length;i++)cn.push(o.splice(Math.random()*o.length|0,1)[0])}
+  if(!['tower','stair',...PADS].includes(type)&&Math.random()<.45){const o=fl.filter(i=>i!==pc),m=Math.random()<.4?2:1;for(let i=0;i<m&&o.length;i++)cn.push(o.splice(Math.random()*o.length|0,1)[0])}
   // entry points: 1-3 outer cell edges (on different sides where possible) where static can climb up; none on the van
   const per=[];for(const i of fl){const[r,c]=rc(i);if(r===0)per.push([i,0,-1]);if(r===2)per.push([i,0,1]);if(c===0)per.push([i,-1,0]);if(c===2)per.push([i,1,0])}
   const ne=type==='van'?0:Math.random()<.25?1:Math.random()<.85?2:3,en=[];per.sort(()=>Math.random()-.5);

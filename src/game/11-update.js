@@ -4,6 +4,7 @@ function update(dt){
  for(const l of S.lines)l.life-=dt;S.lines=S.lines.filter(l=>l.life>0);
  S.toastT=Math.max(0,S.toastT-dt);if(S.mode==='play')for(const w of S.rails)if(w.off>0){w.off-=dt;if(w.off<=0){w.off=0;S.bsig=null}}
  if(S.reward&&S.mode==='play'){S.reward=0;bossReward()}if(S.mode==='play'){S.hT=(S.hT||0)-dt;if(S.hT<=0){S.hT=5;S.hist.push([+S.time.toFixed(1),S.en.length,S.kills,S.lvl,Math.max(0,p.hp|0),Math.round(FPS),Q])}}if(S.tips&&S.mode==='play'){const tp=S.tips[0];if(tp&&S.time>=tp[0]){toast(tp[1]);S.tips.shift()}}for(const l of S.lt)l.life-=dt;S.lt=S.lt.filter(l=>l.life>0);S.static=Math.max(0,S.static-dt);S.recoil=Math.max(0,S.recoil-dt*.8);S.swing=Math.max(0,S.swing-dt);S.flash-=dt;S.shake=Math.max(0,S.shake-dt);S.hurtT=Math.max(0,S.hurtT-dt);if(S.dmgI&&S.mode==='play'){for(const d of S.dmgI)d.t-=dt;S.dmgI=S.dmgI.filter(d=>d.t>0)}
+ if(S.mode==='build'){buildPick();return}
  if(S.mode==='place'){const cs=cands();let pt=[S.pl.x,S.pl.z];
   if(S.ov&&S.mouse){const k=Math.tan(.625),a=W/H,nx=S.mouse[0]/innerWidth*2-1,ny=1-S.mouse[1]/innerHeight*2;pt=[S.ov.cx+nx*k*a*S.ov.h,S.ov.cz-ny*k*S.ov.h]}
   let best=null,bd=1e9;for(const c of cs){const d=Math.hypot(c.x*T-pt[0],c.z*T-pt[1]);if(d<bd){bd=d;best=c}}S.sel=best;S.cands=cs;S.selOk=best&&S.L?validPlace(best,S.L):false;return}
@@ -27,7 +28,7 @@ function update(dt){
  if(on&&p.y<=0&&p.y>-1.3&&p.vy<=0){if(!p.ground&&p.vy<-6)tone(80,.1,'sine',.06);if(!p.ground&&S.padT&&p.vy<-8){if(adjHas(S.padT,'spike')){for(const e of S.en)if(!e.dead&&!e.climb&&Math.hypot(e.x-p.x,e.z-p.z)<5.5)damage(e,70*S.dmgMul);burst(p.x,.3,p.z,[.9,.3,.25],30,8);S.shake=Math.max(S.shake,.35);tone(55,.4,'square',.09,.5)}S.padT=null}p.y=0;p.vy=0;p.ground=true}else p.ground=false;
  if(p.ground&&!(S.skyT>0)){S.lgx=p.x;S.lgz=p.z}
  if(p.y<-28){hurt(20,1,null,null,'fall');if(S.mode!=='play')return;// déjà vu: drop back in from high above the last floor you stood on, through falling snow
-  const gx=Math.round((S.lgx||0)/CS)*CS,gz=Math.round((S.lgz||0)/CS)*CS,ok=floorAt(gx,gz);Object.assign(p,{x:ok?gx:0,z:ok?gz:0,y:42,vy:-4,vx:0,vz:0});S.skyT=4;S.inv=3;tone(600,.5,'sine',.06,.2);toast('The signal drops you back in')}
+  const gx=Math.round((S.lgx||0)/CS)*CS,gz=Math.round((S.lgz||0)/CS)*CS,ok=floorAt(gx,gz);Object.assign(p,{x:ok?gx:0,z:ok?gz:0,y:42,vy:-4,vx:0,vz:0});S.skyT=4;S.skyDir=1;S.inv=3;tone(600,.5,'sine',.06,.2);toast('The signal drops you back in')}
  if(S.skyT>0){S.skyT-=dt;if(p.ground&&p.y>-1){S.skyT=0;S.shake=Math.max(S.shake,.5);burst(p.x,.2,p.z,[.6,.6,.65],40,9);tone(60,.4,'square',.1,.5);hiss(.4,.2,500)}}
  S.amp=!!(on&&p.ground&&on.t==='amp'&&!on.cor);S.ampM=1.6+.2*((on&&on.rk)||0);S.mend=!!(on&&p.ground&&on.t==='mend'&&!on.cor);if(S.mend)p.hp=Math.min(p.max,p.hp+7*(1+.6*(on.rk||0))*(adjHas(on,'mend')?1.5:1)*dt);
  if(on&&p.ground&&on.t==='pad'&&!on.cor&&Math.hypot(p.x-on.px,p.z-on.pz)<1.6&&p.vy<=0){p.vy=17;p.ground=false;S.padT=on;p.vx*=1.6;p.vz*=1.6;tone(220,.4,'sine',.08,3);burst(on.px,.3,on.pz,TILES.pad.ac,14,5)}
@@ -55,7 +56,7 @@ function update(dt){
  for(const e of S.en){const d=EN[e.k];e.hit-=dt;e.cd-=dt;e.bite-=dt;e.ph+=dt;
   const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz)||1,ct=tileAt(e.x,e.z);
   if(e.climb===true&&floorAt(e.x,e.z)){e.dead=true;continue}
-  let s=d.sp*.25*(1+TT()/420);if(ct&&ct.t==='spike'&&!ct.cor&&!e.climb&&!d.fly&&(S.time%2.4)<.8)damage(e,30*(1+.5*(ct.rk||0))*(adjHas(ct,'snare')?1.5:1)*S.dmgMul*dt);if(e.dead)continue;for(const fl of S.fields)if(Math.hypot(e.x-fl.x,e.z-fl.z)<4.5){s*=.35;break}if(ct&&ct.t==='snare'&&!ct.cor)s*=Math.max(.25,.45-.1*(ct.rk||0));const go=((e.k==='spit'&&dist<d.range)||dist<d.r+.5||e.atk>0)?0:1;
+  let s=d.sp*.25*(1+TT()/420);if(ct&&ct.t==='spike'&&!ct.cor&&!e.climb&&!d.fly&&(S.time%2.4)<.8)damage(e,30*(1+.5*(ct.rk||0))*(adjHas(ct,'snare')?1.5:1)*S.dmgMul*dt);if(e.dead)continue;for(const fl of S.fields)if(Math.hypot(e.x-fl.x,e.z-fl.z)<4.5){s*=.35;break}if(S.snc&&S.snc.has(gk(Math.round(e.x/CS),Math.round(e.z/CS))))s*=.5;if(ct&&ct.t==='snare'&&!ct.cor)s*=Math.max(.25,.45-.1*(ct.rk||0));const go=((e.k==='spit'&&dist<d.range)||dist<d.r+.5||e.atk>0)?0:1;
   if(e.k==='spit'&&dist<30){// floaters: orbit at a shifting 6-12 range, sometimes reverse, juke sideways when the crosshair is on them
    if(e.orb==null){e.orb=Math.random()<.5?1:-1;e.pr=rnd(7,11);e.rt=rnd(2,4)}if((e.rt-=dt)<=0){e.rt=rnd(2,4);e.pr=rnd(6,12);if(Math.random()<.35)e.orb*=-1}
    const tx=-dz/dist*e.orb,tz=dx/dist*e.orb,rad=Math.max(-1,Math.min(1,(dist-e.pr)/3));let mx=dx/dist*rad+tx*.8,mz=dz/dist*rad+tz*.8;
@@ -96,6 +97,7 @@ function update(dt){
  S.near=null;
  for(const[k,t]of S.tiles){const[x,z]=k.split(',').map(Number),cx=t.px,cz=t.pz,f=1+.5*(t.rk||0),tm=S.dmgMul*S.turMul;
   if(t.cor){t.mt-=dt;if(t.mt<=0&&S.en.length<85){t.mt=8;const fl=[...Array(9).keys()].filter(i=>!t.L.g[i]),[wx,wz]=cellW(x,z,fl[Math.random()*fl.length|0]);S.en.push(mk('mite',wx,.45,wz))}continue}
+  if(t.t==='stair'&&p.ground&&Math.hypot(p.x-cx,p.z-cz)<1.6){ascend();return}
   if(t.t==='vend'){const d=Math.hypot(p.x-cx,p.z-cz);if(d<3.5)S.near=t;else if(d>5)t.arm=1}
   if(t.t==='organ'){t.cd-=dt;if(t.cd<=0){t.cd=6;t.fire=S.time;for(const e of S.en)if(!e.dead&&e.y>-2&&Math.hypot(e.x-cx,e.z-cz)<20)damage(e,50*tm);if(Math.hypot(p.x-cx,p.z-cz)<20)p.hp=Math.min(p.max,p.hp+5*(adjHas(t,'mend')?3:1));[262,330,392].forEach((f0,i)=>tone(f0,1.4,'sine',.05));S.lt.push({x:cx,y:3,z:cz,r:22,c:[.8,.5,.9],life:.8,max:.8})}}
   if(t.t==='rack'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<3){t.open=true;const ws=['pistol','scatter','rifle','lance'].filter(w=>!S.weapons.includes(w));if(ws.length){PERKS[ws[Math.random()*ws.length|0]].go();toast('Took the '+WEAP[S.weapons[S.wi]].name)}else{S.dmgMul+=.12;toast('Rack parts: +12% damage')}tone(500,.3,'square',.05,1.5);burst(cx,1,cz,TILES.rack.ac,20,5)}
@@ -117,6 +119,7 @@ function update(dt){
  S.en=S.en.filter(e=>!e.dead);
  for(const f of S.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vy-=(f.g==null?14:f.g)*dt;f.life-=dt}S.fx=S.fx.filter(f=>f.life>0);{const cap=Q>=2?300:600;if(S.fx.length>cap)S.fx.splice(0,S.fx.length-cap)}
  if(S.near&&S.near.arm!==0&&!S.near.cor){S.near.arm=0;openShop(S.near);return}// booths open on approach; re-arm after walking 5 away
+ itemsUpdate(dt);
  if(S.xp>=S.need)levelUp();
 }
 

@@ -39,6 +39,7 @@ function drawTile(k,tl,t){const[x,z]=k.split(',').map(Number),cx=tl.px,cz=tl.pz,
   else if(tl.t==='cache'){if(!tl.open){db(cx,.6+dy,cz,1.6,1.2,1.6,0,[.45,.36,.26]);db(cx,.6+dy,cz,1.66,.2,1.66,0,Z3,scl(d.ac,.6+.3*Math.sin(t*3)))}else db(cx,.15+dy,cz,1.6,.3,1.6,0,[.25,.2,.16])}
   else if(tl.t==='tower'){for(let i=0;i<5;i++)db(cx,i*1.8+.9+dy,cz,3-i*.45,1.8,3-i*.45,i*.35,[.55,.53,.6],i===4?[.2,.2,.25]:Z3);db(cx,9.4+dy,cz,1,1,1,t,Z3,scl([1,1,1],.6+.4*Math.sin(t*6)))}
   else if(tl.t==='sentry'){db(cx,1.1+dy,cz,.35,2.2,.35,0,[.3,.32,.38]);db(cx,2.3+dy,cz,.8,.45,1.1,tl.aim,[.35,.5,.6],scl(d.ac,.25));db(cx+Math.sin(tl.aim)*.6,2.3+dy,cz+Math.cos(tl.aim)*.6,.15,.15,.3,tl.aim,Z3,d.ac)}
+  else if(tl.t==='stair')drawStair(tl,t);
   else if(tl.t==='core'){db(cx,.05,cz,.8,.05,.8,t,Z3,ac)}
   else if(tl.t==='van'){db(cx,1.1+dy,cz,4.2,2.2,2.2,.15,[.55,.56,.52]);db(cx,2.3+dy,cz,1.2,.25,1.2,.15,[.3,.3,.3]);db(cx,2.7+dy,cz,1.8,.08,1.8,t*.2,[.5,.5,.5]);db(cx+Math.sin(.15)*1.12,1.3+dy,cz+Math.cos(.15)*1.12,2.4,.5,.04,.15,Z3,scl([.4,.6,.65],.2+.2*Math.random()));for(const q of[-1.4,1.4])db(cx+q,.3+dy,cz-1.15,.6,.6,.25,.15,[.12,.12,.12])}
   else if(tl.t==='organ'){const k3=(S.time-(tl.fire||-9));for(let q=0;q<7;q++){const h=1.5+((q*37)%5)*.6+(k3<.6?Math.sin(k3*20+q)*.15:0);db(cx-1.05+q*.35,h/2+dy,cz,.28,h,.28,0,[.55,.48,.4],k3<.8?scl(d.ac,.6*(1-k3/.8)):Z3)}db(cx,.4+dy,cz+.7,2.4,.8,.6,0,[.35,.28,.24])}

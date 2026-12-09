@@ -20,11 +20,11 @@ float g=fract(sin(dot(floor(gl_FragCoord.xy)+t,vec2(12.98,78.23)))*43758.5);col+
 const PVS=`attribute vec3 p;attribute vec3 c;attribute float s;uniform mat4 VP;uniform vec3 eye;uniform float fogD,uS,uMax;varying vec3 vc;varying float vf;void main(){vec4 w=VP*vec4(p,1.);gl_Position=w;gl_PointSize=clamp(s*uS/w.w,1.,uMax);vc=c;vf=clamp(1.-exp(-pow(length(p-eye)*fogD,1.6)),0.,1.);}`;
 const PFS=`precision mediump float;varying vec3 vc;varying float vf;uniform vec3 fogC;uniform float t,K;float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}
 void main(){vec2 u=gl_PointCoord*2.-1.;float sl=.7+.3*step(.5,fract(gl_FragCoord.y*.5)),n=h(floor(gl_FragCoord.xy)+t);
-if(K<.5){float a=smoothstep(1.,.3,max(abs(u.x),abs(u.y)))*(.4+.6*n);if(a<.03)discard;vec3 col=mix(vc*(.75+.5*n)*sl,fogC,vf);gl_FragColor=vec4(floor(col*24.+.5)/24.,a);}
-else if(K<1.5){vec2 e=vec2(.75,1.2);float g=smoothstep(.5,.12,length(u*e)),r=smoothstep(.5,.12,length((u+vec2(.14,0.))*e)),b=smoothstep(.5,.12,length((u-vec2(.14,0.))*e)),hl=smoothstep(1.,.2,length(u*e));
+if(K<.5){float a=(1.-smoothstep(.3,1.,max(abs(u.x),abs(u.y))))*(.4+.6*n);if(a<.03)discard;vec3 col=mix(vc*(.75+.5*n)*sl,fogC,vf);gl_FragColor=vec4(floor(col*24.+.5)/24.,a);}
+else if(K<1.5){vec2 e=vec2(.75,1.2);float g=(1.-smoothstep(.12,.5,length(u*e))),r=(1.-smoothstep(.12,.5,length((u+vec2(.14,0.))*e))),b=(1.-smoothstep(.12,.5,length((u-vec2(.14,0.))*e))),hl=(1.-smoothstep(.2,1.,length(u*e)));
  gl_FragColor=vec4((vc*vec3(r,g,b)*1.5+vc*hl*.45)*sl*(.8+.4*n)*(1.-vf),1.);}
-else if(K<2.5){float a=smoothstep(1.,.25,length(u))*.8;if(a<.03)discard;gl_FragColor=vec4(fogC*vf,a);}
-else{float a=smoothstep(1.,.0,length(u*vec2(1.,.7)));float sc=step(.5,fract(gl_FragCoord.y*.5));gl_FragColor=vec4(vc*a*(.25+.75*sc)*(.7+.3*n)*(1.-vf),1.);}}`;
+else if(K<2.5){float a=(1.-smoothstep(.25,1.,length(u)))*.8;if(a<.03)discard;gl_FragColor=vec4(fogC*vf,a);}
+else{float a=(1.-smoothstep(.0,1.,length(u*vec2(1.,.7))));float sc=step(.5,fract(gl_FragCoord.y*.5));gl_FragColor=vec4(vc*a*(.25+.75*sc)*(.7+.3*n)*(1.-vf),1.);}}`;
 let pp,PU={},pA={},PB,PMAX=64,PVP=null,PFD=.026;
 let pr,U={},aP,aN,aC,aE,pb,nb,ib,lb,bb;const CP=[],CN=[];let REC=null,BM=0;
 if(gl){

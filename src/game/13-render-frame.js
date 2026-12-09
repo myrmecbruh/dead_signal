@@ -11,33 +11,45 @@ function spot(x,z,tx,tz,w,y0,y1,k){const c=THR(),nc=Math.max(2,Math.round(w/.8))
 function flushPts(eye,t){if(!PQ[0].length&&!PQ[1].length&&!PQ[3].length&&!EQ[0].length){PQ[2].length=0;return}
  gl.useProgram(pp);gl.uniformMatrix4fv(PU.VP,false,PVP);gl.uniform3fv(PU.eye,eye);gl.uniform1f(PU.fogD,PFD);gl.uniform1f(PU.uS,proj[5]*H*.5);gl.uniform1f(PU.uMax,PMAX);gl.uniform3fv(PU.fogC,FOG);gl.uniform1f(PU.t,Math.floor(t*12));
  gl.enable(gl.BLEND);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,PB);for(const k of['p','c','s'])gl.enableVertexAttribArray(pA[k]);
- for(const k of[0,2,3,1]){const a=EQ[k].length?PQ[k].concat(EQ[k]):PQ[k].slice();PQ[k].length=0;if(!a.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.vertexAttribPointer(pA.p,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pA.c,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pA.s,1,gl.FLOAT,false,28,24);
+ for(const k of[2,0,3,1]){const a=EQ[k].length?PQ[k].concat(EQ[k]):PQ[k].slice();PQ[k].length=0;if(!a.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.vertexAttribPointer(pA.p,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pA.c,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pA.s,1,gl.FLOAT,false,28,24);
   if(k===1||k===3)gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PU.K,k);gl.drawArrays(gl.POINTS,0,a.length/7);DC++}
  for(const k of['p','c','s'])gl.disableVertexAttribArray(pA[k]);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr);bindCube();gl.vertexAttrib3f(aC,0,0,0);gl.vertexAttrib3f(aE,0,0,0)}
-function drawStatic(e,t,eye){const d=EN[e.k],sh=SHAPE[e.k]||[1,1,1,0],R=d.r*(e.k==='boss'?1.6:1);if(e.sd==null)e.sd=++SDN;
- const ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx;
- const wk=e.atk>0?1-e.atk/e.wind:0,hit=e.hit>0,cy=e.y+sh[3]*d.r,sq=1-wk*.25,thr=THR(),tint=[.72+.28*d.col[0],.72+.28*d.col[1],.72+.28*d.col[2]],n=NP[e.k]||20;
- for(let i=0;i<n*(EK>=3?.6:1);i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06)continue;
-  const a=u*6.283+t*(.6+q*1.4)*(i%2?1:-1),z=v*2-1,rr=Math.cbrt(.25+.75*w),ring=Math.sqrt(1-z*z)*rr,shed=i%4===0?(t*(.5+q)+u)%1:0,out=(1+shed*.7)*R*sq,j=d.r*.08;
-  const lx=Math.cos(a)*ring*sh[0]*out+rnd(-j,j),lz=Math.sin(a)*ring*sh[1]*out+rnd(-j,j),ly=z*rr*sh[2]*out+rnd(-j,j);
-  const g=Math.random(),sz=R*(.3+.28*w)*(1-shed*.6);
-  const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.16+.6*g*g);
-  ept(0,e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz,sz,c)}
+/* Wyatt fork: per-type animation. f stride speed, bob height, sway side-to-side, sq squash, lean forward, legs (flickering leg streaks), tend (hanging tendrils) */
+const ANIM={mite:{f:14,bob:.14,sway:0,sq:.1,legs:6,lean:.25},split:{f:9,bob:.1,sway:.1,sq:.18,legs:6,lean:.15},husk:{f:3.2,bob:.12,sway:.18,sq:.08,legs:4,lean:.1},
+ warden:{f:7,bob:.08,sway:.04,sq:.05,legs:4,lean:.05},mole:{f:10,bob:.06,sway:.05,sq:.12,legs:4,lean:.35},spit:{f:5,bob:.25,sway:.1,sq:.14,tend:3},
+ anchor:{f:2,bob:.08,sway:.12,sq:.06,legs:8,lean:.05},boss:{f:1.5,bob:.15,sway:.06,sq:.1,tend:5}};
+function drawStatic(e,t,eye){const d=EN[e.k],sh=SHAPE[e.k]||[1,1,1,0],R=d.r*(e.k==='boss'?1.6:1),A=Object.assign({f:4,bob:.1,sway:0,sq:0,lean:0,legs:0,tend:0},ANIM[e.k]);if(e.sd==null)e.sd=++SDN;
+ const ry=Math.atan2(S.pl.x-e.x,S.pl.z-e.z),fx=Math.sin(ry),fz=Math.cos(ry),rx=fz,rz=-fx,C=CLR;
+ const ph=e.ph*A.f,fly=!!d.fly,ground=!e.climb&&!fly&&e.y<3,sn=Math.abs(Math.sin(ph)),bob=(fly?Math.sin(ph):sn)*A.bob*R,sway=Math.sin(ph*.5)*A.sway*R,sqy=1-A.sq*sn,sqx=1+A.sq*.5*sn;
+ const wk=e.atk>0?1-e.atk/e.wind:0,hit=e.hit>0,cy=e.y+sh[3]*d.r+bob,sq=1-wk*.25,thr=THR(),m=.28+.5*C,tint=[1-m+m*d.col[0],1-m+m*d.col[1],1-m+m*d.col[2]],n=NP[e.k]||20;
+ const Wp=(lx,ly,lz)=>[e.x+fx*lx+rx*lz,cy+ly,e.z+fz*lx+rz*lz];
+ // dark core so overlapping clouds read as separate bodies, plus a dark blot on the floor under grounded static
+ {const q=Wp(0,0,0);ept(2,q[0],q[1],q[2],R*2.1*(sh[0]+sh[1])/2*sq,Z3);if(ground)ept(2,e.x,.06,e.z,R*1.9,Z3)}
+ for(let i=0;i<n*(EK>=3?.6:1);i++){const s0=e.sd*97+i*13,u=h1(s0),v=h1(s0+1),w=h1(s0+2),q=h1(s0+3);if(Math.random()<.06*(1-C))continue;
+  const a=u*6.283+t*(.6+q*1.4)*(i%2?1:-1)*(1-.5*C),z=v*2-1,rr=Math.cbrt(.25+.75*w),ring=Math.sqrt(1-z*z)*rr,shed=i%4===0?((t*(.5+q)+u)%1)*(1-.7*C):0,out=(1+shed*.7)*R*sq,j=d.r*.08*(1-.7*C);
+  let lx=Math.cos(a)*ring*sh[0]*out*sqx+rnd(-j,j),lz=Math.sin(a)*ring*sh[1]*out*sqx+rnd(-j,j),ly=z*rr*sh[2]*out*sqy+rnd(-j,j);lx+=ly*A.lean;lz+=sway*(ly/R+.5);
+  const g=C?Math.random()*(1-.6*C)+.45*C:Math.random(),sz=R*(.3+.28*w)*(1-shed*.6)*(1-.25*C);
+  const c=hit?[1,1,1]:wk>.5&&Math.random()<wk?scl(thr,.6):e.k==='boss'&&i%3===0?scl(TVB[i%7],.4+.5*g):scl(tint,.16+.6*g*g),P=Wp(lx,ly,lz);
+  ept(0,P[0],P[1],P[2],sz,c)}
+ const lc=scl(tint,.32+.2*C);
+ if(A.legs&&ground){const nl=A.legs,hy=-R*sh[2]*.45*sqy,gy=-(cy-.05);for(let j=0;j<nl;j++){const side=j%2?1:-1,row=j>>1,rows=nl/2,al=(rows>1?row/(rows-1)-.5:0)*R*sh[0]*1.3,p=ph+row*2.1+(side>0?Math.PI:0),lift=Math.max(0,Math.sin(p))*.3*R,ff=Math.cos(p)*.3*R;
+  for(let k=1;k<=3;k++){const f=k/3,P=Wp(al+ff*f,hy+(gy+lift-hy)*f,side*R*sh[1]*(.7+.45*f));ept(0,P[0],P[1],P[2],R*(.2-.04*k),lc)}}}
+ if(A.tend){for(let j=0;j<A.tend;j++){const a=j/A.tend*6.283+t*.3;for(let k=1;k<=5;k++){const sw=Math.sin(t*3+j+k*.6)*.22*R*k/5,P=Wp(Math.cos(a)*R*.45+sw,-R*sh[2]*.55-k*.32*R,Math.sin(a)*R*.45);ept(0,P[0],P[1],P[2],R*.15*(1-k/7),lc)}}}
  const ne=TIER[e.k]||1,es=R*(.2+.03*(5-ne)),bl=((t*.37+e.sd*.61)%4)<.08?.15:1,ec=scl(thr,1+wk*.8),fr=sh[0]*R*.92*sq,up0=sh[2]*R*.25+(e.k==='warden'?R*.95:0);
- // 1 eye centred, 2 side by side, 3+ evenly spaced on a circle (first eye at the top)
+ /* 1 eye centred, 2 side by side, 3+ evenly spaced on a circle (first eye at the top) */
  const rr=ne<3?es*.95:es*1.05/Math.sin(Math.PI/ne);
  for(let i=0;i<ne;i++){const ang=ne===1?0:ne===2?(i?0:Math.PI):-Math.PI/2+i*2*Math.PI/ne,o=ne===1?0:Math.cos(ang)*rr,up=up0-(ne<3?0:Math.sin(ang)*rr),ex=e.x+fx*fr+rx*o,ez=e.z+fz*fr+rz*o;
   ept(2,ex,cy+up,ez,es*2.4,Z3);ept(1,ex+fx*.05,cy+up,ez+fz*.05,es*2.2,scl(ec,bl))}}
 function render(now){
  DC=0;gl.viewport(0,0,W,H);gl.clearColor(...FOG,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place',dm=S.mode==='demo';let eye;
+ bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place'||S.mode==='build',dm=S.mode==='demo';let eye;
  if(dm){const a=t*.07;eye=[Math.cos(a)*34,15+Math.sin(t*.13)*3,Math.sin(a)*34];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[0,0,0],[0,1,0])));gl.uniform1f(U.fogD,.014)}else
  if(ovm){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const pts=[...S.tiles.keys()].map(k=>k.split(',').map(Number)).concat((S.cands||[]).map(c=>[c.x,c.z]));
   for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
-  const cx=(x0+x1)/2*T,cz=(z0+z1)/2*T,k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,h=Math.max(24,ez/k,ex/(k*W/H));
+  const k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,bm=S.mode==='build',h=Math.max(24,ez/k,ex/(k*W/H))*(bm?(H/W<.6?1.7:1.45):1),cx=(x0+x1)/2*T,cz=(z0+z1)/2*T+(bm?h*k*(H/W<.6?.4:.38):0);// build view: pull back and lift the board above the build panel
   S.ov={cx,cz,h};eye=[cx,h,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx,0,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
  else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,PVP=VPM);gl.uniform1f(U.fogD,.026)}
- gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:Q>=3?60*60:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:.13);setLights(dm?[0,4,0]:eye,!ovm);
+ gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:Q>=3?60*60:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:AMB);setLights(dm?[0,4,0]:eye,!ovm);
  for(let i=0;i<36;i++){const a=i*2.39996+t*.004,rr=78+(i*37%60),y=-26+(i*13%46)+Math.sin(t*.25+i)*2,x=Math.cos(a)*rr+S.pl.x*.3,z=Math.sin(a)*rr+S.pl.z*.3,ry=t*.05*(i%2?1:-1)+i,k=i%4;
   if(k===0){box(x,y,z,3,2.4,2.4,ry,[.2,.19,.18]);box(x+Math.sin(ry)*1.22,y+.1,z+Math.cos(ry)*1.22,2.3,1.7,.05,ry,Z3,scl([.35,.55,.6],.2+.3*Math.random()))}
   else if(k===1){box(x,y,z,1.6,4,1.8,ry,[.22,.24,.21]);for(let d=0;d<3;d++)box(x+Math.sin(ry)*.92,y+1.2-d*1.2,z+Math.cos(ry)*.92,1.2,.12,.05,ry,[.4,.4,.36])}
@@ -62,12 +74,14 @@ function render(now){
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
+ itemsRender(t);if(S.below.length)drawBelow();
  for(const n of S.nades){const bl=n.t<.4&&Math.sin(t*50)>0,ry=t*6,c=Math.cos(ry),s2=Math.sin(ry);// Degausser: a spinning tube of test-pattern colour bars, strobing before it goes off
   for(let i=0;i<7;i++){const o=(i-3)*.046;box(n.x+c*o,n.y+.15,n.z-s2*o,.046,.3,.14,ry,Z3,scl(TVB[i],bl?1.4:.8))}box(n.x,n.y-.02,n.z,.36,.05,.17,ry,[.12,.12,.12]);box(n.x,n.y+.32,n.z,.36,.05,.17,ry,[.12,.12,.12])}
  PFD=dm?.014:ovm?.004:.026;
- if(S.skyT>0&&!ovm){const k=Math.min(1,S.skyT);for(let i=0;i<300;i++){const u=h1(i*7.1),v=h1(i*3.3),w=h1(i*1.7);pt(0,eye[0]+(u-.5)*14,eye[1]-9+((w*18+t*(18+w*10))%18),eye[2]+(v-.5)*14,.16+.2*v,scl([.95,.95,1],.75*k+.35*Math.random()))}}// TV snow rushing past while you fall
+ if(S.skyT>0&&!ovm){const k=Math.min(1,S.skyT);for(let i=0;i<300;i++){const u=h1(i*7.1),v=h1(i*3.3),w=h1(i*1.7);pt(0,eye[0]+(u-.5)*14,eye[1]-9+((((w*18+(S.skyDir||1)*t*(18+w*10))%18)+18)%18),eye[2]+(v-.5)*14,.16+.2*v,scl([.95,.95,1],.75*k+.35*Math.random()))}}// TV snow rushing past while you fall
  for(const p of S.fx)box(p.x,p.y,p.z,p.s,p.s,p.s,p.life*9,Z3,scl(p.c,Math.min(1,p.life*2)));
  flushPts(eye,t);
+ buildOverlay(t);
  if(S.mode==='place'&&S.cands){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);const ac=TILES[S.placing].ac;
   for(const c of S.cands)if(c!==S.sel)box(c.x*T,-.4,c.z*T,T-.4,.3,T-.4,0,Z3,scl(ac,.1),.2);
   {const pc=new Set();if(S.sel&&S.L)for(let i=0;i<9;i++)if(!S.L.g[i]){const[r,c]=rc(i);pc.add(gk(3*S.sel.x+c-1,3*S.sel.z+r-1))}

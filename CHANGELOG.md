@@ -2,6 +2,15 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v63 (Wyatt fork)
+A fork built from Wyatt's ideas, on the `wyatt` branch. Live at myrmecbruh.github.io/dead_signal/wyatt/ and its own Claude link.
+- Floors: you start five floors down (B5 Dead air, B4 Snow, B3 Rolling picture, B2 Ghosting, B1 Fine tuning). Beating a boss gets you a Stairwell card at your next tune; lay it and step into its column of light to climb. You keep your rig, tune and weapons; the new floor starts on a fresh board, and the floors you left show far below. Each floor has its own static mix (Splitters from B4, Wardens from B3). Climbing out of B1 reaches the surface: a win, with its own ending and run-log entry.
+- The higher you climb, the clearer the signal: less screen noise and scanlines, a lighter dawn-coloured void, and static that holds together better (fewer dropped flecks, steadier, more of its own colour).
+- Static is easier to count in a crowd: every one has a dark core and a dark blot on the floor beneath it, and the HUD shows how many are out.
+- Animations per type: Crawlers skitter on flickering legs, Splitters wobble, Hulks lumber and sway, Wardens march, Burrowers dig forward, Floaters pulse with hanging tendrils, bosses heave.
+- Build mode (B, or BUILD on touch): an overhead view of your plates and a panel of builds paid for with scrap: Sentry Gun (20, shoots static within 16), Spike Trap (12, stabs static on its cell every 1.5 s), Hum Snare (10, halves static speed on its cell), Tube Mine (8, one big blast when static steps on it). Up to 6 per floor; the game waits while you build. Click a cell (or tap it twice) to build.
+- Fixed a shader quirk where soft-edged sprites could draw as hard squares on some graphics drivers.
+
 ## v62
 - Scaling rule: player upgrades add, enemies grow exponentially, so no build stays invincible.
 - Player: damage, fire rate, move speed, turret damage, melee damage, shard value and pickup range upgrades now add (+15% each Hot Signal, and so on) instead of multiplying on top of each other. Rack parts add +12% damage.
