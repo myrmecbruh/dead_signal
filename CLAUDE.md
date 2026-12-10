@@ -11,4 +11,4 @@
 
 ## Wyatt fork (this branch)
 - Fork of Dead Signal with floors (B5 to the surface), build mode and animated static; extra code in `src/game/15w-wyatt.js`. Test with `node tools/sim-wyatt.js index.html` too.
-- Publish: build here, then copy `index.html` to `wyatt/index.html` on `main` (drop the manifest link, point icons at `../icons/`, title "Dead Signal: Wyatt Fork") so Pages serves https://myrmecbruh.github.io/dead_signal/wyatt/; also republish the fork's own Claude artifact. Never merge this branch into main unless the owner asks.
+- Publish: build here, then copy `index.html` to `wyatt/index.html` on `main` (only change the title to "Dead Signal: Wyatt Fork"; icon links are absolute to `/dead_signal/wyatt/icons/`, and `wyatt/manifest.webmanifest` on main is the fork's own manifest) so Pages serves https://myrmecbruh.github.io/dead_signal/wyatt/; also republish the fork's own Claude artifact. Never merge this branch into main unless the owner asks.
