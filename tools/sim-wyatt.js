@@ -1,7 +1,7 @@
 // Wyatt fork checks: build mode, connected decks (walkable stairs, links, live lower decks), the surface, per-deck static mix. Usage: node tools/sim-wyatt.js index.html
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 let js=html.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g,'');
-js=js.replace(/\}\s*$/,'globalThis.__T={get S(){return S},get CLR(){return CLR},FOG,start,update,render,buildAt,enterBuild,exitBuild,mk,spawn,genLayout,cands,validPlace,buildWalls,damage,spawnBoss,levelUp,choose,place,floorH,key,LH,FLOORS,get CLRv(){return CLR}};}');
+js=js.replace(/\}\s*$/,'globalThis.__T={get S(){return S},get CLR(){return CLR},FOG,start,update,render,buildAt,enterBuild,exitBuild,mk,spawn,genLayout,cands,validPlace,buildWalls,damage,spawnBoss,levelUp,choose,place,floorH,rayWalls,key,LH,FLOORS,get CLRv(){return CLR}};}');
 const noop=()=>{};const P=()=>new Proxy(function(){},{get:(t,k)=>typeof k==='string'&&/^[A-Z_0-9]+$/.test(k)?1:k==='createImageData'?(()=>({data:new Uint8ClampedArray(160*90*4)})):(k==='getAttribLocation'?()=>0:P()),apply:()=>P()});
 const els={};function el(id){return els[id]||(els[id]={id,style:{},classList:{_s:new Set(),add(c){this._s.add(c)},remove(c){this._s.delete(c)},toggle(c,v){v?this._s.add(c):this._s.delete(c)},contains(c){return this._s.has(c)}},textContent:'',innerHTML:'',disabled:false,checked:false,firstChild:{textContent:''},querySelectorAll:()=>[],querySelector:()=>({focus:noop,textContent:''}),getContext:()=>P(),requestPointerLock:()=>Promise.resolve(),addEventListener:noop,getBoundingClientRect:()=>({left:0,top:0,width:150,height:150}),offsetWidth:150})}
 globalThis.document={getElementById:el,addEventListener:noop,exitPointerLock:noop,pointerLockElement:null};globalThis.addEventListener=noop;globalThis.innerWidth=1280;globalThis.innerHeight=720;
@@ -30,7 +30,8 @@ for(let lv=0;lv<5;lv++){S=T.S;S.en=[];const st=stairOn(lv);ok(!!st,'stairwell pl
 ok(T.FOG[0]>fog0[0]&&T.CLRv>.99,'fog lifts and clarity rises with height');
 // static follows you up: a mite at the foot of the first stairs climbs to the player on deck 1
 T.start('lineman');S=T.S;S.pl.hp=S.pl.max=1e9;S.spawnT=S.brT=S.moleT=1e9;S.nextBoss=1e9;S.wT=1e9;S.en=[];
-const s1=stairOn(0);walkUp(s1);for(let i=0;i<30;i++)T.update(1/60);ok(S.pl.lv===1,'player is on deck 1');
+const s1=stairOn(0);{const[dx,dz]=s1.L.rd,mx=(3*s1.c.x+dx/2)*16/3,mz=(3*s1.c.z+dz/2)*16/3,o=h=>[mx-dz*6,h,mz-dx*6],d=[dz,0,dx];ok(T.rayWalls(o(8),d,12)>=12&&T.rayWalls(o(1),d,12)<12,'stair sides block low (steps) but you can shoot across above the rail')}
+walkUp(s1);for(let i=0;i<30;i++)T.update(1/60);ok(S.pl.lv===1,'player is on deck 1');
 const lk=[...S.lk.keys()].find(k=>k.split(',').length===2);const[lx,lz]=lk.split(',').map(Number);
 const far=[...S.cells.keys()].filter(k=>k.split(',').length===2&&!S.cells.get(k).ramp).map(k=>k.split(',').map(Number)).sort((a,b)=>Math.hypot(b[0]-lx,b[1]-lz)-Math.hypot(a[0]-lx,a[1]-lz))[0];
 const m=T.mk('mite',far[0]*16/3,.45,far[1]*16/3);m.lv=0;m.base=0;S.en.push(m);let up=0;for(let i=0;i<60*40&&!up;i++){S.pl.hp=1e9;T.update(1/60);if(m.lv===1)up=i}

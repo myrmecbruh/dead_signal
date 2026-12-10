@@ -2,6 +2,9 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v65 (Wyatt fork)
+- No invisible walls beside stairs: the sides only block as high as the steps and rail you can see, so you can shoot and throw across a staircase.
+
 ## v64 (Wyatt fork)
 - Decks are one connected level. A Stairwell is now a real staircase (12 steps across two cells, with side rails) that climbs one deck, about 9 units, onto a new landing plate above. Nothing resets: lower decks stay on the board, keep spawning their own static, and static paths up the stairs after you. You can walk back down.
 - Each deck has its own static mix and clarity, which follow the deck you stand on. Stairs off the top deck (B1) lead to the surface.

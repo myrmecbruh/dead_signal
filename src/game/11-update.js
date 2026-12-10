@@ -87,11 +87,11 @@ function update(dt){
  for(const s of S.shots){const st=Math.hypot(s.vx,s.vy,s.vz)*dt;if(rayWalls([s.x,s.y,s.z],norm([s.vx,s.vy,s.vz]),st)<st){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.life-=dt;if(Math.hypot(s.x-p.x,s.y-ph,s.z-p.z)<.9){s.life=0;hurt((s.dm||10)*EDM(),0,s.x-s.vx,s.z-s.vz,s.src||'shot');if(S.mode!=='play')return}}
  for(const c of S.cans.slice())if(c.fuse!=null){c.fuse-=dt;if(c.fuse<=0){explode(c);if(S.mode!=='play')return}}
  S.grenT-=dt;if(S.gren>=3)S.grenT=30;else if(S.grenT<=0){S.gren++;S.grenT=30}
- for(const n of S.nades){n.vy-=24*dt;const nx=n.x+n.vx*dt,nz=n.z+n.vz*dt;let hw=false;for(const w of S.walls)if(n.y<(w.y0||0)+(w.h||WH)&&n.y>(w.y0||0)-.2&&nx>w.x0-.15&&nx<w.x1+.15&&nz>w.z0-.15&&nz<w.z1+.15){hw=true;break}
+ for(const n of S.nades){n.vy-=24*dt;const nx=n.x+n.vx*dt,nz=n.z+n.vz*dt;let hw=false;for(const w of S.walls)if(n.y<wTop(w,nx,nz)&&n.y>(w.y0||0)-.2&&nx>w.x0-.15&&nx<w.x1+.15&&nz>w.z0-.15&&nz<w.z1+.15){hw=true;break}
   if(hw){n.vx*=-.4;n.vz*=-.4}else{n.x=nx;n.z=nz}n.y+=n.vy*dt;const nf=floorH(n.x,n.z,n.y);if(n.vy<0&&nf&&n.y<nf.h+.15&&n.y>nf.h-1){n.y=nf.h+.15;n.vy*=-.35;n.vx*=.6;n.vz*=.6;if(Math.abs(n.vy)>1)tone(900,.04,'square',.02)}
   for(const e of S.en)if(!e.dead&&Math.hypot(e.x-n.x,e.y-n.y,e.z-n.z)<EN[e.k].r+.3){n.t=0;break}
   n.t-=dt;if(n.t<=0||n.y<-25){n.done=1;if(n.y>-8)degauss(n)}}S.nades=S.nades.filter(n=>!n.done);
- for(const s of S.shots)for(const w of S.walls)if(s.y>(w.y0||0)&&s.y<(w.y0||0)+(w.h||WH)&&s.x>w.x0&&s.x<w.x1&&s.z>w.z0&&s.z<w.z1){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);break}
+ for(const s of S.shots)for(const w of S.walls)if(s.y>(w.y0||0)&&s.y<wTop(w,s.x,s.z)&&s.x>w.x0&&s.x<w.x1&&s.z>w.z0&&s.z<w.z1){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);break}
  S.shots=S.shots.filter(s=>s.life>0);
  const mag=6*S.magnet;for(const o of S.orbs){o.life-=dt;const dx=p.x-o.x,dy=ph-o.y,dz=p.z-o.z,d=Math.hypot(dx,dy,dz)||1;
   const s=d<mag?(1-d/mag)*30+6:!floorAt(o.x,o.z)?14:0;if(s){o.x+=dx/d*s*dt;o.y+=dy/d*s*dt;o.z+=dz/d*s*dt}if(d<1.3){o.life=0;if(o.c){S.coins++;S.scrapIn++;tone(1500+Math.random()*300,.04,'triangle',.02)}else{S.xp+=S.xpMul;tone(900+Math.random()*400,.05,'sine',.02)}}}

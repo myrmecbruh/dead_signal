@@ -55,7 +55,7 @@ function buildWalls(){S.walls=[];S.rails=[];S.cells=new Map();S.wset=new Set();S
   if(tl.t==='rack')pr(2,.4,2);if(tl.t==='van'){P(wb(px,pz,4.2,2.2,tl),2.4,1);S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS),lv))}if(tl.t==='organ')pr(2.4,1.2,3.5);if(tl.t==='sentry')pr(.8,.8,2.2);else if(tl.t==='beam')pr(.8,.8,1.6);else if(tl.t==='vend')pr(1.5,.8,2.2);else if(tl.t==='cache'&&!tl.open)pr(1.7,1.7,1.2)
   if(tl.t==='stair'&&L.rd){/* stairs: centre cell and the cell toward rd climb one full deck; walls along both sides and under the top end */
    const[dx,dz]=L.rd,X1=3*x,Z1=3*z,X2=X1+dx,Z2=Z1+dz,ramp={x0:(X1-dx/2)*CS,z0:(Z1-dz/2)*CS,dx,dz};S.cells.get(gk(X1,Z1,lv)).ramp=ramp;S.cells.get(gk(X2,Z2,lv)).ramp=ramp;
-   const sx=dz,sz=dx;for(const sd of[-1,1]){const cx=(X1+dx/2)*CS+sx*sd*(CS/2-.15),cz=(Z1+dz/2)*CS+sz*sd*(CS/2-.15);P(wb(cx,cz,dx?2*CS:.3,dz?2*CS:.3,tl),LH+1.2).stairSide=1;
+   const sx=dz,sz=dx;for(const sd of[-1,1]){const cx=(X1+dx/2)*CS+sx*sd*(CS/2-.15),cz=(Z1+dz/2)*CS+sz*sd*(CS/2-.15);const sw=P(wb(cx,cz,dx?2*CS:.3,dz?2*CS:.3,tl),LH+1.2);sw.stairSide=1;sw.ramp=ramp;
     S.wset.add(ge(X1,Z1,X1+sx*sd,Z1+sz*sd,lv));S.wset.add(ge(X2,Z2,X2+sx*sd,Z2+sz*sd,lv))}
    P(wb((X2+dx/2)*CS-dx*.15,(Z2+dz/2)*CS-dz*.15,dx?.3:CS,dz?.3:CS,tl),LH-1.6).stairEnd=1;
    tl.top={x:(X2+dx/2)*CS,z:(Z2+dz/2)*CS,lv};
@@ -92,12 +92,14 @@ function flow(){const p=S.pl,s=gk(Math.round(p.x/CS),Math.round(p.z/CS),p.lv||0)
   for(const nk of S.lk.get(k)||[]){const[X2,Z2]=nk.split(',').map(Number);if(S.cells.has(nk))nb.push([nk,X2,Z2])}
   for(const[nk,X2,Z2]of nb){const nd=dk+(S.pcell.has(k)?5:1);if(D.has(nk)&&D.get(nk)<=nd)continue;D.set(nk,nd);F.set(nk,[(X+X2)/2*CS,(Z+Z2)/2*CS]);open.push(nk)}}}
 function spawnAt(k,sg,q){const er=EN[k].r,b=(sg.lv||0)*LH,e=mk(k,sg.x-sg.nx*(er+.1)+sg.nz*q,b+rnd(-16,-10),sg.z-sg.nz*(er+.1)+sg.nx*q);e.climb=true;e.nx=sg.nx;e.nz=sg.nz;e.lv=sg.lv||0;e.base=b;S.en.push(e)}
-function pushOut(o,r,list,y){let hit=false;for(const w of(list||S.walls)){if(y!=null&&(y>(w.y0||0)+(w.h||WH)||y<(w.y0||0)-1.8))continue;const qx=Math.max(w.x0,Math.min(o.x,w.x1)),qz=Math.max(w.z0,Math.min(o.z,w.z1)),dx=o.x-qx,dz=o.z-qz,d=Math.hypot(dx,dz);
+/* top of a wall at x,z: stair sides follow the slope (solid steps plus a rail), so they only block up to the rail, never as a tall invisible wall */
+function wTop(w,x,z){if(!w.ramp)return(w.y0||0)+(w.h||WH);const r=w.ramp,s=Math.max(0,Math.min(1,((x-r.x0)*r.dx+(z-r.z0)*r.dz)/(2*CS)));return w.y0+LH*s+1.1}
+function pushOut(o,r,list,y){let hit=false;for(const w of(list||S.walls)){if(y!=null&&(y>wTop(w,o.x,o.z)||y<(w.y0||0)-1.8))continue;const qx=Math.max(w.x0,Math.min(o.x,w.x1)),qz=Math.max(w.z0,Math.min(o.z,w.z1)),dx=o.x-qx,dz=o.z-qz,d=Math.hypot(dx,dz);
  if(d<r){hit=true;if(d>1e-4){o.x+=dx/d*(r-d);o.z+=dz/d*(r-d)}else{const a=o.x-w.x0,b=w.x1-o.x,c=o.z-w.z0,e=w.z1-o.z,m=Math.min(a,b,c,e);
   if(m===a)o.x=w.x0-r;else if(m===b)o.x=w.x1+r;else if(m===c)o.z=w.z0-r;else o.z=w.z1+r}}}return hit}
 function rayWalls(o,d,maxT){let best=maxT;for(const w of S.walls){let t0=0,t1=best,ok=true;const lo=[w.x0,w.y0||0,w.z0],hi=[w.x1,(w.y0||0)+(w.h||WH),w.z1];
  for(let a=0;a<3;a++){if(Math.abs(d[a])<1e-6){if(o[a]<lo[a]||o[a]>hi[a]){ok=false;break}}else{let ta=(lo[a]-o[a])/d[a],tb=(hi[a]-o[a])/d[a];if(ta>tb){const q=ta;ta=tb;tb=q}
-  t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1){ok=false;break}}}if(ok&&t0<best)best=t0}return best}
+  t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1){ok=false;break}}}if(ok&&w.ramp){const P=t=>o[1]+d[1]*t<=wTop(w,o[0]+d[0]*t,o[2]+d[2]*t);ok=P(t0)||P(t1)||P((t0+t1)/2)}if(ok&&t0<best)best=t0}return best}
 function rot(){if(S.L)S.L=rotL(S.L);tone(500,.06,'triangle',.04)}
 const tileAt=(x,z,L)=>S.tiles.get(key(Math.round(x/T),Math.round(z/T),L));
 function fwd(){const c=Math.cos(S.pitch);return[-Math.sin(S.yaw)*c,Math.sin(S.pitch),-Math.cos(S.yaw)*c]}
