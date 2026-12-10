@@ -18,7 +18,7 @@ function closeIntro(){if(S.mode!=='intro')return;$('bintro').classList.add('hidd
 function spawnBoss(){const a=Math.random()*Math.PI*2,p=S.pl;let e;
  if(S.bossN%2===1&&S.segs.length){const pl=S.esegs.length?S.esegs:S.segs;spawnAt('anchor',pl[Math.random()*pl.length|0],0);e=S.en.pop();e.ript=4}else e=mk('boss',p.x+Math.cos(a)*46,-14,p.z+Math.sin(a)*46);
  e.hp=e.max=(e.k==='anchor'?3000:2200)*.45*EHP()*(1+.35*S.bossN)*(S.modN==='Heavy static'?1.25:S.modN==='Clear night'?.75:1);$('bossn').textContent=e.k==='anchor'?'THE ANCHOR':'TEST SIGNAL';$('warn').textContent='A TEST SIGNAL IS BREAKING THROUGH';e.cd=4;S.bossN++;S.boss=e;S.en.push(e);bossIntro(e.k);S.warnT=3.5;S.intro=3;$('lbox').classList.add('on');setTimeout(()=>$('lbox').classList.remove('on'),3000);tone(60,2,'sawtooth',.1,1.5);hiss(1.5,.15,700)}
-function aimDir(){const f=fwd();if(!TOUCH||!S)return f;const eye=eyePos();let best=null,bc=.965;for(const e of S.en){if(e.dead||e.y<-10||!seeE(eye,e))continue;const v=sub([e.x,e.y,e.z],eye),l=Math.hypot(...v);if(l>40)continue;const c=dot(norm(v),f);if(c>bc&&rayWalls(eye,norm(v),l)>=l-EN[e.k].r){bc=c;best=v}}return best?norm(add(scl(f,.35),scl(norm(best),.65))):f}
+function aimDir(){const f=fwd();if(!TOUCH||!S)return f;const eye=eyePos();let best=null,bc=.965;for(const e of S.en){if(e.dead||e.y<(e.base||0)-10||!seeE(eye,e))continue;const v=sub([e.x,e.y,e.z],eye),l=Math.hypot(...v);if(l>40)continue;const c=dot(norm(v),f);if(c>bc&&rayWalls(eye,norm(v),l)>=l-EN[e.k].r){bc=c;best=v}}return best?norm(add(scl(f,.35),scl(norm(best),.65))):f}
 /* Breaker swings. a/b: view-model yaw and elevation (start, end); wa/wy: world arc yaw offset and height (start, end); f: whoosh pitch.
    Quick swings chain 0 slash -> 1 backhand -> 2 overhead chop (finisher); a fresh combo sometimes opens with 3 uppercut. */
 const SWING=[{a:[-1.15,1.0],b:[.35,-.15],wa:[-.8,.8],wy:[.25,-.15],f:140},{a:[.95,-1.1],b:[-.1,.3],wa:[.8,-.8],wy:[-.1,.25],f:160},
@@ -53,7 +53,8 @@ function lance(w,c){const eye=eyePos(),f=aimDir(),rt=norm(cross(f,[0,1,0])),mult
  for(let q=0;q<3;q++){const o=scl(rt,(q-1)*.06);S.lines.push({a:add(mz,o),b:add(end,o),c:scl(w.col,1.2),life:.15,max:.15})}
  for(let q=0;q<12;q++){const k=q/12*bt;S.fx.push({x:eye[0]+f[0]*k,y:eye[1]+f[1]*k,z:eye[2]+f[2]*k,vx:rnd(-.5,.5),vy:rnd(-.5,.5),vz:rnd(-.5,.5),life:.35,c:w.col,s:.15,g:0})}
  S.lt.push({x:end[0],y:end[1],z:end[2],r:12,c:w.col,life:.3,max:.3});S.recoil=.25;S.flash=.08;S.shake=Math.max(S.shake,.12+.15*c);tone(120,.4,'sawtooth',.07,.4);hiss(.4,.15,2500)}
-function spawn(){const t=TT();let k=pickW(FLOORS[S.floor].mix);// Wyatt fork: each floor has its own static mix
+function spawn(){const t=TT(),C=S.segs.filter(s=>s.ch),E=S.esegs.length?S.esegs:C.length?C:S.segs;if(!E.length)return;const sg=E[Math.random()*E.length|0];
+ let k=pickW(FLOORS[Math.min(FLOORS.length-1,(sg.lv||0)+1)].mix);/* Wyatt fork: each deck has its own static mix */
  if(k==='husk'&&t<12)k='mite';if(k==='warden'&&t<20)k='mite';if(k==='spit'&&S.en.filter(e=>e.k==='spit').length>=5+t/60)k='mite';
- if(EN[k].fly){const a=Math.random()*Math.PI*2,R=rnd(52,62),p=S.pl;S.en.push(mk(k,p.x+Math.cos(a)*R,rnd(-10,-4),p.z+Math.sin(a)*R));return}
- const C=S.segs.filter(s=>s.ch),E=S.esegs.length?S.esegs:C.length?C:S.segs;if(!E.length)return;spawnAt(k,E[Math.random()*E.length|0],rnd(-CS/2+.9,CS/2-.9))}
+ if(EN[k].fly){const a=Math.random()*Math.PI*2,R=rnd(52,62),p=S.pl,e=mk(k,p.x+Math.cos(a)*R,p.y+rnd(-10,-4),p.z+Math.sin(a)*R);e.base=(p.lv||0)*LH;S.en.push(e);return}
+ spawnAt(k,sg,rnd(-CS/2+.9,CS/2-.9))}

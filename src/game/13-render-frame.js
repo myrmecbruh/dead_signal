@@ -44,10 +44,10 @@ function render(now){
  DC=0;gl.viewport(0,0,W,H);gl.clearColor(...FOG,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  bindCube();const t=now/1000,sk=S.shake*(LOWSHK?.25:1),ovm=S.mode==='place'||S.mode==='build',dm=S.mode==='demo';let eye;
  if(dm){const a=t*.07;eye=[Math.cos(a)*34,15+Math.sin(t*.13)*3,Math.sin(a)*34];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[0,0,0],[0,1,0])));gl.uniform1f(U.fogD,.014)}else
- if(ovm){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const pts=[...S.tiles.keys()].map(k=>k.split(',').map(Number)).concat((S.cands||[]).map(c=>[c.x,c.z]));
+ if(ovm){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const vd0=S.bdeck||0,pts=[...S.tiles.entries()].filter(([,tl])=>(tl.lv||0)===vd0).map(([k])=>k.split(',').map(Number)).concat((S.cands||[]).map(c=>[c.x,c.z]));
   for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
   const k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,bm=S.mode==='build',h=Math.max(24,ez/k,ex/(k*W/H))*(bm?(H/W<.6?1.7:1.45):1),cx=(x0+x1)/2*T,cz=(z0+z1)/2*T+(bm?h*k*(H/W<.6?.4:.38):0);// build view: pull back and lift the board above the build panel
-  S.ov={cx,cz,h};eye=[cx,h,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx,0,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
+  S.ov={cx,cz,h};eye=[cx,h+vd0*LH,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx,vd0*LH,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
  else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,PVP=VPM);gl.uniform1f(U.fogD,.026)}
  gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:Q>=3?60*60:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:AMB);setLights(dm?[0,4,0]:eye,!ovm);
  for(let i=0;i<36;i++){const a=i*2.39996+t*.004,rr=78+(i*37%60),y=-26+(i*13%46)+Math.sin(t*.25+i)*2,x=Math.cos(a)*rr+S.pl.x*.3,z=Math.sin(a)*rr+S.pl.z*.3,ry=t*.05*(i%2?1:-1)+i,k=i%4;
@@ -55,17 +55,17 @@ function render(now){
   else if(k===1){box(x,y,z,1.6,4,1.8,ry,[.22,.24,.21]);for(let d=0;d<3;d++)box(x+Math.sin(ry)*.92,y+1.2-d*1.2,z+Math.cos(ry)*.92,1.2,.12,.05,ry,[.4,.4,.36])}
   else if(k===2){box(x,y,z,5,.5,5,ry,[.2,.2,.19]);box(x,y+.3,z,4.6,.1,.3,ry,Z3,[.25,.22,.08])}
   else{box(x,y,z,.5,6,.5,ry,[.24,.24,.24]);box(x,y+3.2,z,1.4,.3,.6,ry,Z3,scl([.9,.7,.35],.5+.3*Math.sin(t*3+i)))}}
- {const stat=q=>BATCH&&S.time-q.born>1.3,sig=[...S.tiles.values()].filter(stat).length+'c'+[...S.tiles.values()].filter(q=>q.cor).length+'|'+S.walls.length+'|'+S.segs.length+'|'+S.rails.length+'|'+S.cans.length;if(sig!==S.bsig){S.bsig=sig;buildBatch(t,stat)}if(S.bN)drawBatch();
-  for(const[k,tl]of S.tiles){BM=stat(tl)?2:0;drawTile(k,tl,t)}for(const q of S.segs){BM=stat(q.tl)?2:0;drawSeg(q)}for(const w of S.walls){BM=w.tl.born!=null&&stat(w.tl)?2:0;drawWall(w)}for(const w of S.rails){BM=stat(w.tl)&&!(w.off>0)?2:0;drawRail(w)}BM=0}
+ {const stat=q=>BATCH&&S.time-q.born>1.3,sig=[...S.tiles.values()].filter(stat).length+'c'+[...S.tiles.values()].filter(q=>q.cor).length+'|'+S.walls.length+'|'+S.segs.length+'|'+S.rails.length+'|'+S.cans.length;if(sig!==S.bsig){S.bsig=sig;buildBatch(t,stat)}const vd=S.bdeck||0,hide=tl=>ovm&&(tl.lv||0)>vd;/* overhead views show only your deck and below */if(S.bN&&!ovm)drawBatch();
+  for(const[k,tl]of S.tiles){if(hide(tl))continue;BM=!ovm&&stat(tl)?2:0;YOFF=(tl.lv||0)*LH;drawTile(k,tl,t)}for(const q of S.segs){if(hide(q.tl))continue;BM=!ovm&&stat(q.tl)?2:0;YOFF=(q.lv||0)*LH;drawSeg(q)}for(const w of S.walls){if(hide(w.tl))continue;BM=!ovm&&w.tl.born!=null&&stat(w.tl)?2:0;YOFF=w.y0||0;drawWall(w)}for(const w of S.rails){if(hide(w.tl))continue;BM=!ovm&&stat(w.tl)&&!(w.off>0)?2:0;YOFF=w.y0||0;drawRail(w)}BM=0;YOFF=0}
  for(const fl of S.fields)for(let q=0;q<10;q++){const a=q/10*Math.PI*2+t;box(fl.x+Math.cos(a)*4.5,.15,fl.z+Math.sin(a)*4.5,.3,.1,.3,a,Z3,scl([.4,.8,1],Math.min(1,fl.t)*.6))}
  for(const c of S.cracks){const k=1-c.t/1.6;for(let q=0;q<5;q++){const a=q*1.257+c.x;box(c.x+Math.cos(a)*k*1.3,.02,c.z+Math.sin(a)*k*1.3,.12+k*.9,.03,.12,a,[.05,.04,.04],scl([.9,.35,.15],k*.5))}if(Math.random()<.3)S.fx.push({x:c.x+rnd(-1,1),y:.2,z:c.z+rnd(-1,1),vx:0,vy:rnd(1,2.5),vz:0,life:.6,c:[.4,.35,.3],s:.15,g:2})}
  for(const b of S.breaches){const s=b.s;spot(s.x-s.nx*.7,s.z-s.nz*.7,-s.nz,s.nx,CS-.6,-7,3.2,1.1+.4*Math.sin(t*5))}
- for(const c of S.cans){const lit=c.fuse!=null,fl=lit&&Math.sin(t*40)>0,body=fl?[1,.9,.6]:[.62,.1,.08],bl=Math.sin(t*5+c.x*3)>.3;// explosive barrel: octagonal drum, hazard band, blinking warning light
+ for(const c of S.cans){YOFF=(c.lv||0)*LH;const lit=c.fuse!=null,fl=lit&&Math.sin(t*40)>0,body=fl?[1,.9,.6]:[.62,.1,.08],bl=Math.sin(t*5+c.x*3)>.3;// explosive barrel: octagonal drum, hazard band, blinking warning light
   for(const r of[0,.785])box(c.x,.6,c.z,.82,1.2,.82,r,body,lit?[.8,.3,.05]:Z3);for(const y of[.18,1.02])for(const r of[0,.785])box(c.x,y,c.z,.88,.06,.88,r,[.25,.08,.06]);
   for(const r of[0,.785])box(c.x,.68,c.z,.86,.2,.86,r,[.1,.1,.08],Z3);for(let i=0;i<8;i++){const a=i*.785+.39;box(c.x+Math.sin(a)*.47,.68,c.z+Math.cos(a)*.47,.18,.22,.05,a,[.1,.09,.02],[.95,.75,.08])}
-  box(c.x,1.27,c.z,.14,.12,.14,0,Z3,lit||bl?[1,.1,.12]:[.15,.02,.02])}
+  box(c.x,1.27,c.z,.14,.12,.14,0,Z3,lit||bl?[1,.1,.12]:[.15,.02,.02])}YOFF=0;
  for(const e of S.en)if(e.climb===true&&e.y>-9){const r=EN[e.k].r;spot(e.x,e.z,-e.nz,e.nx,r*2,e.y-1,2.6,.45+.9*Math.max(0,1+e.y/9))}
- if(ovm){const p=S.pl;box(p.x,1,p.z,.9,2,.9,0,Z3,[.36,.88,.9]);box(p.x-Math.sin(S.yaw)*.9,1.8,p.z-Math.cos(S.yaw)*.9,.4,.4,.4,0,Z3,[.36,.88,.9])}
+ if(ovm){const p=S.pl;box(p.x,p.y+1,p.z,.9,2,.9,0,Z3,[.36,.88,.9]);box(p.x-Math.sin(S.yaw)*.9,p.y+1.8,p.z-Math.cos(S.yaw)*.9,.4,.4,.4,0,Z3,[.36,.88,.9])}
  const BARS=[[.9,.9,.9],[.9,.9,.2],[.2,.9,.9],[.2,.9,.2],[.9,.2,.9],[.9,.2,.2],[.2,.2,.9]];
  for(const o of S.orbs)box(o.x,o.y+Math.sin(t*4+o.x)*.1,o.z,o.c?.18:.22,o.c?.28:.22,o.c?.06:.22,t*3+o.z,Z3,o.c?[1,.82,.25]:[.3,.9,.95]);
  const reb=S.mode==='place'?!EQ[0].length:(FRN++)%EK===0;if(reb)for(const q of EQ)q.length=0;// enemies redraw every EK frames (adaptive, see perfCtl)
@@ -74,7 +74,7 @@ function render(now){
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
- itemsRender(t);if(S.below.length)drawBelow();
+ itemsRender(t);YOFF=0;
  for(const n of S.nades){const bl=n.t<.4&&Math.sin(t*50)>0,ry=t*6,c=Math.cos(ry),s2=Math.sin(ry);// Degausser: a spinning tube of test-pattern colour bars, strobing before it goes off
   for(let i=0;i<7;i++){const o=(i-3)*.046;box(n.x+c*o,n.y+.15,n.z-s2*o,.046,.3,.14,ry,Z3,scl(TVB[i],bl?1.4:.8))}box(n.x,n.y-.02,n.z,.36,.05,.17,ry,[.12,.12,.12]);box(n.x,n.y+.32,n.z,.36,.05,.17,ry,[.12,.12,.12])}
  PFD=dm?.014:ovm?.004:.026;
@@ -83,15 +83,15 @@ function render(now){
  flushPts(eye,t);
  buildOverlay(t);
  if(S.mode==='place'&&S.cands){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);const ac=TILES[S.placing].ac;
-  for(const c of S.cands)if(c!==S.sel)box(c.x*T,-.4,c.z*T,T-.4,.3,T-.4,0,Z3,scl(ac,.1),.2);
-  {const pc=new Set();if(S.sel&&S.L)for(let i=0;i<9;i++)if(!S.L.g[i]){const[r,c]=rc(i);pc.add(gk(3*S.sel.x+c-1,3*S.sel.z+r-1))}
-   for(const sg of S.segs)if(sg.ch||sg.hot||sg.ent){const sealed=sg.ent&&pc.has(gk(Math.round((sg.x-sg.nx*CS/2)/CS),Math.round((sg.z-sg.nz*CS/2)/CS)));box(sg.x-sg.nx*.4,.5,sg.z-sg.nz*.4,sg.nx?.5:CS,.3,sg.nx?CS:.5,0,Z3,sealed?[.3,.9,.95]:sg.hot?[1,.4,.1]:THR(),.5)}
-   if(S.sel&&S.L)for(const[i,dx,dz]of S.L.en||[]){const[wx,wz]=cellW(S.sel.x,S.sel.z,i),[r,c]=rc(i),cov=S.cells.has(gk(3*S.sel.x+c-1+dx,3*S.sel.z+r-1+dz));box(wx+dx*(CS/2-.3),.7,wz+dz*(CS/2-.3),dx?.5:CS-.4,.5,dx?CS-.4:.5,0,Z3,cov?[.3,.9,.95]:THR(),.7)}}
-  if(S.sel&&S.L){const ok=S.selOk,gc=ok?ac:[1,.15,.2],L=S.L;for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,-.4,wz,CS-.3,.9,CS-.3,0,Z3,scl(gc,.45+.2*Math.sin(t*8)),.6);if(i===L.pc&&!PADS.includes(S.placing))box(wx,1.2,wz,1.2,2.4,1.2,0,Z3,scl(gc,.6),.6)}
-   for(const[a,b]of L.wl){const[ax,az]=cellW(S.sel.x,S.sel.z,ri(...a)),[bx,bz]=cellW(S.sel.x,S.sel.z,ri(...b)),hz=a[1]===b[1];box((ax+bx)/2,WH/2,(az+bz)/2,hz?CS:WT,WH,hz?WT:CS,0,Z3,scl(gc,.7),.6)}
-   for(const i of L.cn){const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,.6,wz,.9,1.2,.9,0,Z3,[1,.4,.1],.5)}
-   for(let q=0;q<(S.rk||0);q++)box(S.sel.x*T-T/2+1.5+q*1.2,1.5,S.sel.z*T-T/2+1.5,.8,.8,.8,t,Z3,[1,.85,.3],.8);
-   const nm=TILES[S.placing].name;const cmb=[];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=S.tiles.get(key(S.sel.x+dx,S.sel.z+dz));if(nb)for(const[a,b,txt]of COMBOS)if((S.placing===a&&nb.t===b)||(S.placing===b&&nb.t===a)){const n=txt.split(':')[0];if(!cmb.includes(n))cmb.push(n)}}
+  const DY=(S.bdeck||0)*LH;for(const c of S.cands)if(c!==S.sel)box(c.x*T,DY-.4,c.z*T,T-.4,.3,T-.4,0,Z3,scl(ac,.1),.2);
+  {const pc=new Set();if(S.sel&&S.L)for(let i=0;i<9;i++)if(!S.L.g[i]){const[r,c]=rc(i);pc.add(gk(3*S.sel.x+c-1,3*S.sel.z+r-1,S.bdeck||0))}
+   for(const sg of S.segs)if((sg.ch||sg.hot||sg.ent)&&(sg.lv||0)===(S.bdeck||0)){const sealed=sg.ent&&pc.has(gk(Math.round((sg.x-sg.nx*CS/2)/CS),Math.round((sg.z-sg.nz*CS/2)/CS),sg.lv||0));box(sg.x-sg.nx*.4,DY+.5,sg.z-sg.nz*.4,sg.nx?.5:CS,.3,sg.nx?CS:.5,0,Z3,sealed?[.3,.9,.95]:sg.hot?[1,.4,.1]:THR(),.5)}
+   if(S.sel&&S.L)for(const[i,dx,dz]of S.L.en||[]){const[wx,wz]=cellW(S.sel.x,S.sel.z,i),[r,c]=rc(i),cov=S.cells.has(gk(3*S.sel.x+c-1+dx,3*S.sel.z+r-1+dz,S.bdeck||0));box(wx+dx*(CS/2-.3),DY+.7,wz+dz*(CS/2-.3),dx?.5:CS-.4,.5,dx?CS-.4:.5,0,Z3,cov?[.3,.9,.95]:THR(),.7)}}
+  if(S.sel&&S.L){const ok=S.selOk,gc=ok?ac:[1,.15,.2],L=S.L;for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,DY-.4,wz,CS-.3,.9,CS-.3,0,Z3,scl(gc,.45+.2*Math.sin(t*8)),.6);if(i===L.pc&&!PADS.includes(S.placing))box(wx,DY+1.2,wz,1.2,2.4,1.2,0,Z3,scl(gc,.6),.6)}
+   for(const[a,b]of L.wl){const[ax,az]=cellW(S.sel.x,S.sel.z,ri(...a)),[bx,bz]=cellW(S.sel.x,S.sel.z,ri(...b)),hz=a[1]===b[1];box((ax+bx)/2,DY+WH/2,(az+bz)/2,hz?CS:WT,WH,hz?WT:CS,0,Z3,scl(gc,.7),.6)}
+   for(const i of L.cn){const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,DY+.6,wz,.9,1.2,.9,0,Z3,[1,.4,.1],.5)}
+   for(let q=0;q<(S.rk||0);q++)box(S.sel.x*T-T/2+1.5+q*1.2,DY+1.5,S.sel.z*T-T/2+1.5,.8,.8,.8,t,Z3,[1,.85,.3],.8);
+   const nm=TILES[S.placing].name;const cmb=[];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=S.tiles.get(key(S.sel.x+dx,S.sel.z+dz,S.bdeck||0));if(nb)for(const[a,b,txt]of COMBOS)if((S.placing===a&&nb.t===b)||(S.placing===b&&nb.t===a)){const n=txt.split(':')[0];if(!cmb.includes(n))cmb.push(n)}}
    $('hint').firstChild.textContent=(S.selOk?'':'BLOCKED · ')+nm.toUpperCase()+(RANKED.includes(S.placing)?' +'+(S.rk||0):'')+(cmb.length?' · COMBO: '+cmb.join(', ').toUpperCase():'')+(TOUCH?' · TAP A SLOT, THEN PLACE':' · CLICK TO PLACE · R ROTATES · RED = STATIC ENTRY · TEAL = SEALED BY THIS PLATE')}
   gl.depthMask(true);gl.disable(gl.BLEND)}
  if(S.lines.length){let n=0;for(const l of S.lines){if(n>=588)break;LB.set(l.a,n);LB.set(l.b,n+3);n+=6}

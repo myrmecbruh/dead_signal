@@ -9,4 +9,4 @@ function reset(ch){const C=CHARS[ch];S={char:ch,coins:0,cans:[],crit:0,critX:2,r
  tiles:new Map([['0,0',{t:'core',L:{g:Array(9).fill(0),wl:[],pc:4,cn:[],en:[[1,0,-1],[5,1,0],[7,0,1],[3,-1,0]]},born:-9,cd:0,aim:0}]]),breaches:[],brT:22,lt:[],cracks:[],hist:[],floor:1,below:[],items:[],stairOK:0,won:0,dmgBy:{},lastHit:null,picks:[],scrapIn:0,scrapOut:0,nThrown:0,revUsed:0,bossKills:0,fpsMin:999,qMax:0,dust:[],dn:[],fields:[],shotN:0,still:0,pl:{x:0,y:0,z:0,vx:0,vz:0,vy:0,hp:C.hp,max:C.hp,ground:true},
  yaw:0,pitch:0,en:[],shots:[],lines:[],fx:[],time:0,kills:0,lvl:1,xp:0,need:5,spawnT:1.5,mode:'play',prev:'play',
  weapons:C.w.slice(),swing:0,rails:[],wi:C.w.length-1,cool:0,fired:false,dmgMul:1,rateMul:1,speedMul:1,hurtT:0,shake:0,recoil:0,flash:0,bob:0,amp:false,mend:false,placing:null,sel:null,orbs:[],walls:[],wmask:0,static:0,mouse:null,ov:null,magnet:1,dashCd:0,inv:0,nextBoss:180,bossN:0,boss:null,warnT:0,gren:2,grenT:30,nades:[]}}
-const key=(x,z)=>x+','+z;
+const key=(x,z,L)=>L?x+','+z+','+L:x+','+z;

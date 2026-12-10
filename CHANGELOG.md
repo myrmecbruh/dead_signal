@@ -2,6 +2,11 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v64 (Wyatt fork)
+- Decks are one connected level. A Stairwell is now a real staircase (12 steps across two cells, with side rails) that climbs one deck, about 9 units, onto a new landing plate above. Nothing resets: lower decks stay on the board, keep spawning their own static, and static paths up the stairs after you. You can walk back down.
+- Each deck has its own static mix and clarity, which follow the deck you stand on. Stairs off the top deck (B1) lead to the surface.
+- Plate placing, build mode and the minimap work on the deck you are standing on; decks above you are hidden in the overhead views.
+
 ## v63 (Wyatt fork)
 A fork built from Wyatt's ideas, on the `wyatt` branch. Live at myrmecbruh.github.io/dead_signal/wyatt/ and its own Claude link.
 - Floors: you start five floors down (B5 Dead air, B4 Snow, B3 Rolling picture, B2 Ghosting, B1 Fine tuning). Beating a boss gets you a Stairwell card at your next tune; lay it and step into its column of light to climb. You keep your rig, tune and weapons; the new floor starts on a fresh board, and the floors you left show far below. Each floor has its own static mix (Splitters from B4, Wardens from B3). Climbing out of B1 reaches the surface: a win, with its own ending and run-log entry.
