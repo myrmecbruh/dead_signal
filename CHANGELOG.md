@@ -2,6 +2,12 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v66 (Wyatt fork)
+- Beating a boss gives a free Stairwell that you must place right away (no card, no backing out). It is no longer offered at tunes.
+- Stairs climb straight up to a new plate directly above the Stairwell, with a railed hole over the stairs. From then on, plates and builds only go on the top deck.
+- Phones play in landscape: a rotate prompt covers portrait and the game pauses (Android also locks the orientation in fullscreen).
+- Plate labels and taps in the overhead views line up with the plates on phones where the window width is not the canvas width.
+
 ## v65 (Wyatt fork)
 - No invisible walls beside stairs: the sides only block as high as the steps and rail you can see, so you can shoot and throw across a staircase.
 

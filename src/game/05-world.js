@@ -36,7 +36,7 @@ function genLayout(type){if(type==='stair'){/* full floor; rd = direction the st
 const cellW=(x,z,i)=>{const[r,c]=rc(i);return[x*T+(c-1)*CS,z*T+(r-1)*CS]};
 /* floorH(x,z,y): the highest walkable surface at (x,z) that is no more than a step (1.2) above y, over every deck: {h,t,lv,c} or null.
    Stair cells also offer their slope (see rampH). With y omitted it looks from far above (any surface). */
-function rampH(c,x,z){const r=c.ramp;const s=Math.max(0,Math.min(1,((x-r.x0)*r.dx+(z-r.z0)*r.dz)/(2*CS)));return c.lv*LH+s*LH}
+function rampH(c,x,z){const r=c.ramp;const s=Math.max(0,Math.min(1,((x-r.x0)*r.dx+(z-r.z0)*r.dz)/r.len));return c.lv*LH+s*LH}
 function floorH(x,z,y){if(!S.cells)return null;const X=Math.round(x/CS),Z=Math.round(z/CS),yy=y==null?1e9:y+1.2;let best=null;
  for(let L=0;L<=S.maxDeck;L++){const c=S.cells.get(gk(X,Z,L));if(!c)continue;let h=L*LH;if(h<=yy&&(!best||h>best.h))best={h,t:c.t,lv:L,c};if(c.ramp){const rh=rampH(c,x,z);if(rh<=yy&&(!best||rh>best.h))best={h:rh,t:c.t,lv:L,c,ramp:1}}}return best}
 function floorAt(x,z,y){const f=floorH(x,z,y);return f?f.t:null}
@@ -53,19 +53,19 @@ function buildWalls(){S.walls=[];S.rails=[];S.cells=new Map();S.wset=new Set();S
   if(tl.t==='tower'){P(wb(px,pz,3,3,tl),9).spire=1}
   const pr=(sx,sz,h)=>{P(wb(px,pz,sx,sz,tl),h,1);S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS),lv))};if(tl.t==='tower')S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS),lv));
   if(tl.t==='rack')pr(2,.4,2);if(tl.t==='van'){P(wb(px,pz,4.2,2.2,tl),2.4,1);S.pcell.add(gk(Math.round(px/CS),Math.round(pz/CS),lv))}if(tl.t==='organ')pr(2.4,1.2,3.5);if(tl.t==='sentry')pr(.8,.8,2.2);else if(tl.t==='beam')pr(.8,.8,1.6);else if(tl.t==='vend')pr(1.5,.8,2.2);else if(tl.t==='cache'&&!tl.open)pr(1.7,1.7,1.2)
-  if(tl.t==='stair'&&L.rd){/* stairs: centre cell and the cell toward rd climb one full deck; walls along both sides and under the top end */
-   const[dx,dz]=L.rd,X1=3*x,Z1=3*z,X2=X1+dx,Z2=Z1+dz,ramp={x0:(X1-dx/2)*CS,z0:(Z1-dz/2)*CS,dx,dz};S.cells.get(gk(X1,Z1,lv)).ramp=ramp;S.cells.get(gk(X2,Z2,lv)).ramp=ramp;
-   const sx=dz,sz=dx;for(const sd of[-1,1]){const cx=(X1+dx/2)*CS+sx*sd*(CS/2-.15),cz=(Z1+dz/2)*CS+sz*sd*(CS/2-.15);const sw=P(wb(cx,cz,dx?2*CS:.3,dz?2*CS:.3,tl),LH+1.2);sw.stairSide=1;sw.ramp=ramp;
-    S.wset.add(ge(X1,Z1,X1+sx*sd,Z1+sz*sd,lv));S.wset.add(ge(X2,Z2,X2+sx*sd,Z2+sz*sd,lv))}
-   P(wb((X2+dx/2)*CS-dx*.15,(Z2+dz/2)*CS-dz*.15,dx?.3:CS,dz?.3:CS,tl),LH-1.6).stairEnd=1;
-   tl.top={x:(X2+dx/2)*CS,z:(Z2+dz/2)*CS,lv};
-   const up=gk(X2+dx,Z2+dz,lv+1),me=gk(X2,Z2,lv);S.open.add(ge(X2,Z2,X2+dx,Z2+dz,lv+1));S.open.add(ge(X2,Z2,X2+dx,Z2+dz,lv));
+  if(tl.t==='stair'&&L.rd){/* stairs climb straight up to the plate directly above: from the middle of the back cell to the front edge of the centre cell (1.5 cells, one full deck); the landing above has a hole over the centre cell. Walls along both sides and under the top end */
+   const[dx,dz]=L.rd,X1=3*x,Z1=3*z,ramp={x0:(X1-dx)*CS,z0:(Z1-dz)*CS,dx,dz,len:1.5*CS};S.cells.get(gk(X1,Z1,lv)).ramp=ramp;S.cells.get(gk(X1-dx,Z1-dz,lv)).ramp=ramp;
+   const sx=dz,sz=dx;for(const sd of[-1,1]){/* side walls start a third into the back cell so static walking across the back cell does not snag on their ends */const cx=(X1-dx/12)*CS+sx*sd*(CS/2-.15),cz=(Z1-dz/12)*CS+sz*sd*(CS/2-.15);const sw=P(wb(cx,cz,dx?7/6*CS:.3,dz?7/6*CS:.3,tl),LH+1.2);sw.stairSide=1;sw.ramp=ramp;
+    S.wset.add(ge(X1,Z1,X1+sx*sd,Z1+sz*sd,lv))}
+   P(wb((X1+dx/2)*CS-dx*.15,(Z1+dz/2)*CS-dz*.15,dx?.3:CS,dz?.3:CS,tl),LH-1.6).stairEnd=1;S.wset.add(ge(X1,Z1,X1+dx,Z1+dz,lv));
+   tl.top={x:(X1+dx/2)*CS,z:(Z1+dz/2)*CS,lv};
+   const up=gk(X1+dx,Z1+dz,lv+1),me=gk(X1,Z1,lv);S.open.add(ge(X1,Z1,X1+dx,Z1+dz,lv+1));
    (S.lk.get(me)||S.lk.set(me,[]).get(me)).push(up);(S.lk.get(up)||S.lk.set(up,[]).get(up)).push(me);if(lv>=FLOORS.length-2)S.stairTop=tl}}
  for(const[kk,cl]of S.cells){const[X,Z]=kk.split(',').map(Number),lv=cl.lv,y0=lv*LH,cx=X*CS,cz=Z*CS;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(S.cells.has(gk(X+dx,Z+dz,lv)))continue;
   if(S.open.has(ge(X,Z,X+dx,Z+dz,lv)))continue;/* stair mouth: no rail, no climbing edge */
   const fc=dz?cz+dz*(CS/2-.07):cx+dx*(CS/2-.07),c0=(dz?cx:cz)-CS/2,c1=(dz?cx:cz)+CS/2,ch=!!tileAt((X+dx)*CS,(Z+dz)*CS,lv),ent=!ch&&(cl.t.L.en||[]).some(([i,ex,ez])=>i===cl.i&&ex===dx&&ez===dz),r0=S.rails.length;rseg(S.rails,dz!==0,fc,c0,c1,cl.t);
   for(let q=r0;q<S.rails.length;q++){S.rails[q].y0=y0;S.rails[q].h=3.5;if(ent)S.rails[q].ent=1}
-  if(cl.t.t!=='van'&&!cl.ramp)S.segs.push({x:cx+dx*CS/2,z:cz+dz*CS/2,nx:-dx,nz:-dz,ch,ent,tl:cl.t,lv,y0})}}
+  if(cl.t.t!=='van'&&!cl.ramp&&!(S.cells.get(gk(X+dx,Z+dz,lv-1))||{}).ramp)S.segs.push({x:cx+dx*CS/2,z:cz+dz*CS/2,nx:-dx,nz:-dz,ch,ent,tl:cl.t,lv,y0})}}
  for(const[kk,cl]of S.cells){if(cl.ramp)continue;const[X,Z]=kk.split(',').map(Number),pp=propAt(X,Z,cl.lv);if(pp){const w=wb(pp.ox,pp.oz,pp.ax,pp.az,cl.t);w.h=pp.h;w.prop=1;w.y0=cl.lv*LH;S.walls.push(w)}}
  for(const c of S.cans){const w=wb(c.x,c.z,.9,.9,{t:'plain',born:-9});w.h=1.2;w.prop=1;w.y0=(c.lv||0)*LH;S.walls.push(w);S.pcell.add(gk(Math.round(c.x/CS),Math.round(c.z/CS),c.lv||0))}
  for(const[k,tl]of S.tiles){const[x,z]=k.split(',').map(Number),lv=tl.lv||0;tl.adj=new Set();for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=S.tiles.get(key(x+dx,z+dz,lv));if(n)tl.adj.add(n.t)}
@@ -84,7 +84,7 @@ function cellGraphOK(cells,ws,lv){if(!cells.size)return true;const st=cells.keys
  while(q.length){const k=q.pop(),[X,Z]=k.split(',').map(Number);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nk=gk(X+dx,Z+dz,lv);if(!cells.has(nk)||seen.has(nk)||ws.has(ge(X,Z,X+dx,Z+dz,lv)))continue;seen.add(nk);q.push(nk)}}return seen.size===cells.size}
 function validPlace(c,L){const lv=c.lv||0,cells=new Set([...S.cells.entries()].filter(([,v])=>v.lv===lv).map(([k])=>k)),ws=new Set(S.wset);
  for(let i=0;i<9;i++)if(!L.g[i]){const[r,cc]=rc(i);cells.add(gk(3*c.x+cc-1,3*c.z+r-1,lv))}
- for(const[a,b]of L.wl)ws.add(ge(3*c.x+a[1]-1,3*c.z+a[0]-1,3*c.x+b[1]-1,3*c.z+b[0]-1,lv));if(L.rd&&S.tiles.has(key(c.x+L.rd[0],c.z+L.rd[1],lv+1)))return false;return cellGraphOK(cells,ws,lv)}
+ for(const[a,b]of L.wl)ws.add(ge(3*c.x+a[1]-1,3*c.z+a[0]-1,3*c.x+b[1]-1,3*c.z+b[0]-1,lv));if(L.rd&&S.tiles.has(key(c.x,c.z,lv+1)))return false;return cellGraphOK(cells,ws,lv)}
 function validAny(L){for(const c of cands()){let l=L;for(let i=0;i<4;i++){if(validPlace(c,l))return true;l=rotL(l)}}return false}
 function flow(){const p=S.pl,s=gk(Math.round(p.x/CS),Math.round(p.z/CS),p.lv||0);if(s===S.fk&&S.flow)return;S.fk=s;const F=new Map();S.flow=F;if(!S.cells.has(s))return;F.set(s,null);
  const D=new Map([[s,0]]),open=[s];while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(D.get(open[i])<D.get(open[bi]))bi=i;const k=open[bi];open[bi]=open[open.length-1];open.pop();const dk=D.get(k),[X,Z,L=0]=k.split(',').map(Number);
@@ -93,7 +93,7 @@ function flow(){const p=S.pl,s=gk(Math.round(p.x/CS),Math.round(p.z/CS),p.lv||0)
   for(const[nk,X2,Z2]of nb){const nd=dk+(S.pcell.has(k)?5:1);if(D.has(nk)&&D.get(nk)<=nd)continue;D.set(nk,nd);F.set(nk,[(X+X2)/2*CS,(Z+Z2)/2*CS]);open.push(nk)}}}
 function spawnAt(k,sg,q){const er=EN[k].r,b=(sg.lv||0)*LH,e=mk(k,sg.x-sg.nx*(er+.1)+sg.nz*q,b+rnd(-16,-10),sg.z-sg.nz*(er+.1)+sg.nx*q);e.climb=true;e.nx=sg.nx;e.nz=sg.nz;e.lv=sg.lv||0;e.base=b;S.en.push(e)}
 /* top of a wall at x,z: stair sides follow the slope (solid steps plus a rail), so they only block up to the rail, never as a tall invisible wall */
-function wTop(w,x,z){if(!w.ramp)return(w.y0||0)+(w.h||WH);const r=w.ramp,s=Math.max(0,Math.min(1,((x-r.x0)*r.dx+(z-r.z0)*r.dz)/(2*CS)));return w.y0+LH*s+1.1}
+function wTop(w,x,z){if(!w.ramp)return(w.y0||0)+(w.h||WH);const r=w.ramp,s=Math.max(0,Math.min(1,((x-r.x0)*r.dx+(z-r.z0)*r.dz)/r.len));return w.y0+LH*s+1.1}
 function pushOut(o,r,list,y){let hit=false;for(const w of(list||S.walls)){if(y!=null&&(y>wTop(w,o.x,o.z)||y<(w.y0||0)-1.8))continue;const qx=Math.max(w.x0,Math.min(o.x,w.x1)),qz=Math.max(w.z0,Math.min(o.z,w.z1)),dx=o.x-qx,dz=o.z-qz,d=Math.hypot(dx,dz);
  if(d<r){hit=true;if(d>1e-4){o.x+=dx/d*(r-d);o.z+=dz/d*(r-d)}else{const a=o.x-w.x0,b=w.x1-o.x,c=o.z-w.z0,e=w.z1-o.z,m=Math.min(a,b,c,e);
   if(m===a)o.x=w.x0-r;else if(m===b)o.x=w.x1+r;else if(m===c)o.z=w.z0-r;else o.z=w.z1+r}}}return hit}
@@ -105,5 +105,5 @@ const tileAt=(x,z,L)=>S.tiles.get(key(Math.round(x/T),Math.round(z/T),L));
 function fwd(){const c=Math.cos(S.pitch);return[-Math.sin(S.yaw)*c,Math.sin(S.pitch),-Math.cos(S.yaw)*c]}
 function eyePos(){return[S.pl.x,S.pl.y+1.6+Math.sin(S.bob*2)*.05,S.pl.z]}
 /* empty plate slots next to plates on the deck you are building (S.bdeck) */
-function cands(){const lv=S.bdeck||0,o=new Map();for(const[k,tl]of S.tiles){if((tl.lv||0)!==lv)continue;const[x,z]=k.split(',').map(Number);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const kk=key(x+dx,z+dz,lv);if(!S.tiles.has(kk))o.set(kk,{k:kk,x:x+dx,z:z+dz,lv})}}return[...o.values()]}
+function cands(){const lv=S.maxDeck||0,o=new Map();for(const[k,tl]of S.tiles){if((tl.lv||0)!==lv)continue;const[x,z]=k.split(',').map(Number);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const kk=key(x+dx,z+dz,lv);if(!S.tiles.has(kk))o.set(kk,{k:kk,x:x+dx,z:z+dz,lv})}}return[...o.values()]}
 

@@ -105,3 +105,8 @@ body.touch .bl{white-space:nowrap;font-size:17px}@media (max-width:500px){body.t
 @media (max-width:640px),(max-height:500px){#bitems{grid-template-columns:repeat(2,1fr)}#bitems .pick span{display:none}}
 @media (max-width:500px){body.touch #bBuild{left:16px!important;top:auto!important;bottom:150px!important}}
 @media (max-height:500px){#bitems{grid-template-columns:repeat(4,1fr)!important;gap:6px}#bitems .pick{padding:6px 8px}#bitems .pick small{font-size:14px;margin:0}#bitems .pick b{font-size:14px;margin:0}.bfoot{margin-top:4px;font-size:16px}.bfoot button{min-height:34px;padding:4px 12px}#bpanel{padding:6px}}
+
+/* landscape only on phones */
+#rotl{display:none}
+@media (orientation:portrait) and (pointer:coarse){#rotl{display:flex;position:fixed;inset:0;z-index:999;background:var(--void);align-items:center;justify-content:center;text-align:center;font:22px VT323,monospace;color:var(--bone)}#rotl b{display:block;font-size:64px;color:var(--sig);animation:rotl 1.6s ease-in-out infinite}}
+@keyframes rotl{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}

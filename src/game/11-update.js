@@ -3,10 +3,10 @@ function update(dt){
  const p=S.pl;
  for(const l of S.lines)l.life-=dt;S.lines=S.lines.filter(l=>l.life>0);
  S.toastT=Math.max(0,S.toastT-dt);if(S.mode==='play')for(const w of S.rails)if(w.off>0){w.off-=dt;if(w.off<=0){w.off=0;S.bsig=null}}
- if(S.reward&&S.mode==='play'){S.reward=0;bossReward()}if(S.mode==='play'){S.hT=(S.hT||0)-dt;if(S.hT<=0){S.hT=5;S.hist.push([+S.time.toFixed(1),S.en.length,S.kills,S.lvl,Math.max(0,p.hp|0),Math.round(FPS),Q])}}if(S.tips&&S.mode==='play'){const tp=S.tips[0];if(tp&&S.time>=tp[0]){toast(tp[1]);S.tips.shift()}}for(const l of S.lt)l.life-=dt;S.lt=S.lt.filter(l=>l.life>0);S.static=Math.max(0,S.static-dt);S.recoil=Math.max(0,S.recoil-dt*.8);S.swing=Math.max(0,S.swing-dt);S.flash-=dt;S.shake=Math.max(0,S.shake-dt);S.hurtT=Math.max(0,S.hurtT-dt);if(S.dmgI&&S.mode==='play'){for(const d of S.dmgI)d.t-=dt;S.dmgI=S.dmgI.filter(d=>d.t>0)}
+ if(S.reward&&S.mode==='play'){S.reward=0;bossReward()}else if(S.stairDue&&S.mode==='play')forceStair();if(S.mode==='play'){S.hT=(S.hT||0)-dt;if(S.hT<=0){S.hT=5;S.hist.push([+S.time.toFixed(1),S.en.length,S.kills,S.lvl,Math.max(0,p.hp|0),Math.round(FPS),Q])}}if(S.tips&&S.mode==='play'){const tp=S.tips[0];if(tp&&S.time>=tp[0]){toast(tp[1]);S.tips.shift()}}for(const l of S.lt)l.life-=dt;S.lt=S.lt.filter(l=>l.life>0);S.static=Math.max(0,S.static-dt);S.recoil=Math.max(0,S.recoil-dt*.8);S.swing=Math.max(0,S.swing-dt);S.flash-=dt;S.shake=Math.max(0,S.shake-dt);S.hurtT=Math.max(0,S.hurtT-dt);if(S.dmgI&&S.mode==='play'){for(const d of S.dmgI)d.t-=dt;S.dmgI=S.dmgI.filter(d=>d.t>0)}
  if(S.mode==='build'){buildPick();return}
  if(S.mode==='place'){const cs=cands();let pt=[S.pl.x,S.pl.z];
-  if(S.ov&&S.mouse){const k=Math.tan(.625),a=W/H,nx=S.mouse[0]/innerWidth*2-1,ny=1-S.mouse[1]/innerHeight*2;pt=[S.ov.cx+nx*k*a*S.ov.h,S.ov.cz-ny*k*S.ov.h]}
+  if(S.ov&&S.mouse){const k=Math.tan(.625),a=W/H,R=cvR(),nx=(S.mouse[0]-R.left)/R.width*2-1,ny=1-(S.mouse[1]-R.top)/R.height*2;pt=[S.ov.cx+nx*k*a*S.ov.h,S.ov.cz-ny*k*S.ov.h]}
   let best=null,bd=1e9;for(const c of cs){const d=Math.hypot(c.x*T-pt[0],c.z*T-pt[1]);if(d<bd){bd=d;best=c}}S.sel=best;S.cands=cs;S.selOk=best&&S.L?validPlace(best,S.L):false;return}
  if(S.mode!=='play')return;
  if(S.hs>0){S.hs-=dt;return}

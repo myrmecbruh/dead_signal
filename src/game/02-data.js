@@ -21,7 +21,7 @@ const TILES={
  pad:{name:'Jump Pad',tag:'Mobility · launch',desc:'Step on the pad to launch high over walls and crowds.',col:[.42,.5,.68],ac:[.3,.58,1]},
  van:{name:'Wrecked Van',tag:'Ground · landmark · rare · shelter',desc:'An overturned outside-broadcast van. Nothing climbs this plate\'s edges.',col:[.6,.6,.56],ac:[.92,.9,.82]},
  organ:{name:'Signal Organ',tag:'Support · landmark · rare',desc:'Pipes that play a chord every 6s, wounding all nearby static and mending you.',col:[.5,.64,.56],ac:[.55,1,.8]},
- stair:{name:'Stairwell',tag:'Exit · stairs up a deck',desc:'A staircase up to a new deck above, with its own landing plate. Lower decks stay live, and static can follow you up.',col:[.72,.74,.8],ac:[.95,.97,1]},
+ stair:{name:'Stairwell',tag:'Exit · free after each boss',desc:'Stairs straight up to a new plate directly above. From then on you build on the new deck. Lower decks stay live, and static can follow you up.',col:[.72,.74,.8],ac:[.95,.97,1]},
  tower:{name:'Relay Spire',tag:'Turret · landmark · rare',desc:'A huge transmitter whose beam hits hard. +20 max signal.',col:[.72,.62,.52],ac:[1,.76,.5]}};
 /* Wyatt fork: floors. You start deep (B5) and climb toward the surface; each floor has its own static mix, and the higher you go the clearer the signal. */
 const FLOORS=[null,

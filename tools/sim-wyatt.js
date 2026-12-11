@@ -1,7 +1,7 @@
 // Wyatt fork checks: build mode, connected decks (walkable stairs, links, live lower decks), the surface, per-deck static mix. Usage: node tools/sim-wyatt.js index.html
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 let js=html.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g,'');
-js=js.replace(/\}\s*$/,'globalThis.__T={get S(){return S},get CLR(){return CLR},FOG,start,update,render,buildAt,enterBuild,exitBuild,mk,spawn,genLayout,cands,validPlace,buildWalls,damage,spawnBoss,levelUp,choose,place,floorH,rayWalls,key,LH,FLOORS,get CLRv(){return CLR}};}');
+js=js.replace(/\}\s*$/,'globalThis.__T={get S(){return S},get CLR(){return CLR},FOG,start,update,render,buildAt,enterBuild,exitBuild,mk,spawn,genLayout,cands,validPlace,buildWalls,damage,spawnBoss,levelUp,choose,back,place,floorH,rayWalls,key,LH,FLOORS,get CLRv(){return CLR}};}');
 const noop=()=>{};const P=()=>new Proxy(function(){},{get:(t,k)=>typeof k==='string'&&/^[A-Z_0-9]+$/.test(k)?1:k==='createImageData'?(()=>({data:new Uint8ClampedArray(160*90*4)})):(k==='getAttribLocation'?()=>0:P()),apply:()=>P()});
 const els={};function el(id){return els[id]||(els[id]={id,style:{},classList:{_s:new Set(),add(c){this._s.add(c)},remove(c){this._s.delete(c)},toggle(c,v){v?this._s.add(c):this._s.delete(c)},contains(c){return this._s.has(c)}},textContent:'',innerHTML:'',disabled:false,checked:false,firstChild:{textContent:''},querySelectorAll:()=>[],querySelector:()=>({focus:noop,textContent:''}),getContext:()=>P(),requestPointerLock:()=>Promise.resolve(),addEventListener:noop,getBoundingClientRect:()=>({left:0,top:0,width:150,height:150}),offsetWidth:150})}
 globalThis.document={getElementById:el,addEventListener:noop,exitPointerLock:noop,pointerLockElement:null};globalThis.addEventListener=noop;globalThis.innerWidth=1280;globalThis.innerHeight=720;
@@ -20,17 +20,21 @@ T.render(16);ok(true,'renders with builds placed');
 // connected decks: place a Stairwell on each deck, walk up it, land on the new deck
 const fog0=T.FOG.slice();S.items=[];
 function stairOn(lv){S.bdeck=lv;for(let t=0;t<60;t++){const L=T.genLayout('stair');for(const c of T.cands()){if(T.validPlace(c,L)){S.sel=c;S.placing='stair';S.L=L;if(T.place())return{c,L}}}}return null}
-function walkUp(st){const p=S.pl,[dx,dz]=st.L.rd,x0=(3*st.c.x-dx/2)*16/3,z0=(3*st.c.z-dz/2)*16/3,run=32/3;Object.assign(p,{x:x0+dx*.3,z:z0+dz*.3,vx:0,vy:0,vz:0,ground:true});p.y=T.floorH(p.x,p.z,p.y).h;
- for(let s=.03;s<=1.15&&S.mode==='play';s+=.03){p.x=x0+dx*run*s;p.z=z0+dz*run*s;p.vx=p.vz=0;T.update(1/60)}}
+function walkUp(st){const p=S.pl,[dx,dz]=st.L.rd,x0=(3*st.c.x-dx)*16/3,z0=(3*st.c.z-dz)*16/3,run=8;Object.assign(p,{x:x0+dx*.3,z:z0+dz*.3,vx:0,vy:0,vz:0,ground:true});p.y=T.floorH(p.x,p.z,p.y).h;
+ for(let s=-.1;s<=1.25&&S.mode==='play';s+=.025){p.x=x0+dx*run*s;p.z=z0+dz*run*s;p.vx=p.vz=0;T.update(1/60)}}
 for(let lv=0;lv<5;lv++){S=T.S;S.en=[];const st=stairOn(lv);ok(!!st,'stairwell placed on deck '+lv);if(!st)break;
- if(lv<4){const land=S.tiles.get(T.key(st.c.x+st.L.rd[0],st.c.z+st.L.rd[1],lv+1));ok(land&&land.lv===lv+1&&S.maxDeck===lv+1,'  landing plate appears one deck up');
+ if(lv<4){const land=S.tiles.get(T.key(st.c.x,st.c.z,lv+1));ok(land&&land.lv===lv+1&&S.maxDeck===lv+1&&land.L.g[4]===1,'  landing plate appears directly above, with a stairwell hole');
   const n0=S.tiles.size;walkUp(st);for(let i=0;i<30;i++)T.update(1/60);ok(S.pl.lv===lv+1&&S.floor===lv+2&&Math.abs(S.pl.y-(lv+1)*T.LH)<.3,'  walking up the stairs reaches '+T.FLOORS[S.floor].code+' (y '+S.pl.y.toFixed(1)+')');
-  ok(S.tiles.size===n0&&[...S.tiles.values()].some(t=>(t.lv||0)===0),'  lower decks stay on the board');T.render(16)}
+  ok(T.cands().every(c=>c.lv===lv+1)&&S.tiles.size===n0&&[...S.tiles.values()].some(t=>(t.lv||0)===0),'  lower decks stay on the board; new plates only go on the top deck');T.render(16)}
  else{walkUp(st);ok(S.won&&(S.mode==='win'||S.mode==='over'),'the stairs off the top deck reach the surface')}}
 ok(T.FOG[0]>fog0[0]&&T.CLRv>.99,'fog lifts and clarity rises with height');
+// beating a boss forces a free Stairwell placement that cannot be backed out of
+T.start('lineman');S=T.S;S.pl.hp=S.pl.max=1e9;S.spawnT=S.brT=S.moleT=1e9;S.nextBoss=1e9;S.wT=1e9;S.en=[];
+T.spawnBoss();const bs=S.en.find(e=>e.k==='boss'||e.k==='anchor')||S.boss;T.damage(bs,1e9);for(let i=0;i<5;i++){T.update(1/60);if(S.mode==='lvl')T.choose(S.opts[0])}
+ok(S.mode==='place'&&S.placing==='stair'&&S.forced,'boss kill starts a free, forced Stairwell placement');T.back();ok(S.mode==='place','  it cannot be backed out of');
 // static follows you up: a mite at the foot of the first stairs climbs to the player on deck 1
 T.start('lineman');S=T.S;S.pl.hp=S.pl.max=1e9;S.spawnT=S.brT=S.moleT=1e9;S.nextBoss=1e9;S.wT=1e9;S.en=[];
-const s1=stairOn(0);{const[dx,dz]=s1.L.rd,mx=(3*s1.c.x+dx/2)*16/3,mz=(3*s1.c.z+dz/2)*16/3,o=h=>[mx-dz*6,h,mz-dx*6],d=[dz,0,dx];ok(T.rayWalls(o(8),d,12)>=12&&T.rayWalls(o(1),d,12)<12,'stair sides block low (steps) but you can shoot across above the rail')}
+const s1=stairOn(0);{const[dx,dz]=s1.L.rd,mx=(3*s1.c.x-dx/4)*16/3,mz=(3*s1.c.z-dz/4)*16/3,o=h=>[mx-dz*6,h,mz-dx*6],d=[dz,0,dx];ok(T.rayWalls(o(8),d,12)>=12&&T.rayWalls(o(1),d,12)<12,'stair sides block low (steps) but you can shoot across above the rail')}
 walkUp(s1);for(let i=0;i<30;i++)T.update(1/60);ok(S.pl.lv===1,'player is on deck 1');
 const lk=[...S.lk.keys()].find(k=>k.split(',').length===2);const[lx,lz]=lk.split(',').map(Number);
 const far=[...S.cells.keys()].filter(k=>k.split(',').length===2&&!S.cells.get(k).ramp).map(k=>k.split(',').map(Number)).sort((a,b)=>Math.hypot(b[0]-lx,b[1]-lz)-Math.hypot(a[0]-lx,a[1]-lz))[0];
