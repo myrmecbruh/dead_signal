@@ -1,3 +1,5 @@
+/* an arrow lying flat at an edge point (x,z), pointing along (ux,uz): shaft plus two head bars, gently pulsing inward */
+function arw(x,y,z,ux,uz,c,t){const ry=Math.atan2(-uz,ux),o=.25*Math.sin(t*5),bx=x+ux*(1.1+o),bz=z+uz*(1.1+o);box(bx,y,bz,1.9,.25,.42,ry,Z3,c,.8);const hx=bx+ux*.95,hz=bz+uz*.95;for(const sd of[-1,1]){const a=ry+sd*2.4;box(hx-Math.cos(a)*-.55,y,hz+Math.sin(a)*-.55,1.2,.25,.42,a,Z3,c,.8)}}
 /* enemies are clouds of camera-facing static; eyes = tier */
 const TIER={mite:1,spit:2,split:2,mole:2,husk:3,warden:3,anchor:5,boss:5};let SDN=0;
 const SHAPE={mite:[1.15,.8,.55,0],split:[1,.95,.8,0],mole:[1.25,.75,.45,-.1],husk:[.85,1,1.4,.2],warden:[1,1.05,.9,0],spit:[.9,.9,.9,0],anchor:[1.35,1.1,.75,0],boss:[1,1,1,0]};// forward, side, up radii and centre lift, in units of r
@@ -46,8 +48,8 @@ function render(now){
  if(dm){const a=t*.07;eye=[Math.cos(a)*34,15+Math.sin(t*.13)*3,Math.sin(a)*34];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[0,0,0],[0,1,0])));gl.uniform1f(U.fogD,.014)}else
  if(ovm){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const vd0=S.bdeck||0,pts=[...S.tiles.entries()].filter(([,tl])=>(tl.lv||0)===vd0).map(([k])=>k.split(',').map(Number)).concat((S.cands||[]).map(c=>[c.x,c.z]));
   for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
-  const k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,bm=S.mode==='build',h=Math.max(24,ez/k,ex/(k*W/H))*(bm?(H/W<.6?1.7:1.45):1),cx=(x0+x1)/2*T,cz=(z0+z1)/2*T+(bm?h*k*(H/W<.6?.4:.38):0);// build view: pull back and lift the board above the build panel
-  S.ov={cx,cz,h};eye=[cx,h+vd0*LH,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx,vd0*LH,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
+  const k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,bm=S.mode==='build',h=Math.max(24,ez/k,ex/(k*W/H))*(bm?(H/W<.6?1.7:1.45):1),cx=(x0+x1)/2*T,cz=(z0+z1)/2*T+(bm?h*k*(H/W<.6?.4:.38):0)+((S.pan||[0,0])[1]),cx2=cx+((S.pan||[0,0])[0]);// build view: pull back and lift the board above the build panel; drag pans (S.pan)
+  S.ov={cx:cx2,cz,h};eye=[cx2,h+vd0*LH,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx2,vd0*LH,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
  else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,PVP=VPM);gl.uniform1f(U.fogD,.026)}
  gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:Q>=3?60*60:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:AMB);setLights(dm?[0,4,0]:eye,!ovm);
  for(let i=0;i<36;i++){const a=i*2.39996+t*.004,rr=78+(i*37%60),y=-26+(i*13%46)+Math.sin(t*.25+i)*2,x=Math.cos(a)*rr+S.pl.x*.3,z=Math.sin(a)*rr+S.pl.z*.3,ry=t*.05*(i%2?1:-1)+i,k=i%4;
@@ -85,10 +87,12 @@ function render(now){
  if(S.mode==='place'&&S.cands){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);const ac=TILES[S.placing].ac;
   const DY=(S.bdeck||0)*LH;for(const c of S.cands)if(c!==S.sel)box(c.x*T,DY-.4,c.z*T,T-.4,.3,T-.4,0,Z3,scl(ac,.1),.2);
   {const pc=new Set();if(S.sel&&S.L)for(let i=0;i<9;i++)if(!S.L.g[i]){const[r,c]=rc(i);pc.add(gk(3*S.sel.x+c-1,3*S.sel.z+r-1,S.bdeck||0))}
-   for(const sg of S.segs)if((sg.ch||sg.hot||sg.ent)&&(sg.lv||0)===(S.bdeck||0)){const sealed=sg.ent&&pc.has(gk(Math.round((sg.x-sg.nx*CS/2)/CS),Math.round((sg.z-sg.nz*CS/2)/CS),sg.lv||0));box(sg.x-sg.nx*.4,DY+.5,sg.z-sg.nz*.4,sg.nx?.5:CS,.3,sg.nx?CS:.5,0,Z3,sealed?[.3,.9,.95]:sg.hot?[1,.4,.1]:THR(),.5)}
-   if(S.sel&&S.L)for(const[i,dx,dz]of S.L.en||[]){const[wx,wz]=cellW(S.sel.x,S.sel.z,i),[r,c]=rc(i),cov=S.cells.has(gk(3*S.sel.x+c-1+dx,3*S.sel.z+r-1+dz,S.bdeck||0));box(wx+dx*(CS/2-.3),DY+.7,wz+dz*(CS/2-.3),dx?.5:CS-.4,.5,dx?CS-.4:.5,0,Z3,cov?[.3,.9,.95]:THR(),.7)}}
+   /* walls stand out in orange; static entry points are red arrows pointing in (teal bar when this plate would seal one) */
+   for(const w of S.walls)if(!w.prop&&!w.stairSide&&!w.stairEnd&&!w.spire&&Math.abs((w.y0||0)-DY)<.1)box((w.x0+w.x1)/2,DY+(w.h||WH)+.08,(w.z0+w.z1)/2,w.x1-w.x0+.15,.16,w.z1-w.z0+.15,0,Z3,[1,.42,.2],.9);
+   for(const sg of S.segs)if((sg.ch||sg.hot||sg.ent)&&(sg.lv||0)===(S.bdeck||0)){const sealed=sg.ent&&pc.has(gk(Math.round((sg.x-sg.nx*CS/2)/CS),Math.round((sg.z-sg.nz*CS/2)/CS),sg.lv||0));if(sealed)box(sg.x-sg.nx*.4,DY+.5,sg.z-sg.nz*.4,sg.nx?.5:CS,.3,sg.nx?CS:.5,0,Z3,[.3,.9,.95],.5);else arw(sg.x,DY+.6,sg.z,sg.nx,sg.nz,sg.hot?[1,.4,.1]:THR(),t)}
+   if(S.sel&&S.L)for(const[i,dx,dz]of S.L.en||[]){const[wx,wz]=cellW(S.sel.x,S.sel.z,i),[r,c]=rc(i),cov=S.cells.has(gk(3*S.sel.x+c-1+dx,3*S.sel.z+r-1+dz,S.bdeck||0));if(cov)box(wx+dx*(CS/2-.3),DY+.7,wz+dz*(CS/2-.3),dx?.5:CS-.4,.5,dx?CS-.4:.5,0,Z3,[.3,.9,.95],.7);else arw(wx+dx*CS/2,DY+.8,wz+dz*CS/2,-dx,-dz,THR(),t)}}
   if(S.sel&&S.L){const ok=S.selOk,gc=ok?ac:[1,.15,.2],L=S.L;for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,DY-.4,wz,CS-.3,.9,CS-.3,0,Z3,scl(gc,.45+.2*Math.sin(t*8)),.6);if(i===L.pc&&!PADS.includes(S.placing))box(wx,DY+1.2,wz,1.2,2.4,1.2,0,Z3,scl(gc,.6),.6)}
-   for(const[a,b]of L.wl){const[ax,az]=cellW(S.sel.x,S.sel.z,ri(...a)),[bx,bz]=cellW(S.sel.x,S.sel.z,ri(...b)),hz=a[1]===b[1];box((ax+bx)/2,DY+WH/2,(az+bz)/2,hz?CS:WT,WH,hz?WT:CS,0,Z3,scl(gc,.7),.6)}
+   for(const[a,b]of L.wl){const[ax,az]=cellW(S.sel.x,S.sel.z,ri(...a)),[bx,bz]=cellW(S.sel.x,S.sel.z,ri(...b)),hz=a[1]===b[1];box((ax+bx)/2,DY+WH/2,(az+bz)/2,hz?CS:WT,WH,hz?WT:CS,0,Z3,ok?[1,.42,.2]:scl(gc,.7),.75)}
    for(const i of L.cn){const[wx,wz]=cellW(S.sel.x,S.sel.z,i);box(wx,DY+.6,wz,.9,1.2,.9,0,Z3,[1,.4,.1],.5)}
    for(let q=0;q<(S.rk||0);q++)box(S.sel.x*T-T/2+1.5+q*1.2,DY+1.5,S.sel.z*T-T/2+1.5,.8,.8,.8,t,Z3,[1,.85,.3],.8);
    const nm=TILES[S.placing].name;const cmb=[];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=S.tiles.get(key(S.sel.x+dx,S.sel.z+dz,S.bdeck||0));if(nb)for(const[a,b,txt]of COMBOS)if((S.placing===a&&nb.t===b)||(S.placing===b&&nb.t===a)){const n=txt.split(':')[0];if(!cmb.includes(n))cmb.push(n)}}

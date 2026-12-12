@@ -1,6 +1,7 @@
 /* ---------- render ---------- */
 let W=0,H=0,proj;
-function resize(){const px=Math.min(4,PIX+Math.max(0,Q-3));W=cv.width=Math.max(160,Math.floor(innerWidth/px));H=cv.height=Math.max(90,Math.floor(innerHeight/px));proj=persp(1.25,W/H,.05,220);const dc=$('dmgc');dc.width=W;dc.height=H}
+/* pixel size is measured against a 1080-row screen, so the same setting gives the same chunkiness on a phone and a PC (a phone renders above its CSS size) */
+function resize(){const px=Math.min(4,PIX+Math.max(0,Q-3)),dpr=Math.min(3,(typeof devicePixelRatio==='number'&&devicePixelRatio)||1),ih=Math.max(1,innerHeight);H=cv.height=Math.max(90,Math.round(Math.min(1080/px,ih*dpr)));W=cv.width=Math.max(160,Math.round(H*innerWidth/ih));proj=persp(1.25,W/H,.05,220);const dc=$('dmgc');dc.width=W;dc.height=H}
 addEventListener('resize',resize);
 const LB=new Float32Array(600);
 const PLC=Object.fromEntries(['van','organ','rack','pad','spike','sentry','beam','vend','tower','cache','pulse','mend','amp','snare','core'].map(k=>[k,scl(TILES[k].ac,k==='core'?.8:.9)]));// plate lights follow the plate's accent colour
@@ -16,7 +17,7 @@ function setLights(eye,on){if(!on){gl.uniform1f(U.NL,0);return}const p=S.pl,Ls=[
 function drawTile(k,tl,t){const[x,z]=k.split(',').map(Number),cx=tl.px,cz=tl.pz,d=TILES[tl.t],age=Math.min(1,(S.time-tl.born)/.6),dy=-7*(1-age)*(1-age),L=tl.L,pad=PADS.includes(tl.t),pk=(S.time-(tl.fire||-9))/.4;
   const pu=.6+.4*Math.sin(t*3+x+z),ac=scl(tl.cor?[.7,.08,.18]:d.ac,pu);
   for(let i=0;i<9;i++){if(L.g[i])continue;const[wx,wz]=cellW(x,z,i);const ca=Math.min(1,Math.max(0,(S.time-tl.born-i*.07)/.45)),dy=-9*(1-ca)*(1-ca);const[cr,cc]=rc(i),X=3*x+cc-1,Z=3*z+cr-1,hh=((X*73856093)^(Z*19349663))>>>0,base=[.42+.02*(hh%3),.42+.02*(hh%3),.4],mc=tl.t==='core'||tl.t==='plain'?base:[base[0]*.5+d.col[0]*.5,base[1]*.5+d.col[1]*.5,base[2]*.5+d.col[2]*.5];
-   sb(wx,-.4+dy,wz,CS-.12,.8,CS-.12,0,tl.cor?scl(mc,.4):mc);sb(wx,-6.8+dy,wz,CS-.12,12,CS-.12,0,[.14,.14,.15]);
+   sb(wx,-.4+dy,wz,CS-.12,.8,CS-.12,0,tl.cor?scl(mc,.4):mc);sb(wx,-.46+dy,wz,CS+.02,.8,CS+.02,0,scl(tl.cor?scl(mc,.4):mc,.78));sb(wx,-6.8+dy,wz,CS-.12,12,CS-.12,0,[.14,.14,.15]);
    if(tl.t==='sentry'||tl.t==='beam'){sb(wx,.012+dy,wz,CS-.5,.02,CS-.5,0,[.16,.17,.18]);for(let q=-3;q<=3;q++)sb(wx+q*.62,.03+dy,wz,.12,.03,CS-.6,0,[.36,.38,.4])}
    else if(tl.t==='vend'||tl.t==='cache'){for(let q=0;q<16;q++)if((q+(q>>2))%2)sb(wx+((q&3)-1.5)*1.25,.012+dy,wz+((q>>2)-1.5)*1.25,1.25,.02,1.25,0,[.3,.3,.28])}
    else if(tl.t==='pad'||tl.t==='rack'){sb(wx,.012+dy,wz,CS-.4,.02,CS-.4,0,[.13,.13,.14]);for(let q=-3;q<=3;q++)sb(wx,.03+dy,wz+q*.62,CS-.6,.03,.1,0,[.2,.2,.21])}

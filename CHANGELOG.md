@@ -2,6 +2,13 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v68 (Wyatt fork)
+- Placing and build views: drag to pan (mouse or finger); a click or tap without dragging still selects and places.
+- Placing view: static entry points are pulsing red arrows pointing in (teal bar where the plate you are placing would seal one), walls are outlined in orange, and the lines between cells are softer.
+- Stairs are open treads on two stringers, so you can see and walk under them; shots pass under and over, and only the treads and rail block.
+- Pixel size is measured against a 1080-row screen, so the same setting looks the same on a phone and a PC (phones were much chunkier).
+- Shards dropped over open air on an upper deck (by floaters) now get pulled in; Dead Drop shards spawn on their own deck.
+
 ## v67 (Wyatt fork)
 - Every weapon, upgrade, plate and build has its own symbol, picked by the owner from three drafts each and drawn in the item's colour: on tune cards, the weapon list, the Swap Booth, the build panel and the plate labels while placing.
 

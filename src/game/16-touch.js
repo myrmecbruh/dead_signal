@@ -18,7 +18,11 @@ if(TOUCH&&document.body){document.body.classList.add('touch');const tc=$('tc');l
  tc.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===jid){let dx=(t.clientX-jc[0])/60,dy=(t.clientY-jc[1])/60;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}JOY=[dx,dy];{const tv=$('joy').offsetWidth*.3;$('knob').style.transform=`translate(${dx*tv}px,${dy*tv}px)`}}
   else if(t.identifier===lid&&S&&S.mode==='play'){S.yaw-=(t.clientX-lx)*.007*SENS;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch-(t.clientY-ly)*.007*SENS));lx=t.clientX;ly=t.clientY}}},{passive:false});
  const end=e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;JOY=[0,0];$('knob').style.transform=''}if(t.identifier===lid){lid=null;if(!AUTOAIM){mdown=false;if(S)S.fired=false}}}};tc.addEventListener('touchend',end);tc.addEventListener('touchcancel',end);
- let lastTap=null;cv.addEventListener('touchstart',e=>{if(S&&S.mode==='build'){e.preventDefault();const t=e.changedTouches[0];S.mouse=[t.clientX,t.clientY];buildPick();const now=performance.now();if(lastTap&&S.bcell&&lastTap.k===S.bcell&&now-lastTap.t<650){lastTap=null;buildAt(S.bcell)}else lastTap=S.bcell?{k:S.bcell,t:now}:null;return}
-  if(S&&S.mode==='place'){e.preventDefault();const t=e.changedTouches[0];S.mouse=[t.clientX,t.clientY];update(0);const now=performance.now();
-  if(lastTap&&S.sel&&lastTap.k===S.sel.k&&now-lastTap.t<650&&now>(S.placeAt||0)){lastTap=null;place()}else lastTap=S.sel?{k:S.sel.k,t:now}:null}},{passive:false});
- cv.addEventListener('touchmove',e=>{if(S&&S.mode==='place'){e.preventDefault();const t=e.changedTouches[0];S.mouse=[t.clientX,t.clientY]}},{passive:false})}
+ /* overhead views: drag pans; a tap (no drag) selects, a second tap on the same slot acts */
+ let lastTap=null,TD=null;const ovm=()=>S&&(S.mode==='build'||S.mode==='place');
+ cv.addEventListener('touchstart',e=>{if(!ovm())return;e.preventDefault();const t=e.changedTouches[0];if(!TD)TD={id:t.identifier,x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,m:0}},{passive:false});
+ cv.addEventListener('touchmove',e=>{if(!ovm())return;e.preventDefault();for(const t of e.changedTouches){if(!TD||t.identifier!==TD.id)continue;if(Math.hypot(t.clientX-TD.x,t.clientY-TD.y)>10)TD.m=1;if(TD.m){panBy(t.clientX-TD.lx,t.clientY-TD.ly);TD.lx=t.clientX;TD.ly=t.clientY}}},{passive:false});
+ cv.addEventListener('touchend',e=>{if(!ovm()){TD=null;return}e.preventDefault();for(const t of e.changedTouches){if(!TD||t.identifier!==TD.id)continue;const tap=!TD.m;TD=null;if(!tap)continue;S.mouse=[t.clientX,t.clientY];const now=performance.now();
+  if(S.mode==='build'){buildPick();if(lastTap&&S.bcell&&lastTap.k===S.bcell&&now-lastTap.t<650){lastTap=null;buildAt(S.bcell)}else lastTap=S.bcell?{k:S.bcell,t:now}:null}
+  else{update(0);if(lastTap&&S.sel&&lastTap.k===S.sel.k&&now-lastTap.t<650&&now>(S.placeAt||0)){lastTap=null;place()}else lastTap=S.sel?{k:S.sel.k,t:now}:null}}},{passive:false});
+ cv.addEventListener('touchcancel',()=>{TD=null},{passive:false})}

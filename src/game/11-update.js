@@ -87,14 +87,14 @@ function update(dt){
  for(const s of S.shots){const st=Math.hypot(s.vx,s.vy,s.vz)*dt;if(rayWalls([s.x,s.y,s.z],norm([s.vx,s.vy,s.vz]),st)<st){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.life-=dt;if(Math.hypot(s.x-p.x,s.y-ph,s.z-p.z)<.9){s.life=0;hurt((s.dm||10)*EDM(),0,s.x-s.vx,s.z-s.vz,s.src||'shot');if(S.mode!=='play')return}}
  for(const c of S.cans.slice())if(c.fuse!=null){c.fuse-=dt;if(c.fuse<=0){explode(c);if(S.mode!=='play')return}}
  S.grenT-=dt;if(S.gren>=3)S.grenT=30;else if(S.grenT<=0){S.gren++;S.grenT=30}
- for(const n of S.nades){n.vy-=24*dt;const nx=n.x+n.vx*dt,nz=n.z+n.vz*dt;let hw=false;for(const w of S.walls)if(n.y<wTop(w,nx,nz)&&n.y>(w.y0||0)-.2&&nx>w.x0-.15&&nx<w.x1+.15&&nz>w.z0-.15&&nz<w.z1+.15){hw=true;break}
+ for(const n of S.nades){n.vy-=24*dt;const nx=n.x+n.vx*dt,nz=n.z+n.vz*dt;let hw=false;for(const w of S.walls)if(n.y<wTop(w,nx,nz)&&n.y>(w.ramp?wTop(w,nx,nz)-1.9:(w.y0||0)-.2)&&nx>w.x0-.15&&nx<w.x1+.15&&nz>w.z0-.15&&nz<w.z1+.15){hw=true;break}
   if(hw){n.vx*=-.4;n.vz*=-.4}else{n.x=nx;n.z=nz}n.y+=n.vy*dt;const nf=floorH(n.x,n.z,n.y);if(n.vy<0&&nf&&n.y<nf.h+.15&&n.y>nf.h-1){n.y=nf.h+.15;n.vy*=-.35;n.vx*=.6;n.vz*=.6;if(Math.abs(n.vy)>1)tone(900,.04,'square',.02)}
   for(const e of S.en)if(!e.dead&&Math.hypot(e.x-n.x,e.y-n.y,e.z-n.z)<EN[e.k].r+.3){n.t=0;break}
   n.t-=dt;if(n.t<=0||n.y<-25){n.done=1;if(n.y>-8)degauss(n)}}S.nades=S.nades.filter(n=>!n.done);
- for(const s of S.shots)for(const w of S.walls)if(s.y>(w.y0||0)&&s.y<wTop(w,s.x,s.z)&&s.x>w.x0&&s.x<w.x1&&s.z>w.z0&&s.z<w.z1){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);break}
+ for(const s of S.shots)for(const w of S.walls)if(s.y>(w.ramp?wTop(w,s.x,s.z)-1.9:(w.y0||0))&&s.y<wTop(w,s.x,s.z)&&s.x>w.x0&&s.x<w.x1&&s.z>w.z0&&s.z<w.z1){s.life=0;burst(s.x,s.y,s.z,[1,.3,.45],4,3);break}
  S.shots=S.shots.filter(s=>s.life>0);
  const mag=6*S.magnet;for(const o of S.orbs){o.life-=dt;const dx=p.x-o.x,dy=ph-o.y,dz=p.z-o.z,d=Math.hypot(dx,dy,dz)||1;
-  const s=d<mag?(1-d/mag)*30+6:!floorAt(o.x,o.z)?14:0;if(s){o.x+=dx/d*s*dt;o.y+=dy/d*s*dt;o.z+=dz/d*s*dt}if(d<1.3){o.life=0;if(o.c){S.coins++;S.scrapIn++;tone(1500+Math.random()*300,.04,'triangle',.02)}else{S.xp+=S.xpMul;tone(900+Math.random()*400,.05,'sine',.02)}}}
+  const fo=floorH(o.x,o.z,o.y),s=d<mag?(1-d/mag)*30+6:(!fo||o.y-fo.h>3)?14:0;/* a shard counts as lying on a floor only just above it: drops over open air on an upper deck get pulled in too */if(s){o.x+=dx/d*s*dt;o.y+=dy/d*s*dt;o.z+=dz/d*s*dt}if(d<1.3){o.life=0;if(o.c){S.coins++;S.scrapIn++;tone(1500+Math.random()*300,.04,'triangle',.02)}else{S.xp+=S.xpMul;tone(900+Math.random()*400,.05,'sine',.02)}}}
  S.orbs=S.orbs.filter(o=>o.life>0);
  S.near=null;
  for(const[k,t]of S.tiles){const[x,z]=k.split(',').map(Number),cx=t.px,cz=t.pz,f=1+.5*(t.rk||0),tm=S.dmgMul*S.turMul;
@@ -102,8 +102,8 @@ function update(dt){
   if(t.t==='vend'){const d=Math.hypot(p.x-cx,p.z-cz);if(d<3.5)S.near=t;else if(d>5)t.arm=1}
   if(t.t==='organ'){t.cd-=dt;if(t.cd<=0){t.cd=6;t.fire=S.time;for(const e of S.en)if(!e.dead&&e.y>t.py-2&&Math.hypot(e.x-cx,e.z-cz)<20)damage(e,50*tm);if(Math.hypot(p.x-cx,p.z-cz)<20)p.hp=Math.min(p.max,p.hp+5*(adjHas(t,'mend')?3:1));[262,330,392].forEach((f0,i)=>tone(f0,1.4,'sine',.05));S.lt.push({x:cx,y:t.py+3,z:cz,r:22,c:[.8,.5,.9],life:.8,max:.8})}}
   if(t.t==='rack'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<3){t.open=true;const ws=['pistol','scatter','rifle','lance'].filter(w=>!S.weapons.includes(w));if(ws.length){PERKS[ws[Math.random()*ws.length|0]].go();toast('Took the '+WEAP[S.weapons[S.wi]].name)}else{S.dmgMul+=.12;toast('Rack parts: +12% damage')}tone(500,.3,'square',.05,1.5);burst(cx,1,cz,TILES.rack.ac,20,5)}
-  if(t.t==='cache'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<3.2){t.open=true;const n=8*(1+(t.rk||0));for(let i=0;i<n;i++)S.orbs.push({x:cx+rnd(-1,1),y:1.2,z:cz+rnd(-1,1),life:30,c:1});
-   for(let i=0;i<4;i++)S.orbs.push({x:cx+rnd(-1,1),y:1.2,z:cz+rnd(-1,1),life:30});p.hp=Math.min(p.max,p.hp+15);burst(cx,1,cz,TILES.cache.ac,30,6);tone(600,.3,'triangle',.06,2);toast(S.gren<3?'Dead drop opened · +1 Degausser':'Dead drop opened');S.gren=Math.min(3,S.gren+1);buildWalls()}
+  if(t.t==='cache'&&!t.open&&Math.hypot(p.x-cx,p.z-cz)<3.2){t.open=true;const n=8*(1+(t.rk||0));for(let i=0;i<n;i++)S.orbs.push({x:cx+rnd(-1,1),y:t.py+1.2,z:cz+rnd(-1,1),life:30,c:1});
+   for(let i=0;i<4;i++)S.orbs.push({x:cx+rnd(-1,1),y:t.py+1.2,z:cz+rnd(-1,1),life:30});p.hp=Math.min(p.max,p.hp+15);burst(cx,1,cz,TILES.cache.ac,30,6);tone(600,.3,'triangle',.06,2);toast(S.gren<3?'Dead drop opened · +1 Degausser':'Dead drop opened');S.gren=Math.min(3,S.gren+1);buildWalls()}
   if(t.t==='beam'){const o=[cx,t.py+1.7,cz],los=g=>{const v=sub([g.x,g.y,g.z],o),l=Math.hypot(...v);return l<26&&rayWalls(o,norm(v),l)>=l-.5};let g=t.tg;
    if(!g||g.dead||g.y<(g.base||0)-1||!los(g)){g=null;let bd=26;for(const e of S.en){if(e.dead||e.y<(e.base||0)-1)continue;const d=Math.hypot(e.x-cx,e.z-cz);if(d<bd&&los(e)){bd=d;g=e}}}t.tg=g;
    if(t.adj&&t.adj.has('amp')&&Math.hypot(p.x-cx,p.z-cz)<5&&Math.abs(p.y-t.py)<3){p.hp-=4*dt;S.dmgBy['arc lamp burn']=(S.dmgBy['arc lamp burn']||0)+4*dt;S.lastHit='arc lamp burn';S.hurtT=Math.max(S.hurtT,.1);if(p.hp<=0){hurt(0,1);if(S.mode!=='play')return}}

@@ -57,7 +57,7 @@ function buildWalls(){S.walls=[];S.rails=[];S.cells=new Map();S.wset=new Set();S
    const[dx,dz]=L.rd,X1=3*x,Z1=3*z,ramp={x0:(X1-dx)*CS,z0:(Z1-dz)*CS,dx,dz,len:1.5*CS};S.cells.get(gk(X1,Z1,lv)).ramp=ramp;S.cells.get(gk(X1-dx,Z1-dz,lv)).ramp=ramp;
    const sx=dz,sz=dx;for(const sd of[-1,1]){/* side walls start a third into the back cell so static walking across the back cell does not snag on their ends */const cx=(X1-dx/12)*CS+sx*sd*(CS/2-.15),cz=(Z1-dz/12)*CS+sz*sd*(CS/2-.15);const sw=P(wb(cx,cz,dx?7/6*CS:.3,dz?7/6*CS:.3,tl),LH+1.2);sw.stairSide=1;sw.ramp=ramp;
     S.wset.add(ge(X1,Z1,X1+sx*sd,Z1+sz*sd,lv))}
-   P(wb((X1+dx/2)*CS-dx*.15,(Z1+dz/2)*CS-dz*.15,dx?.3:CS,dz?.3:CS,tl),LH-1.6).stairEnd=1;S.wset.add(ge(X1,Z1,X1+dx,Z1+dz,lv));
+   S.wset.add(ge(X1,Z1,X1+dx,Z1+dz,lv));
    tl.top={x:(X1+dx/2)*CS,z:(Z1+dz/2)*CS,lv};
    const up=gk(X1+dx,Z1+dz,lv+1),me=gk(X1,Z1,lv);S.open.add(ge(X1,Z1,X1+dx,Z1+dz,lv+1));
    (S.lk.get(me)||S.lk.set(me,[]).get(me)).push(up);(S.lk.get(up)||S.lk.set(up,[]).get(up)).push(me);if(lv>=FLOORS.length-2)S.stairTop=tl}}
@@ -94,12 +94,12 @@ function flow(){const p=S.pl,s=gk(Math.round(p.x/CS),Math.round(p.z/CS),p.lv||0)
 function spawnAt(k,sg,q){const er=EN[k].r,b=(sg.lv||0)*LH,e=mk(k,sg.x-sg.nx*(er+.1)+sg.nz*q,b+rnd(-16,-10),sg.z-sg.nz*(er+.1)+sg.nx*q);e.climb=true;e.nx=sg.nx;e.nz=sg.nz;e.lv=sg.lv||0;e.base=b;S.en.push(e)}
 /* top of a wall at x,z: stair sides follow the slope (solid steps plus a rail), so they only block up to the rail, never as a tall invisible wall */
 function wTop(w,x,z){if(!w.ramp)return(w.y0||0)+(w.h||WH);const r=w.ramp,s=Math.max(0,Math.min(1,((x-r.x0)*r.dx+(z-r.z0)*r.dz)/r.len));return w.y0+LH*s+1.1}
-function pushOut(o,r,list,y){let hit=false;for(const w of(list||S.walls)){if(y!=null&&(y>wTop(w,o.x,o.z)||y<(w.y0||0)-1.8))continue;const qx=Math.max(w.x0,Math.min(o.x,w.x1)),qz=Math.max(w.z0,Math.min(o.z,w.z1)),dx=o.x-qx,dz=o.z-qz,d=Math.hypot(dx,dz);
+function pushOut(o,r,list,y){let hit=false;for(const w of(list||S.walls)){if(y!=null&&(y>wTop(w,o.x,o.z)||y<(w.y0||0)-1.8||(w.ramp&&y<wTop(w,o.x,o.z)-1.1-2.2)))continue;/* stair sides: you fit under the treads once they are 2.2 above your feet */const qx=Math.max(w.x0,Math.min(o.x,w.x1)),qz=Math.max(w.z0,Math.min(o.z,w.z1)),dx=o.x-qx,dz=o.z-qz,d=Math.hypot(dx,dz);
  if(d<r){hit=true;if(d>1e-4){o.x+=dx/d*(r-d);o.z+=dz/d*(r-d)}else{const a=o.x-w.x0,b=w.x1-o.x,c=o.z-w.z0,e=w.z1-o.z,m=Math.min(a,b,c,e);
   if(m===a)o.x=w.x0-r;else if(m===b)o.x=w.x1+r;else if(m===c)o.z=w.z0-r;else o.z=w.z1+r}}}return hit}
 function rayWalls(o,d,maxT){let best=maxT;for(const w of S.walls){let t0=0,t1=best,ok=true;const lo=[w.x0,w.y0||0,w.z0],hi=[w.x1,(w.y0||0)+(w.h||WH),w.z1];
  for(let a=0;a<3;a++){if(Math.abs(d[a])<1e-6){if(o[a]<lo[a]||o[a]>hi[a]){ok=false;break}}else{let ta=(lo[a]-o[a])/d[a],tb=(hi[a]-o[a])/d[a];if(ta>tb){const q=ta;ta=tb;tb=q}
-  t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1){ok=false;break}}}if(ok&&w.ramp){const P=t=>o[1]+d[1]*t<=wTop(w,o[0]+d[0]*t,o[2]+d[2]*t);ok=P(t0)||P(t1)||P((t0+t1)/2)}if(ok&&t0<best)best=t0}return best}
+  t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1){ok=false;break}}}if(ok&&w.ramp){const P=t=>{const y=o[1]+d[1]*t,tp=wTop(w,o[0]+d[0]*t,o[2]+d[2]*t);return y<=tp&&y>=tp-1.9};ok=P(t0)||P(t1)||P((t0+t1)/2)}if(ok&&t0<best)best=t0}return best}
 function rot(){if(S.L)S.L=rotL(S.L);tone(500,.06,'triangle',.04)}
 const tileAt=(x,z,L)=>S.tiles.get(key(Math.round(x/T),Math.round(z/T),L));
 function fwd(){const c=Math.cos(S.pitch);return[-Math.sin(S.yaw)*c,Math.sin(S.pitch),-Math.cos(S.yaw)*c]}

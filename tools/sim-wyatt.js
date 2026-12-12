@@ -34,7 +34,7 @@ T.spawnBoss();const bs=S.en.find(e=>e.k==='boss'||e.k==='anchor')||S.boss;T.dama
 ok(S.mode==='place'&&S.placing==='stair'&&S.forced,'boss kill starts a free, forced Stairwell placement');T.back();ok(S.mode==='place','  it cannot be backed out of');
 // static follows you up: a mite at the foot of the first stairs climbs to the player on deck 1
 T.start('lineman');S=T.S;S.pl.hp=S.pl.max=1e9;S.spawnT=S.brT=S.moleT=1e9;S.nextBoss=1e9;S.wT=1e9;S.en=[];
-const s1=stairOn(0);{const[dx,dz]=s1.L.rd,mx=(3*s1.c.x-dx/4)*16/3,mz=(3*s1.c.z-dz/4)*16/3,o=h=>[mx-dz*6,h,mz-dx*6],d=[dz,0,dx];ok(T.rayWalls(o(8),d,12)>=12&&T.rayWalls(o(1),d,12)<12,'stair sides block low (steps) but you can shoot across above the rail')}
+const s1=stairOn(0);{const[dx,dz]=s1.L.rd,mx=(3*s1.c.x-dx/4)*16/3,mz=(3*s1.c.z-dz/4)*16/3,o=h=>[mx-dz*6,h,mz-dx*6],d=[dz,0,dx];ok(T.rayWalls(o(9),d,12)>=12&&T.rayWalls(o(5.3),d,12)<12&&T.rayWalls(o(1),d,12)>=12,'stair sides block at the treads and rail, but shots pass above the rail and under the stairs')}
 walkUp(s1);for(let i=0;i<30;i++)T.update(1/60);ok(S.pl.lv===1,'player is on deck 1');
 const lk=[...S.lk.keys()].find(k=>k.split(',').length===2);const[lx,lz]=lk.split(',').map(Number);
 const far=[...S.cells.keys()].filter(k=>k.split(',').length===2&&!S.cells.get(k).ramp).map(k=>k.split(',').map(Number)).sort((a,b)=>Math.hypot(b[0]-lx,b[1]-lz)-Math.hypot(a[0]-lx,a[1]-lz))[0];
