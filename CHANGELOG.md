@@ -2,6 +2,9 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v67 (Wyatt fork)
+- Every weapon, upgrade, plate and build has its own symbol, picked by the owner from three drafts each and drawn in the item's colour: on tune cards, the weapon list, the Swap Booth, the build panel and the plate labels while placing.
+
 ## v66 (Wyatt fork)
 - Beating a boss gives a free Stairwell that you must place right away (no card, no backing out). It is no longer offered at tunes.
 - Stairs climb straight up to a new plate directly above the Stairwell, with a railed hole over the stairs. From then on, plates and builds only go on the top deck.

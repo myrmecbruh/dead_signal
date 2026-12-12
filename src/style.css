@@ -110,3 +110,9 @@ body.touch .bl{white-space:nowrap;font-size:17px}@media (max-width:500px){body.t
 #rotl{display:none}
 @media (orientation:portrait) and (pointer:coarse){#rotl{display:flex;position:fixed;inset:0;z-index:999;background:var(--void);align-items:center;justify-content:center;text-align:center;font:22px VT323,monospace;color:var(--bone)}#rotl b{display:block;font-size:64px;color:var(--sig);animation:rotl 1.6s ease-in-out infinite}}
 @keyframes rotl{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* item symbols */
+.ico{width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.3em;filter:drop-shadow(0 0 2px currentColor)}
+.cico{display:block;width:46px;height:46px;margin:-6px 0 8px -3px;filter:drop-shadow(0 0 3px currentColor)}
+#cards .sw{display:none}
+#bitems .cico{width:34px;height:34px;margin:-2px 0 4px -2px}
+@media (max-width:600px){.cico{width:36px;height:36px}}

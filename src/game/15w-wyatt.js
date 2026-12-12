@@ -30,7 +30,7 @@ function buildAt(k){const d=ITEMS[S.bsel];if(!k||!d)return;if(S.items.length>=IT
  S.coins-=d.cost;S.scrapOut+=d.cost;const[X,Z,lv=0]=k.split(',').map(Number);S.items.push({k:S.bsel,c:k,x:X*CS,z:Z*CS,y:lv*LH,lv,cd:0,fire:-9});S.picks.push([S.time|0,'build',S.bsel]);
  S.snc=new Set(S.items.filter(i=>i.k==='snare').map(i=>i.c));burst(X*CS,lv*LH+.4,Z*CS,d.ac,16,4);tone(700,.12,'triangle',.05,1.4);renderBuild()}
 function renderBuild(){if(!S)return;$('bscrap').textContent=S.coins+' scrap · '+S.items.length+'/'+ITEM_MAX+' built on this floor';
- $('bitems').innerHTML=Object.entries(ITEMS).map(([k,d])=>`<button class="pick${S.bsel===k?' sel':''}${S.coins<d.cost?' off':''}" data-k="${k}"><small>${d.cost} scrap</small><b style="color:rgb(${d.ac.map(v=>v*255|0)})">${d.name}</b><span>${d.desc}</span></button>`).join('');
+ $('bitems').innerHTML=Object.entries(ITEMS).map(([k,d])=>`<button class="pick${S.bsel===k?' sel':''}${S.coins<d.cost?' off':''}" data-k="${k}">${icoK('i_'+k).replace('class="ico"','class="cico"')}<small>${d.cost} scrap</small><b style="color:rgb(${d.ac.map(v=>v*255|0)})">${d.name}</b><span>${d.desc}</span></button>`).join('');
  $('bitems').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{S.bsel=b.dataset.k;renderBuild()})}
 function buildPick(){/* in build view: which cell is under the pointer */const pt=S.ov&&S.mouse?(()=>{const k=Math.tan(.625),a=W/H,R=cvR(),nx=(S.mouse[0]-R.left)/R.width*2-1,ny=1-(S.mouse[1]-R.top)/R.height*2;return[S.ov.cx+nx*k*a*S.ov.h,S.ov.cz-ny*k*S.ov.h]})():[S.pl.x,S.pl.z];
  const k=gk(Math.round(pt[0]/CS),Math.round(pt[1]/CS),S.bdeck||0);S.bcell=S.cells.has(k)?k:null}
