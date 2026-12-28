@@ -2,6 +2,13 @@
 
 All versions of Dead Signal (called Dead Channel up to v57), newest first. Every version was published to the same Claude artifact; v39 is the first version committed to this repo.
 
+## v69 (Wyatt fork)
+- New art throughout: textured floors, walls, rails and stairs, and modelled weapons, plate centrepieces, edge clutter, barricades and builds. Layout, sizes and hitboxes are unchanged, and static still looks like static.
+- Moving parts: the Relay Mast and Arc Lamp heads turn to their target, the Dead Drop lid opens, the Scatterband pump slides, the Coil Lance coils light one by one, and spike traps punch up.
+- Recorded-style sound effects replace the synth beeps, quieter with distance and panned to where they happen.
+- Music: a track for the title, each floor, bosses and the surface. Floor tracks cross over in time as you climb, and music dips while a menu is open. The pause menu has a Music slider.
+- Browsers that cannot read the sound files keep the old synth sounds. The page is now about 8 MB, so the update check reads only the start of it.
+
 ## v68 (Wyatt fork)
 - Placing and build views: drag to pan (mouse or finger); a click or tap without dragging still selects and places.
 - Placing view: static entry points are pulsing red arrows pointing in (teal bar where the plate you are placing would seal one), walls are outlined in orange, and the lines between cells are softer.

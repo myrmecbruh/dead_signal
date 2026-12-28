@@ -50,7 +50,7 @@ function render(now){
   for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
   const k=Math.tan(.625),ex=((x1-x0)+1.6)*T/2,ez=((z1-z0)+1.6)*T/2,bm=S.mode==='build',h=Math.max(24,ez/k,ex/(k*W/H))*(bm?(H/W<.6?1.7:1.45):1),cx=(x0+x1)/2*T,cz=(z0+z1)/2*T+(bm?h*k*(H/W<.6?.4:.38):0)+((S.pan||[0,0])[1]),cx2=cx+((S.pan||[0,0])[0]);// build view: pull back and lift the board above the build panel; drag pans (S.pan)
   S.ov={cx:cx2,cz,h};eye=[cx2,h+vd0*LH,cz];gl.uniformMatrix4fv(U.VP,false,PVP=mul(proj,look(eye,[cx2,vd0*LH,cz],[0,0,-1])));gl.uniform1f(U.fogD,.004)}
- else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,PVP=VPM);gl.uniform1f(U.fogD,.026)}
+ else{eye=add(eyePos(),[rnd(-sk,sk)*.4,rnd(-sk,sk)*.4,rnd(-sk,sk)*.4]);VPM=mul(proj,look(eye,add(eye,fwd()),[0,1,0]));gl.uniformMatrix4fv(U.VP,false,PVP=VPM);gl.uniform1f(U.fogD,.026)}gl.uniform1f(U.uTx,TEXOK);
  gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fogC,FOG);gl.uniform1f(U.t,Math.floor(t*12));CULL=ovm||dm?0:Q>=3?60*60:95*95;CX=eye[0];CZ=eye[2];gl.uniform1f(U.amb,ovm?.45:dm?.2:AMB);setLights(dm?[0,4,0]:eye,!ovm);
  for(let i=0;i<36;i++){const a=i*2.39996+t*.004,rr=78+(i*37%60),y=-26+(i*13%46)+Math.sin(t*.25+i)*2,x=Math.cos(a)*rr+S.pl.x*.3,z=Math.sin(a)*rr+S.pl.z*.3,ry=t*.05*(i%2?1:-1)+i,k=i%4;
   if(k===0){box(x,y,z,3,2.4,2.4,ry,[.2,.19,.18]);box(x+Math.sin(ry)*1.22,y+.1,z+Math.cos(ry)*1.22,2.3,1.7,.05,ry,Z3,scl([.35,.55,.6],.2+.3*Math.random()))}
@@ -76,7 +76,7 @@ function render(now){
   if(e.k==='warden'&&(e.sh==null||e.sh>0)){const fa=e.fa||0;box(e.x+Math.sin(fa)*r*1.05,e.y+r*.25,e.z+Math.cos(fa)*r*1.05,r*1.8,r*1.5,.12,fa,[.2,.35,.42],scl([.4,.85,1],.35+.25*Math.sin(t*6)))}
   e.x=_x;e.y=_y;e.z=_z}
  for(const s of S.shots)box(s.x,s.y,s.z,.35,.35,.35,t*8,Z3,[1,.3,.45]);
- itemsRender(t);YOFF=0;
+ itemsRender(t);YOFF=0;mflush();
  for(const n of S.nades){const bl=n.t<.4&&Math.sin(t*50)>0,ry=t*6,c=Math.cos(ry),s2=Math.sin(ry);// Degausser: a spinning tube of test-pattern colour bars, strobing before it goes off
   for(let i=0;i<7;i++){const o=(i-3)*.046;box(n.x+c*o,n.y+.15,n.z-s2*o,.046,.3,.14,ry,Z3,scl(TVB[i],bl?1.4:.8))}box(n.x,n.y-.02,n.z,.36,.05,.17,ry,[.12,.12,.12]);box(n.x,n.y+.32,n.z,.36,.05,.17,ry,[.12,.12,.12])}
  PFD=dm?.014:ovm?.004:.026;
@@ -107,17 +107,20 @@ function render(now){
  // viewmodel
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.VP,false,new Float32Array(proj));gl.uniform3fv(U.eye,Z3);gl.uniform1f(U.fogD,0);gl.uniform1f(U.amb,.5);gl.uniform1f(U.NL,0);
  const wk=S.weapons[S.wi],wc=WEAP[wk].col,bx=.3+Math.cos(S.bob)*.012,by=-.3+Math.abs(Math.sin(S.bob))*.015-S.recoil*.3,bz=-.7+S.recoil;
- box(bx+.04,by-.16,bz+.42,.13,.13,.55,.12,[.27,.25,.24]);box(bx+.01,by-.13,bz+.17,.12,.14,.14,0,[.42,.34,.3]);
+ box(bx+.04,by-.16,bz+.42,.13,.13,.55,.12,[.27,.25,.24]);box(bx+.01,by-.13,bz+.17,.12,.14,.14,0,[.42,.34,.3]);const gx=bx,gy=by-.05,gz=bz+.14,kick=S.recoil*.7,wm=(n,o)=>mdl(n,gx,gy,gz,0,Object.assign({xr:kick,s:.88},o));// models: origin at the grip
  if(wk==='blade'){const sw=S.swing>0,SW=SWING[S.swK||0],k=sw?1-S.swing/(S.swD||.25):0,E=u=>u<.12?-.12*Math.sin(u/.12*Math.PI/2):1-Math.pow(1-(u-.12)/.88,3),
    ang=u=>{if(!sw)return[-.3,.2];const e=E(u);return[SW.a[0]+(SW.a[1]-SW.a[0])*e,SW.b[0]+(SW.b[1]-SW.b[0])*e]},px=bx-.02,py=by+.02,pz=bz+.3-(sw?.14*Math.sin(Math.PI*k):0),
    tip=(a,b,L)=>[px-Math.sin(a)*Math.cos(b)*L,py+Math.sin(b)*L,pz-Math.cos(a)*Math.cos(b)*L];
-  const[a,b]=ang(k);for(let j=1;j<=12;j++){const q=tip(a,b,.95*j/12);box(q[0],q[1],q[2],.065,.065,.065,a,[.5,.48,.46])}
-  const h=tip(a,b,.98);box(h[0],h[1],h[2],.2,.2,.2,a,[.2,.3,.35],scl(wc,sw?1.1:.5+.4*Math.sin(t*9)));
+  const[a,b]=ang(k);if(MODELS)mdl('w_breaker',px,py,pz,a,{xr:b,s:1.35,e:sw?1.7:.7+.4*Math.sin(t*9)});else for(let j=1;j<=12;j++){const q=tip(a,b,.95*j/12);box(q[0],q[1],q[2],.065,.065,.065,a,[.5,.48,.46])}
+  const h=tip(a,b,.98);if(!MODELS)box(h[0],h[1],h[2],.2,.2,.2,a,[.2,.3,.35],scl(wc,sw?1.1:.5+.4*Math.sin(t*9)));
   if(sw)for(let q=1;q<=9;q++){const u=k-q*.035;if(u<=0)break;const[a2,b2]=ang(u),h2=tip(a2,b2,.98),f=1-q/10;box(h2[0],h2[1],h2[2],.16*f,.16*f,.16*f,a2,Z3,scl(wc,.9*f))}
-  box(px,py-.05,pz,.1,.16,.12,0,[.3,.28,.3])}
+  if(!MODELS)box(px,py-.05,pz,.1,.16,.12,0,[.3,.28,.3])}
+ else if(MODELS){const n={pistol:'w_tuner',scatter:'w_scatter',rifle:'w_carrier',lance:'w_lance'}[wk],cg=S.chg||0,fl=(S.chgF||0)>0;wm(n,{e:wk==='lance'?.4+cg:.8+.3*Math.sin(t*5)+(S.flash>0?1:0)});
+  if(wk==='scatter')wm(n,{p:'pump',dz:.11*Math.sin(Math.PI*Math.max(0,Math.min(1,S.cool*S.rateMul/WEAP.scatter.rate*1.5-.1)))});
+  if(wk==='lance')for(let i=0;i<4;i++){const f=Math.max(0,Math.min(1,cg*4-i));wm(n,{p:'coil'+(i+1),w:1,e:fl?[2,2,2]:scl(wc,cg>=1?1.8+.4*Math.sin(t*12):1.6*f*f)})}}
  else if(wk==='pistol'){box(bx,by,bz,.13,.15,.42,0,[.55,.52,.5]);box(bx,by-.13,bz+.13,.1,.2,.12,0,[.3,.28,.3]);box(bx+.04,by+.13,bz+.05,.02,.14,.02,0,Z3,scl(wc,.6))}
  else if(wk==='scatter'){box(bx,by,bz,.22,.16,.5,0,[.45,.38,.4]);box(bx,by+.02,bz-.3,.24,.1,.12,0,[.25,.2,.22],scl(wc,.3));box(bx,by-.14,bz+.12,.1,.2,.12,0,[.3,.28,.3])}
  else if(wk==='lance'){const cg=S.chg||0,fl=(S.chgF||0)>0;box(bx,by,bz-.1,.14,.15,.85,0,[.32,.3,.38]);for(let i=0;i<4;i++){const f=Math.max(0,Math.min(1,cg*4-i)),em=fl?scl([1,1,1],.8+.2*Math.sin(t*40)):cg>=1?scl(wc,1.1+.3*Math.sin(t*12)):scl(wc,.1+.75*f*f);box(bx,by,bz-.15-i*.16,.2,.2,.05,t*(2+f*14),Z3,em);box(bx+.02,by+.115,bz-.12-i*.16,.07,.05,.09,0,f>0||fl?[.2,.2,.2]:[.08,.08,.1],em)}/* coils plus a row of top lights you can actually see from behind */box(bx,by-.14,bz+.15,.1,.2,.12,0,[.3,.28,.3])}
  else{box(bx,by,bz-.05,.12,.13,.7,0,[.4,.45,.48]);for(let i=0;i<3;i++)box(bx,by,bz-.1-i*.14,.15,.15,.04,0,Z3,scl(wc,.5+.4*Math.sin(t*10+i)));box(bx,by-.14,bz+.15,.1,.2,.12,0,[.3,.28,.3])}
- if(S.flash>0)box(bx,by+.02,bz-.42,.16,.16,.05,t*20,Z3,wc);
+ mflush();if(S.flash>0)box(bx,by+.04,bz-(MODELS?.52:.42),.16,.16,.05,t*20,Z3,wc);
 }
