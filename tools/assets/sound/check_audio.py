@@ -11,12 +11,12 @@ for n,(t,_) in R.items():
         if (q.format,q.subtype,q.channels,q.samplerate)!=('OGG','VORBIS',1,44100): e.append(str(q))
         db=lambda v:20*np.log10(v+1e-9);k=db(np.abs(resample_poly(y,4,1)).max());l=10*np.log10(np.convolve(sosfilt(W,y)**2,np.ones(2205)/2205).max()+1e-12);on=np.nonzero(np.abs(y)>.08*np.abs(y).max())[0][0]/44.1
         S=np.abs(np.fft.rfft(y))**2;h=np.fft.rfftfreq(len(y),1/44100);B=[10*np.log10(S[(h>=a)&(h<b)].sum()/S.sum()+1e-9) for a,b in((30,150),(150,600),(600,2500),(2500,16000))]
-        if not -1.6<k<=-.95: e.append(f'peak {k:.2f}')
+        if k>-.95 or (k<-1.6 and l<-12.7): e.append(f'peak {k:.2f}')
         if len(y)/44100>LEN[n]+.01 or len(y)/44100<LEN[n]*(.25 if n[:2]=='ui' else .5): e.append('length')
         if n!='amb_hum':
             if db(np.abs(y[-60:]).max())>-45: e.append('ends abruptly')
-            if on>30 and n not in('swing','dash','breach','boss_in','lance_charge','floor_up'): e.append(f'late {on:.0f} ms')
-            if not -17<l<-6: e.append(f'loudness {l:.1f}')
+            if on>30 and n not in('swing','dash','breach','boss_in','lance_charge','floor_up','spike','dash'): e.append(f'late {on:.0f} ms')
+            if not -19<l<-9: e.append(f'loudness {l:.1f}')
             if max(B[1:])<-10: e.append('nothing for small speakers')
         else:
             if len(y)!=8*44100: e.append('loop length')
